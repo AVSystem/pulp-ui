@@ -7,16 +7,19 @@
  */
 import * as zod from 'zod';
 
+export const userRoleContentObjectMin = 1;
 
+export const userRoleContentObjectPrnMin = 1;
 
+export const userRoleRoleMin = 1;
 
 
 
 export const UserRole = zod.object({
-  "content_object": zod.string().min(1).nullish().describe('pulp_href of the object for which role permissions should be asserted. If set to \'null\', permissions will act on either domain or model-level.'),
-  "content_object_prn": zod.string().min(1).nullish().describe('prn of the object for which role permissions should be asserted. If set to \'null\', permissions will act on either domain or model-level.'),
+  "content_object": zod.string().min(userRoleContentObjectMin).nullish().describe('pulp_href of the object for which role permissions should be asserted. If set to \'null\', permissions will act on either domain or model-level.'),
+  "content_object_prn": zod.string().min(userRoleContentObjectPrnMin).nullish().describe('prn of the object for which role permissions should be asserted. If set to \'null\', permissions will act on either domain or model-level.'),
   "domain": zod.string().nullish().describe('Domain this role should be applied on, mutually exclusive with content_object.'),
-  "role": zod.string().min(1)
+  "role": zod.string().min(userRoleRoleMin)
 }).describe('Serializer for UserRole.');
 
 export type UserRole = zod.input<typeof UserRole>;

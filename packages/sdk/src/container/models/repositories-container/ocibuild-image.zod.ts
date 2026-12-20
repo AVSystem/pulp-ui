@@ -8,6 +8,7 @@
 import * as zod from 'zod';
 
 export const oCIBuildImageTagDefault = `latest`;
+export const oCIBuildImageTagMin = 1;
 
 
 
@@ -15,7 +16,7 @@ export const OCIBuildImage = zod.object({
   "build_context": zod.string().nullish().describe('RepositoryVersion to be used as the build context for container images.'),
   "containerfile": zod.instanceof(Blob).optional().describe('An uploaded Containerfile that should be used to run podman-build.'),
   "containerfile_name": zod.string().optional().describe('Name of the Containerfile, from build_context, that should be used to run podman-build.'),
-  "tag": zod.string().min(1).default(oCIBuildImageTagDefault).describe('A tag name for the new image being built.')
+  "tag": zod.string().min(oCIBuildImageTagMin).default(oCIBuildImageTagDefault).describe('A tag name for the new image being built.')
 }).describe('Serializer for building an OCI container image from a Containerfile.\n\nThe Containerfile can either be specified via an artifact url, or a new file can be uploaded.\nA repository must be specified, to which the container image content will be added.');
 
 export type OCIBuildImage = zod.input<typeof OCIBuildImage>;

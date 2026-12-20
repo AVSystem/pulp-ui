@@ -7,18 +7,22 @@
  */
 import * as zod from 'zod';
 
+export const collectionOneShotExpectedNameMin = 1;
 
+export const collectionOneShotExpectedNamespaceMin = 1;
 
+export const collectionOneShotExpectedVersionMin = 1;
 
+export const collectionOneShotSha256Min = 1;
 
 
 
 export const CollectionOneShot = zod.object({
-  "expected_name": zod.string().min(1).optional().describe('The expected \'name\' of the Collection to be verified against the metadata during import.'),
-  "expected_namespace": zod.string().min(1).optional().describe('The expected \'namespace\' of the Collection to be verified against the metadata during import.'),
-  "expected_version": zod.string().min(1).optional().describe('The expected version of the Collection to be verified against the metadata during import.'),
+  "expected_name": zod.string().min(collectionOneShotExpectedNameMin).optional().describe('The expected \'name\' of the Collection to be verified against the metadata during import.'),
+  "expected_namespace": zod.string().min(collectionOneShotExpectedNamespaceMin).optional().describe('The expected \'namespace\' of the Collection to be verified against the metadata during import.'),
+  "expected_version": zod.string().min(collectionOneShotExpectedVersionMin).optional().describe('The expected version of the Collection to be verified against the metadata during import.'),
   "file": zod.instanceof(Blob).describe('The Collection tarball.'),
-  "sha256": zod.string().min(1).optional().describe('An optional sha256 checksum of the uploaded file.')
+  "sha256": zod.string().min(collectionOneShotSha256Min).optional().describe('An optional sha256 checksum of the uploaded file.')
 }).describe('A serializer for the Collection One Shot Upload API.');
 
 export type CollectionOneShot = zod.input<typeof CollectionOneShot>;

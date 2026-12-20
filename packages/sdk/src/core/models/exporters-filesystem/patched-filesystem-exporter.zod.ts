@@ -9,13 +9,16 @@ import * as zod from 'zod';
 import { MethodEnum } from './method-enum.zod.ts';
 
 export const patchedFilesystemExporterMethodDefault = `write`;
+export const patchedFilesystemExporterNameMin = 1;
+
+export const patchedFilesystemExporterPathMin = 1;
 
 
 
 export const PatchedFilesystemExporter = zod.object({
   "method": MethodEnum.default(patchedFilesystemExporterMethodDefault).describe('Method of exporting\n\n* `write` - Export by writing\n* `hardlink` - Export by hardlinking\n* `symlink` - Export by symlinking'),
-  "name": zod.string().min(1).optional().describe('Unique name of the exporter.'),
-  "path": zod.string().min(1).optional().describe('File system location to export to.')
+  "name": zod.string().min(patchedFilesystemExporterNameMin).optional().describe('Unique name of the exporter.'),
+  "path": zod.string().min(patchedFilesystemExporterPathMin).optional().describe('File system location to export to.')
 }).describe('Serializer for FilesystemExporters.');
 
 export type PatchedFilesystemExporter = zod.input<typeof PatchedFilesystemExporter>;

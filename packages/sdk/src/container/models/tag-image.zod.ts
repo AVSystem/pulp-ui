@@ -7,15 +7,17 @@
  */
 import * as zod from 'zod';
 
+export const tagImageDigestMin = 1;
 
+export const tagImageTagMin = 1;
 
 
 export const tagImageTagRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
 
 
 export const TagImage = zod.object({
-  "digest": zod.string().min(1).describe('sha256 of the Manifest file'),
-  "tag": zod.string().min(1).regex(tagImageTagRegExp).describe('A tag name')
+  "digest": zod.string().min(tagImageDigestMin).describe('sha256 of the Manifest file'),
+  "tag": zod.string().min(tagImageTagMin).regex(tagImageTagRegExp).describe('A tag name')
 }).describe('A serializer for parsing and validating data associated with a manifest tagging.');
 
 export type TagImage = zod.input<typeof TagImage>;

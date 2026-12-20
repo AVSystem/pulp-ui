@@ -7,11 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const removeImageDigestMin = 1;
 
 
 
 export const RemoveImage = zod.object({
-  "digest": zod.string().min(1).describe('sha256 of the Manifest file')
+  "digest": zod.string().min(removeImageDigestMin).describe('sha256 of the Manifest file')
 }).describe('A serializer for parsing and validating data associated with the image removal.');
 
 export type RemoveImage = zod.input<typeof RemoveImage>;

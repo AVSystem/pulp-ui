@@ -7,31 +7,38 @@
  */
 import * as zod from 'zod';
 
+export const rpmModulemdArchMin = 1;
 
+export const rpmModulemdContextMin = 1;
 
+export const rpmModulemdDescriptionMin = 1;
 
+export const rpmModulemdNameMin = 1;
 
+export const rpmModulemdSnippetMin = 1;
 
+export const rpmModulemdStreamMin = 1;
 
+export const rpmModulemdVersionMin = 1;
 
 
 
 export const RpmModulemd = zod.object({
-  "arch": zod.string().min(1).describe('Modulemd architecture.'),
+  "arch": zod.string().min(rpmModulemdArchMin).describe('Modulemd architecture.'),
   "artifacts": zod.unknown().describe('Modulemd artifacts.'),
-  "context": zod.string().min(1).describe('Modulemd context.'),
+  "context": zod.string().min(rpmModulemdContextMin).describe('Modulemd context.'),
   "dependencies": zod.unknown().describe('Modulemd dependencies.'),
-  "description": zod.string().min(1).describe('Description of module.'),
-  "name": zod.string().min(1).describe('Modulemd name.'),
+  "description": zod.string().min(rpmModulemdDescriptionMin).describe('Description of module.'),
+  "name": zod.string().min(rpmModulemdNameMin).describe('Modulemd name.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "packages": zod.array(zod.string().nullable()).optional().describe('Modulemd artifacts\' packages.'),
   "profiles": zod.unknown().describe('Modulemd profiles.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.'),
-  "snippet": zod.string().min(1).describe('Modulemd snippet'),
+  "snippet": zod.string().min(rpmModulemdSnippetMin).describe('Modulemd snippet'),
   "static_context": zod.boolean().optional().describe('Modulemd static-context flag.'),
-  "stream": zod.string().min(1).describe('Stream name.'),
-  "version": zod.string().min(1).describe('Modulemd version.')
+  "stream": zod.string().min(rpmModulemdStreamMin).describe('Stream name.'),
+  "version": zod.string().min(rpmModulemdVersionMin).describe('Modulemd version.')
 }).describe('Modulemd serializer.');
 
 export type RpmModulemd = zod.input<typeof RpmModulemd>;

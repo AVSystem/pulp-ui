@@ -7,11 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const patchedTaskCancelStateMin = 1;
 
 
 
 export const PatchedTaskCancel = zod.object({
-  "state": zod.string().min(1).optional().describe('The desired state of the task. Only \'canceled\' is accepted.')
+  "state": zod.string().min(patchedTaskCancelStateMin).optional().describe('The desired state of the task. Only \'canceled\' is accepted.')
 });
 
 export type PatchedTaskCancel = zod.input<typeof PatchedTaskCancel>;

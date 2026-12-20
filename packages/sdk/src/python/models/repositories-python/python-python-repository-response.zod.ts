@@ -10,6 +10,9 @@ import * as zod from 'zod';
 export const pythonPythonRepositoryResponseAllowPackageSubstitutionDefault = true;
 export const pythonPythonRepositoryResponseAutopublishDefault = false;
 export const pythonPythonRepositoryResponseErrorOnRejectDefault = true;
+export const pythonPythonRepositoryResponseRetainCheckpointsMin = 1;
+
+export const pythonPythonRepositoryResponseRetainRepoVersionsMin = 1;
 
 
 
@@ -27,8 +30,8 @@ export const PythonPythonRepositoryResponse = zod.object({
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "pulp_last_updated": zod.iso.datetime({"offset":true}).optional().describe('Timestamp of the last time this resource was updated. Note: for immutable resources - like content, repository versions, and publication - pulp_created and pulp_last_updated dates will be the same.'),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
+  "retain_checkpoints": zod.int().min(pythonPythonRepositoryResponseRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(pythonPythonRepositoryResponseRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
   "versions_href": zod.string().optional()
 }).describe('Serializer for Python Repositories.');
 

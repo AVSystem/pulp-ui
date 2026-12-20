@@ -7,15 +7,18 @@
  */
 import * as zod from 'zod';
 
+export const mavenMavenDistributionBasePathMin = 1;
 
 export const mavenMavenDistributionHiddenDefault = false;
+export const mavenMavenDistributionNameMin = 1;
+
 
 
 export const MavenMavenDistribution = zod.object({
-  "base_path": zod.string().min(1).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(mavenMavenDistributionBasePathMin).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "content_guard": zod.string().nullish().describe('An optional content-guard.'),
   "hidden": zod.boolean().default(mavenMavenDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(mavenMavenDistributionNameMin).describe('A unique name. Ex, `rawhide` and `stable`.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().nullish().describe('Remote that can be used to fetch content when using pull-through caching.'),
   "repository": zod.string().nullish().describe('The latest RepositoryVersion for this Repository will be served.'),

@@ -7,18 +7,22 @@
  */
 import * as zod from 'zod';
 
+export const patchedcontainerContainerPullThroughDistributionBasePathMin = 1;
 
+export const patchedcontainerContainerPullThroughDistributionDescriptionMin = 1;
 
 export const patchedcontainerContainerPullThroughDistributionHiddenDefault = false;
+export const patchedcontainerContainerPullThroughDistributionNameMin = 1;
+
 
 
 export const PatchedcontainerContainerPullThroughDistribution = zod.object({
-  "base_path": zod.string().min(1).optional().describe('The registry path exposed by this pull-through distribution.'),
+  "base_path": zod.string().min(patchedcontainerContainerPullThroughDistributionBasePathMin).optional().describe('The registry path exposed by this pull-through distribution.'),
   "content_guard": zod.string().optional().describe('An optional content-guard. If none is specified, a default one will be used.'),
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
+  "description": zod.string().min(patchedcontainerContainerPullThroughDistributionDescriptionMin).nullish().describe('An optional description.'),
   "distributions": zod.array(zod.string()).optional().describe('Distributions created after pulling content through cache'),
   "hidden": zod.boolean().default(patchedcontainerContainerPullThroughDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).optional().describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(patchedcontainerContainerPullThroughDistributionNameMin).optional().describe('A unique name. Ex, `rawhide` and `stable`.'),
   "private": zod.boolean().optional().describe('Restrict pull access to explicitly authorized users. Related distributions inherit this value. Defaults to unrestricted pull access.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().optional().describe('Remote that can be used to fetch content when using pull-through caching.'),

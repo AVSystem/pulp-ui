@@ -9,22 +9,28 @@ import * as zod from 'zod';
 import { Sha256sumsEnum } from '../sha256sums-enum.zod.ts';
 
 export const fileFileRepositoryAutopublishDefault = false;
+export const fileFileRepositoryDescriptionMin = 1;
+
 export const fileFileRepositoryManifestDefault = `PULP_MANIFEST`;
+export const fileFileRepositoryManifestMin = 1;
 
+export const fileFileRepositoryNameMin = 1;
 
+export const fileFileRepositoryRetainCheckpointsMin = 1;
 
+export const fileFileRepositoryRetainRepoVersionsMin = 1;
 
 export const fileFileRepositorySha256sumsDefault = `disabled`;
 
 export const FileFileRepository = zod.object({
   "autopublish": zod.boolean().default(fileFileRepositoryAutopublishDefault).describe('Whether to automatically create publications for new repository versions, and update any distributions pointing to this repository.'),
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "manifest": zod.string().min(1).nullish().default(fileFileRepositoryManifestDefault).describe('Filename to use for manifest file containing metadata for all the files.'),
-  "name": zod.string().min(1).describe('A unique name for this repository.'),
+  "description": zod.string().min(fileFileRepositoryDescriptionMin).nullish().describe('An optional description.'),
+  "manifest": zod.string().min(fileFileRepositoryManifestMin).nullish().default(fileFileRepositoryManifestDefault).describe('Filename to use for manifest file containing metadata for all the files.'),
+  "name": zod.string().min(fileFileRepositoryNameMin).describe('A unique name for this repository.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
+  "retain_checkpoints": zod.int().min(fileFileRepositoryRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(fileFileRepositoryRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
   "sha256sums": Sha256sumsEnum.default(fileFileRepositorySha256sumsDefault).describe('Whether to generate SHA256SUMS files, and where to place them. \'root\' writes a single file at the root of the repository, \'directory\' writes one in every directory. Each file lists every file below it, with paths relative to itself.\n\n* `disabled` - Do not generate SHA256SUMS files.\n* `root` - Generate a single SHA256SUMS at the root of the repository, listing every file by its path relative to the root.\n* `directory` - Generate a SHA256SUMS in every directory of the repository, each listing every file below it by its path relative to that directory.')
 }).describe('Serializer for File Repositories.');
 

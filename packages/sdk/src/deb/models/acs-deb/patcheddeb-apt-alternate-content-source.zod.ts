@@ -7,14 +7,16 @@
  */
 import * as zod from 'zod';
 
+export const patcheddebAptAlternateContentSourceNameMin = 1;
 
+export const patcheddebAptAlternateContentSourcePathsItemMin = 1;
 
 
 
 export const PatcheddebAptAlternateContentSource = zod.object({
   "last_refreshed": zod.iso.datetime({"offset":true}).nullish().describe('Date of last refresh of AlternateContentSource.'),
-  "name": zod.string().min(1).optional().describe('Name of Alternate Content Source.'),
-  "paths": zod.array(zod.string().min(1)).optional().describe('List of paths that will be appended to the Remote url when searching for content.'),
+  "name": zod.string().min(patcheddebAptAlternateContentSourceNameMin).optional().describe('Name of Alternate Content Source.'),
+  "paths": zod.array(zod.string().min(patcheddebAptAlternateContentSourcePathsItemMin)).optional().describe('List of paths that will be appended to the Remote url when searching for content.'),
   "remote": zod.string().optional().describe('The remote to provide alternate content source.')
 }).describe('Serializer for APT alternate content source.');
 

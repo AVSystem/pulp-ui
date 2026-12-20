@@ -7,11 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const containerContainerNamespaceNameMin = 1;
 
 
 
 export const ContainerContainerNamespace = zod.object({
-  "name": zod.string().min(1),
+  "name": zod.string().min(containerContainerNamespaceNameMin),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional()
 }).describe('Serializer for ContainerNamespaces.');
 

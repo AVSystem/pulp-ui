@@ -7,13 +7,15 @@
  */
 import * as zod from 'zod';
 
+export const ansibleAnsibleCollectionDeprecatedNameMin = 1;
 
+export const ansibleAnsibleCollectionDeprecatedNamespaceMin = 1;
 
 
 
 export const AnsibleAnsibleCollectionDeprecated = zod.object({
-  "name": zod.string().min(1).describe('The name of the Collection.'),
-  "namespace": zod.string().min(1).describe('The namespace of the Collection.'),
+  "name": zod.string().min(ansibleAnsibleCollectionDeprecatedNameMin).describe('The name of the Collection.'),
+  "namespace": zod.string().min(ansibleAnsibleCollectionDeprecatedNamespaceMin).describe('The namespace of the Collection.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.')

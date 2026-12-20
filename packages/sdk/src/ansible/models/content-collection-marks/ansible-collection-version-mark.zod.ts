@@ -7,6 +7,7 @@
  */
 import * as zod from 'zod';
 
+export const ansibleCollectionVersionMarkValueMin = 1;
 
 
 export const ansibleCollectionVersionMarkValueRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
@@ -14,7 +15,7 @@ export const ansibleCollectionVersionMarkValueRegExp = new RegExp('^[-a-zA-Z0-9_
 
 export const AnsibleCollectionVersionMark = zod.object({
   "marked_collection": zod.string().describe('The content this mark is pointing to.'),
-  "value": zod.string().min(1).regex(ansibleCollectionVersionMarkValueRegExp).describe('The string value of this mark.')
+  "value": zod.string().min(ansibleCollectionVersionMarkValueMin).regex(ansibleCollectionVersionMarkValueRegExp).describe('The string value of this mark.')
 }).describe('A serializer for mark models.');
 
 export type AnsibleCollectionVersionMark = zod.input<typeof AnsibleCollectionVersionMark>;

@@ -7,22 +7,28 @@
  */
 import * as zod from 'zod';
 
+export const artifactMd5Min = 1;
 
+export const artifactSha1Min = 1;
 
+export const artifactSha224Min = 1;
 
+export const artifactSha256Min = 1;
 
+export const artifactSha384Min = 1;
 
+export const artifactSha512Min = 1;
 
 
 
 export const Artifact = zod.object({
   "file": zod.instanceof(Blob).describe('The stored file.'),
-  "md5": zod.string().min(1).nullish().describe('The MD5 checksum of the file if available.'),
-  "sha1": zod.string().min(1).nullish().describe('The SHA-1 checksum of the file if available.'),
-  "sha224": zod.string().min(1).nullish().describe('The SHA-224 checksum of the file if available.'),
-  "sha256": zod.string().min(1).nullish().describe('The SHA-256 checksum of the file if available.'),
-  "sha384": zod.string().min(1).nullish().describe('The SHA-384 checksum of the file if available.'),
-  "sha512": zod.string().min(1).nullish().describe('The SHA-512 checksum of the file if available.'),
+  "md5": zod.string().min(artifactMd5Min).nullish().describe('The MD5 checksum of the file if available.'),
+  "sha1": zod.string().min(artifactSha1Min).nullish().describe('The SHA-1 checksum of the file if available.'),
+  "sha224": zod.string().min(artifactSha224Min).nullish().describe('The SHA-224 checksum of the file if available.'),
+  "sha256": zod.string().min(artifactSha256Min).nullish().describe('The SHA-256 checksum of the file if available.'),
+  "sha384": zod.string().min(artifactSha384Min).nullish().describe('The SHA-384 checksum of the file if available.'),
+  "sha512": zod.string().min(artifactSha512Min).nullish().describe('The SHA-512 checksum of the file if available.'),
   "size": zod.int().optional().describe('The size of the file in bytes.')
 }).describe('Base serializer for use with [pulpcore.app.models.Model][]\n\nThis ensures that all Serializers provide values for the \'pulp_href` field.\n\nThe class provides a default for the `ref_name` attribute in the\nModelSerializers\'s `Meta` class. This ensures that the OpenAPI definitions\nof plugins are namespaced properly.');
 

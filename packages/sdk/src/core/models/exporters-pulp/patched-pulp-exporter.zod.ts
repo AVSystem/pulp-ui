@@ -7,14 +7,16 @@
  */
 import * as zod from 'zod';
 
+export const patchedPulpExporterNameMin = 1;
 
+export const patchedPulpExporterPathMin = 1;
 
 
 
 export const PatchedPulpExporter = zod.object({
   "last_export": zod.string().nullish().describe('Last attempted export for this PulpExporter'),
-  "name": zod.string().min(1).optional().describe('Unique name of the exporter.'),
-  "path": zod.string().min(1).optional().describe('File system directory to store exported tar.gzs.'),
+  "name": zod.string().min(patchedPulpExporterNameMin).optional().describe('Unique name of the exporter.'),
+  "path": zod.string().min(patchedPulpExporterPathMin).optional().describe('File system directory to store exported tar.gzs.'),
   "repositories": zod.array(zod.string()).optional()
 }).describe('Serializer for pulp exporters.');
 

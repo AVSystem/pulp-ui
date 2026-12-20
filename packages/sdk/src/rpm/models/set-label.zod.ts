@@ -7,11 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const setLabelKeyMin = 1;
 
 
 
 export const SetLabel = zod.object({
-  "key": zod.string().min(1),
+  "key": zod.string().min(setLabelKeyMin),
   "value": zod.string().nullable()
 }).describe('Serializer for synchronously setting a label.');
 

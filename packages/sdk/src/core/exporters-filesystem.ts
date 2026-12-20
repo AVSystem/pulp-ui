@@ -36,6 +36,32 @@ import type {
 import { pulpFetch } from '../mutator/pulp-fetch.ts';
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getExportersCoreFilesystemListUrl = (params?: ExportersCoreFilesystemListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -89,26 +115,10 @@ export const getExportersCoreFilesystemCreateUrl = () => {
  */
 export const exportersCoreFilesystemCreate = async (filesystemExporter: FilesystemExporter, options?: Parameters<typeof pulpFetch>[1]): Promise<FilesystemExporterResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<FilesystemExporterResponse>(getExportersCoreFilesystemCreateUrl(),
+  return pulpFetch<FilesystemExporterResponse>(getExportersCoreFilesystemCreateUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(filesystemExporter)
+    ...jsonRequestOptions('POST', filesystemExporter, options?.headers)
   }
 );}
 
@@ -191,26 +201,10 @@ export const getExportersCoreFilesystemPartialUpdateUrl = (filesystemExporterHre
 export const exportersCoreFilesystemPartialUpdate = async (filesystemExporterHref: string,
     patchedFilesystemExporter: PatchedFilesystemExporter, options?: Parameters<typeof pulpFetch>[1]): Promise<FilesystemExporterResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<FilesystemExporterResponse | AsyncOperationResponse>(getExportersCoreFilesystemPartialUpdateUrl(filesystemExporterHref),
+  return pulpFetch<FilesystemExporterResponse | AsyncOperationResponse>(getExportersCoreFilesystemPartialUpdateUrl(filesystemExporterHref),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(patchedFilesystemExporter)
+    ...jsonRequestOptions('PATCH', patchedFilesystemExporter, options?.headers)
   }
 );}
 
@@ -230,26 +224,10 @@ export const getExportersCoreFilesystemUpdateUrl = (filesystemExporterHref: stri
 export const exportersCoreFilesystemUpdate = async (filesystemExporterHref: string,
     filesystemExporter: FilesystemExporter, options?: Parameters<typeof pulpFetch>[1]): Promise<FilesystemExporterResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<FilesystemExporterResponse | AsyncOperationResponse>(getExportersCoreFilesystemUpdateUrl(filesystemExporterHref),
+  return pulpFetch<FilesystemExporterResponse | AsyncOperationResponse>(getExportersCoreFilesystemUpdateUrl(filesystemExporterHref),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(filesystemExporter)
+    ...jsonRequestOptions('PUT', filesystemExporter, options?.headers)
   }
 );}
 

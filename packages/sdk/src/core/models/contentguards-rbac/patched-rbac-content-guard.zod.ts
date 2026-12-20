@@ -7,13 +7,15 @@
  */
 import * as zod from 'zod';
 
+export const patchedRBACContentGuardDescriptionMin = 1;
 
+export const patchedRBACContentGuardNameMin = 1;
 
 
 
 export const PatchedRBACContentGuard = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "name": zod.string().min(1).optional().describe('The unique name.')
+  "description": zod.string().min(patchedRBACContentGuardDescriptionMin).nullish().describe('An optional description.'),
+  "name": zod.string().min(patchedRBACContentGuardNameMin).optional().describe('The unique name.')
 }).describe('Base class for content guard serializers.');
 
 export type PatchedRBACContentGuard = zod.input<typeof PatchedRBACContentGuard>;

@@ -11,6 +11,7 @@ import { RemotePolicyEnum } from './remote-policy-enum.zod.ts';
 
 export const upstreamPulpResponseConnectTimeoutMin = 0;
 
+export const upstreamPulpResponseDownloadConcurrencyMin = 1;
 
 export const upstreamPulpResponseSockConnectTimeoutMin = 0;
 
@@ -27,7 +28,7 @@ export const UpstreamPulpResponse = zod.object({
   "client_cert": zod.string().nullish().describe('A PEM encoded client certificate used for authentication.'),
   "connect_timeout": zod.number().min(upstreamPulpResponseConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "domain": zod.string().nullish().describe('The domain of the Pulp server if enabled.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "download_concurrency": zod.int().min(upstreamPulpResponseDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "hidden_fields": zod.array(zod.object({
   "is_set": zod.boolean(),
   "name": zod.string()

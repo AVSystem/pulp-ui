@@ -8,25 +8,40 @@
 import * as zod from 'zod';
 import { Policy692Enum } from './policy692-enum.zod.ts';
 
+export const patchedcontainerContainerRemoteCaCertMin = 1;
 
+export const patchedcontainerContainerRemoteClientCertMin = 1;
 
+export const patchedcontainerContainerRemoteClientKeyMin = 1;
 
 export const patchedcontainerContainerRemoteConnectTimeoutMin = 0;
 
+export const patchedcontainerContainerRemoteDownloadConcurrencyMin = 1;
 
+export const patchedcontainerContainerRemoteExcludeTagsItemMin = 1;
 export const patchedcontainerContainerRemoteExcludeTagsItemMax = 255;
 
+export const patchedcontainerContainerRemoteExcludesItemMin = 1;
 export const patchedcontainerContainerRemoteExcludesItemMax = 255;
 
+export const patchedcontainerContainerRemoteIncludeTagsItemMin = 1;
 export const patchedcontainerContainerRemoteIncludeTagsItemMax = 255;
 
+export const patchedcontainerContainerRemoteIncludesItemMin = 1;
 export const patchedcontainerContainerRemoteIncludesItemMax = 255;
 
+export const patchedcontainerContainerRemoteNameMin = 1;
 
+export const patchedcontainerContainerRemotePasswordMin = 1;
 
 export const patchedcontainerContainerRemotePolicyDefault = `immediate`;
+export const patchedcontainerContainerRemoteProxyPasswordMin = 1;
 
+export const patchedcontainerContainerRemoteProxyUrlMin = 1;
 
+export const patchedcontainerContainerRemoteProxyUsernameMin = 1;
+
+export const patchedcontainerContainerRemoteSigstoreMin = 1;
 
 export const patchedcontainerContainerRemoteSockConnectTimeoutMin = 0;
 
@@ -34,41 +49,44 @@ export const patchedcontainerContainerRemoteSockReadTimeoutMin = 0;
 
 export const patchedcontainerContainerRemoteTotalTimeoutMin = 0;
 
+export const patchedcontainerContainerRemoteUpstreamNameMin = 1;
 
+export const patchedcontainerContainerRemoteUrlMin = 1;
 
+export const patchedcontainerContainerRemoteUsernameMin = 1;
 
 
 
 export const PatchedcontainerContainerRemote = zod.object({
-  "ca_cert": zod.string().min(1).nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
-  "client_cert": zod.string().min(1).nullish().describe('A PEM encoded client certificate used for authentication.'),
-  "client_key": zod.string().min(1).nullish().describe('A PEM encoded private key used for authentication.'),
+  "ca_cert": zod.string().min(patchedcontainerContainerRemoteCaCertMin).nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
+  "client_cert": zod.string().min(patchedcontainerContainerRemoteClientCertMin).nullish().describe('A PEM encoded client certificate used for authentication.'),
+  "client_key": zod.string().min(patchedcontainerContainerRemoteClientKeyMin).nullish().describe('A PEM encoded private key used for authentication.'),
   "connect_timeout": zod.number().min(patchedcontainerContainerRemoteConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
-  "exclude_tags": zod.array(zod.string().min(1).max(patchedcontainerContainerRemoteExcludeTagsItemMax)).nullish().describe('Deprecated. Use \'excludes\' instead.'),
-  "excludes": zod.array(zod.string().min(1).max(patchedcontainerContainerRemoteExcludesItemMax)).nullish().describe('A list of tag patterns to exclude during sync. Wildcards *, ? are recognized. \'excludes\' is evaluated after \'includes\'.'),
+  "download_concurrency": zod.int().min(patchedcontainerContainerRemoteDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "exclude_tags": zod.array(zod.string().min(patchedcontainerContainerRemoteExcludeTagsItemMin).max(patchedcontainerContainerRemoteExcludeTagsItemMax)).nullish().describe('Deprecated. Use \'excludes\' instead.'),
+  "excludes": zod.array(zod.string().min(patchedcontainerContainerRemoteExcludesItemMin).max(patchedcontainerContainerRemoteExcludesItemMax)).nullish().describe('A list of tag patterns to exclude during sync. Wildcards *, ? are recognized. \'excludes\' is evaluated after \'includes\'.'),
   "headers": zod.array(zod.looseObject({
 
 })).optional().describe('Headers for aiohttp.Clientsession'),
-  "include_tags": zod.array(zod.string().min(1).max(patchedcontainerContainerRemoteIncludeTagsItemMax)).nullish().describe('Deprecated. Use \'includes\' instead.'),
-  "includes": zod.array(zod.string().min(1).max(patchedcontainerContainerRemoteIncludesItemMax)).nullish().describe('A list of tags (wildcards *, ? are recognized) and/or digests (format: \'sha256:<hex>\') to include during sync. \'includes\' is evaluated before \'excludes\'.'),
+  "include_tags": zod.array(zod.string().min(patchedcontainerContainerRemoteIncludeTagsItemMin).max(patchedcontainerContainerRemoteIncludeTagsItemMax)).nullish().describe('Deprecated. Use \'includes\' instead.'),
+  "includes": zod.array(zod.string().min(patchedcontainerContainerRemoteIncludesItemMin).max(patchedcontainerContainerRemoteIncludesItemMax)).nullish().describe('A list of tags (wildcards *, ? are recognized) and/or digests (format: \'sha256:<hex>\') to include during sync. \'includes\' is evaluated before \'excludes\'.'),
   "max_retries": zod.int().nullish().describe('Maximum number of retry attempts after a download failure. If not set then the default value (3) will be used.'),
-  "name": zod.string().min(1).optional().describe('A unique name for this remote.'),
-  "password": zod.string().min(1).nullish().describe('The password to be used for authentication when syncing. Extra leading and trailing whitespace characters are not trimmed.'),
+  "name": zod.string().min(patchedcontainerContainerRemoteNameMin).optional().describe('A unique name for this remote.'),
+  "password": zod.string().min(patchedcontainerContainerRemotePasswordMin).nullish().describe('The password to be used for authentication when syncing. Extra leading and trailing whitespace characters are not trimmed.'),
   "policy": Policy692Enum.default(patchedcontainerContainerRemotePolicyDefault).describe('\n        immediate - All manifests and blobs are downloaded and saved during a sync.\n        on_demand - Only tags and manifests are downloaded. Blobs are not\n                    downloaded until they are requested for the first time by a client.\n        streamed - Blobs are streamed to the client with every request and never saved.\n        \n\n* `immediate` - When syncing, download all metadata and content now.\n* `on_demand` - When syncing, download metadata, but do not download content now. Instead, download content as clients request it, and save it in Pulp to be served for future client requests.\n* `streamed` - When syncing, download metadata, but do not download content now. Instead,download content as clients request it, but never save it in Pulp. This causes future requests for that same content to have to be downloaded again.'),
-  "proxy_password": zod.string().min(1).nullish().describe('The password to authenticate to the proxy. Extra leading and trailing whitespace characters are not trimmed.'),
-  "proxy_url": zod.string().min(1).nullish().describe('The proxy URL. Format: scheme://host:port'),
-  "proxy_username": zod.string().min(1).nullish().describe('The username to authenticte to the proxy.'),
+  "proxy_password": zod.string().min(patchedcontainerContainerRemoteProxyPasswordMin).nullish().describe('The password to authenticate to the proxy. Extra leading and trailing whitespace characters are not trimmed.'),
+  "proxy_url": zod.string().min(patchedcontainerContainerRemoteProxyUrlMin).nullish().describe('The proxy URL. Format: scheme://host:port'),
+  "proxy_username": zod.string().min(patchedcontainerContainerRemoteProxyUsernameMin).nullish().describe('The username to authenticte to the proxy.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "rate_limit": zod.int().nullish().describe('Limits requests per second for each concurrent downloader'),
-  "sigstore": zod.string().min(1).optional().describe('A URL to a sigstore to download image signatures from'),
+  "sigstore": zod.string().min(patchedcontainerContainerRemoteSigstoreMin).optional().describe('A URL to a sigstore to download image signatures from'),
   "sock_connect_timeout": zod.number().min(patchedcontainerContainerRemoteSockConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "sock_read_timeout": zod.number().min(patchedcontainerContainerRemoteSockReadTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_read (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "tls_validation": zod.boolean().optional().describe('If True, TLS peer validation must be performed.'),
   "total_timeout": zod.number().min(patchedcontainerContainerRemoteTotalTimeoutMin).nullish().describe('aiohttp.ClientTimeout.total (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "upstream_name": zod.string().min(1).optional().describe('Name of the upstream repository'),
-  "url": zod.string().min(1).optional().describe('The URL of an external content source.'),
-  "username": zod.string().min(1).nullish().describe('The username to be used for authentication when syncing.')
+  "upstream_name": zod.string().min(patchedcontainerContainerRemoteUpstreamNameMin).optional().describe('Name of the upstream repository'),
+  "url": zod.string().min(patchedcontainerContainerRemoteUrlMin).optional().describe('The URL of an external content source.'),
+  "username": zod.string().min(patchedcontainerContainerRemoteUsernameMin).nullish().describe('The username to be used for authentication when syncing.')
 }).describe('A Serializer for ContainerRemote.');
 
 export type PatchedcontainerContainerRemote = zod.input<typeof PatchedcontainerContainerRemote>;

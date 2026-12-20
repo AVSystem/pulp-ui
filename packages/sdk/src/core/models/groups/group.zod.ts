@@ -7,12 +7,13 @@
  */
 import * as zod from 'zod';
 
+export const groupNameMin = 1;
 export const groupNameMax = 150;
 
 
 
 export const Group = zod.object({
-  "name": zod.string().min(1).max(groupNameMax).describe('Name')
+  "name": zod.string().min(groupNameMin).max(groupNameMax).describe('Name')
 }).describe('Serializer for Group.');
 
 export type Group = zod.input<typeof Group>;

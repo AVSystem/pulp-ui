@@ -7,6 +7,7 @@
  */
 import * as zod from 'zod';
 
+export const debSourcePackageRelativePathMin = 1;
 
 
 
@@ -14,7 +15,7 @@ export const DebSourcePackage = zod.object({
   "artifact": zod.string().describe('Artifact URL of the Debian Source Control (dsc) file.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
-  "relative_path": zod.string().min(1).optional().describe('Relative path of the Debian Source Control (dsc) file.It is normally advised to let Pulp generate this.'),
+  "relative_path": zod.string().min(debSourcePackageRelativePathMin).optional().describe('Relative path of the Debian Source Control (dsc) file.It is normally advised to let Pulp generate this.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.')
 }).describe('A Serializer for DscFile.');
 

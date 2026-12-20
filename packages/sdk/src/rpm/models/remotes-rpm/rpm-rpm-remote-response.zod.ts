@@ -10,6 +10,7 @@ import { Policy692Enum } from '../policy692-enum.zod.ts';
 
 export const rpmRpmRemoteResponseConnectTimeoutMin = 0;
 
+export const rpmRpmRemoteResponseDownloadConcurrencyMin = 1;
 
 export const rpmRpmRemoteResponsePolicyDefault = `immediate`;
 export const rpmRpmRemoteResponseSockConnectTimeoutMin = 0;
@@ -24,7 +25,7 @@ export const RpmRpmRemoteResponse = zod.object({
   "ca_cert": zod.string().nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
   "client_cert": zod.string().nullish().describe('A PEM encoded client certificate used for authentication.'),
   "connect_timeout": zod.number().min(rpmRpmRemoteResponseConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "download_concurrency": zod.int().min(rpmRpmRemoteResponseDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "headers": zod.array(zod.looseObject({
 
 })).optional().describe('Headers for aiohttp.Clientsession'),

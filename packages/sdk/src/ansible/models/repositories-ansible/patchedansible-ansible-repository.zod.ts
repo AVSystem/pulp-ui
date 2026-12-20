@@ -7,23 +7,28 @@
  */
 import * as zod from 'zod';
 
+export const patchedansibleAnsibleRepositoryDescriptionMin = 1;
 
+export const patchedansibleAnsibleRepositoryGpgkeyMin = 1;
 
+export const patchedansibleAnsibleRepositoryNameMin = 1;
 
+export const patchedansibleAnsibleRepositoryRetainCheckpointsMin = 1;
 
+export const patchedansibleAnsibleRepositoryRetainRepoVersionsMin = 1;
 
 
 
 export const PatchedansibleAnsibleRepository = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "gpgkey": zod.string().min(1).nullish().describe('Gpg public key to verify collection signatures against'),
+  "description": zod.string().min(patchedansibleAnsibleRepositoryDescriptionMin).nullish().describe('An optional description.'),
+  "gpgkey": zod.string().min(patchedansibleAnsibleRepositoryGpgkeyMin).nullish().describe('Gpg public key to verify collection signatures against'),
   "last_synced_metadata_time": zod.iso.datetime({"offset":true}).nullish().describe('Last synced metadata time.'),
-  "name": zod.string().min(1).optional().describe('A unique name for this repository.'),
+  "name": zod.string().min(patchedansibleAnsibleRepositoryNameMin).optional().describe('A unique name for this repository.'),
   "private": zod.boolean().optional(),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
+  "retain_checkpoints": zod.int().min(patchedansibleAnsibleRepositoryRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(patchedansibleAnsibleRepositoryRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
 }).describe('Serializer for Ansible Repositories.');
 
 export type PatchedansibleAnsibleRepository = zod.input<typeof PatchedansibleAnsibleRepository>;

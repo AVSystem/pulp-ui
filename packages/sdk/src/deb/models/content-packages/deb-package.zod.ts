@@ -8,22 +8,26 @@
 import * as zod from 'zod';
 import { RemoteNetworkConfig } from '../remote-network-config.zod.ts';
 
+export const debPackageComponentMin = 1;
 
+export const debPackageDistributionMin = 1;
 
+export const debPackageFileUrlMin = 1;
 
+export const debPackageRelativePathMin = 1;
 
 
 
 export const DebPackage = zod.object({
   "artifact": zod.string().optional().describe('Artifact file representing the physical content'),
-  "component": zod.string().min(1).optional().describe('Name of the component.'),
-  "distribution": zod.string().min(1).optional().describe('Name of the distribution.'),
+  "component": zod.string().min(debPackageComponentMin).optional().describe('Name of the component.'),
+  "distribution": zod.string().min(debPackageDistributionMin).optional().describe('Name of the distribution.'),
   "downloader_config": RemoteNetworkConfig.optional().describe('Configuration for the download process (e.g., proxies, auth, timeouts). Only applicable when providing a \'file_url.'),
   "file": zod.instanceof(Blob).optional().describe('An uploaded file that may be turned into the content unit.'),
-  "file_url": zod.string().min(1).optional().describe('A url that Pulp can download and turn into the content unit.'),
+  "file_url": zod.string().min(debPackageFileUrlMin).optional().describe('A url that Pulp can download and turn into the content unit.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
-  "relative_path": zod.string().min(1).optional().describe('Path where the artifact is located relative to distributions base_path'),
+  "relative_path": zod.string().min(debPackageRelativePathMin).optional().describe('Path where the artifact is located relative to distributions base_path'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.'),
   "upload": zod.string().optional().describe('An uncommitted upload that may be turned into the content unit.')
 }).describe('A Serializer for Package.');

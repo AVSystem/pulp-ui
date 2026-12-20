@@ -7,15 +7,18 @@
  */
 import * as zod from 'zod';
 
+export const pythonPythonBlocklistEntryFilenameMin = 1;
 
+export const pythonPythonBlocklistEntryNameMin = 1;
 
+export const pythonPythonBlocklistEntryVersionMin = 1;
 
 
 
 export const PythonPythonBlocklistEntry = zod.object({
-  "filename": zod.string().min(1).nullish().describe('Exact filename to block. Required when \'name\' is not provided.'),
-  "name": zod.string().min(1).nullish().describe('Package name to block (for all versions). Compared after PEP 503 normalization. Required when \'filename\' is not provided.'),
-  "version": zod.string().min(1).nullish().describe('Exact version string to block (e.g. \'1.0\'). Only used when \'name\' is set.')
+  "filename": zod.string().min(pythonPythonBlocklistEntryFilenameMin).nullish().describe('Exact filename to block. Required when \'name\' is not provided.'),
+  "name": zod.string().min(pythonPythonBlocklistEntryNameMin).nullish().describe('Package name to block (for all versions). Compared after PEP 503 normalization. Required when \'filename\' is not provided.'),
+  "version": zod.string().min(pythonPythonBlocklistEntryVersionMin).nullish().describe('Exact version string to block (e.g. \'1.0\'). Only used when \'name\' is set.')
 }).describe('Serializer for PythonBlocklistEntry.\n\nThe `repository` is supplied by the URL (not the request body) and is injected\nby the viewset before saving.');
 
 export type PythonPythonBlocklistEntry = zod.input<typeof PythonPythonBlocklistEntry>;

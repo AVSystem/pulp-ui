@@ -7,13 +7,14 @@
  */
 import * as zod from 'zod';
 
+export const unTagImageTagMin = 1;
 
 
 export const unTagImageTagRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
 
 
 export const UnTagImage = zod.object({
-  "tag": zod.string().min(1).regex(unTagImageTagRegExp).describe('A tag name')
+  "tag": zod.string().min(unTagImageTagMin).regex(unTagImageTagRegExp).describe('A tag name')
 }).describe('A serializer for parsing and validating data associated with a manifest untagging.');
 
 export type UnTagImage = zod.input<typeof UnTagImage>;

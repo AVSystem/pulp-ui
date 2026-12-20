@@ -7,19 +7,22 @@
  */
 import * as zod from 'zod';
 
+export const ansibleRoleNameMin = 1;
 
+export const ansibleRoleNamespaceMin = 1;
 
+export const ansibleRoleVersionMin = 1;
 
 
 
 export const AnsibleRole = zod.object({
   "artifact": zod.string().describe('Artifact file representing the physical content'),
-  "name": zod.string().min(1),
-  "namespace": zod.string().min(1),
+  "name": zod.string().min(ansibleRoleNameMin),
+  "namespace": zod.string().min(ansibleRoleNamespaceMin),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.'),
-  "version": zod.string().min(1)
+  "version": zod.string().min(ansibleRoleVersionMin)
 }).describe('A serializer for Role versions.');
 
 export type AnsibleRole = zod.input<typeof AnsibleRole>;

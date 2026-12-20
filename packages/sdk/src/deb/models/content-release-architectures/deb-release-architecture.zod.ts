@@ -7,20 +7,24 @@
  */
 import * as zod from 'zod';
 
+export const debReleaseArchitectureArchitectureMin = 1;
 
+export const debReleaseArchitectureBaseArchitectureMin = 1;
 
+export const debReleaseArchitectureDistributionMin = 1;
 
+export const debReleaseArchitectureVariantArchitectureMin = 1;
 
 
 
 export const DebReleaseArchitecture = zod.object({
-  "architecture": zod.string().min(1).describe('Name of the architecture.'),
-  "base_architecture": zod.string().min(1).nullish().describe('Base architecture for an architecture variant.'),
-  "distribution": zod.string().min(1).describe('Name of the distribution.'),
+  "architecture": zod.string().min(debReleaseArchitectureArchitectureMin).describe('Name of the architecture.'),
+  "base_architecture": zod.string().min(debReleaseArchitectureBaseArchitectureMin).nullish().describe('Base architecture for an architecture variant.'),
+  "distribution": zod.string().min(debReleaseArchitectureDistributionMin).describe('Name of the distribution.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.'),
-  "variant_architecture": zod.string().min(1).nullish().describe('Architecture variant name, if this architecture is a variant.')
+  "variant_architecture": zod.string().min(debReleaseArchitectureVariantArchitectureMin).nullish().describe('Architecture variant name, if this architecture is a variant.')
 }).describe('A Serializer for ReleaseArchitecture.');
 
 export type DebReleaseArchitecture = zod.input<typeof DebReleaseArchitecture>;

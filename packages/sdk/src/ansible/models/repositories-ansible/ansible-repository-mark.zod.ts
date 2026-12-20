@@ -7,6 +7,7 @@
  */
 import * as zod from 'zod';
 
+export const ansibleRepositoryMarkValueMin = 1;
 
 
 export const ansibleRepositoryMarkValueRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
@@ -14,7 +15,7 @@ export const ansibleRepositoryMarkValueRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
 
 export const AnsibleRepositoryMark = zod.object({
   "content_units": zod.array(zod.unknown()).describe('List of collection version hrefs to mark, use * to mark all content in repository'),
-  "value": zod.string().min(1).regex(ansibleRepositoryMarkValueRegExp).describe('The string value of this mark.')
+  "value": zod.string().min(ansibleRepositoryMarkValueMin).regex(ansibleRepositoryMarkValueRegExp).describe('The string value of this mark.')
 }).describe('A serializer for the mark action.');
 
 export type AnsibleRepositoryMark = zod.input<typeof AnsibleRepositoryMark>;

@@ -7,19 +7,24 @@
  */
 import * as zod from 'zod';
 
+export const headerContentGuardDescriptionMin = 1;
 
+export const headerContentGuardHeaderNameMin = 1;
 
+export const headerContentGuardHeaderValueMin = 1;
 
+export const headerContentGuardJqFilterMin = 1;
 
+export const headerContentGuardNameMin = 1;
 
 
 
 export const HeaderContentGuard = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "header_name": zod.string().min(1).describe('The header name the guard will check on.'),
-  "header_value": zod.string().min(1).describe('The value that will authorize the request.'),
-  "jq_filter": zod.string().min(1).nullish().describe('A simple dotted path (e.g. .a.b.c) used to extract the value from the Base64 decoded JSON header. If jq_filter is not set, the header value is only Base64 decoded and checked as an explicit string match.'),
-  "name": zod.string().min(1).describe('The unique name.')
+  "description": zod.string().min(headerContentGuardDescriptionMin).nullish().describe('An optional description.'),
+  "header_name": zod.string().min(headerContentGuardHeaderNameMin).describe('The header name the guard will check on.'),
+  "header_value": zod.string().min(headerContentGuardHeaderValueMin).describe('The value that will authorize the request.'),
+  "jq_filter": zod.string().min(headerContentGuardJqFilterMin).nullish().describe('A simple dotted path (e.g. .a.b.c) used to extract the value from the Base64 decoded JSON header. If jq_filter is not set, the header value is only Base64 decoded and checked as an explicit string match.'),
+  "name": zod.string().min(headerContentGuardNameMin).describe('The unique name.')
 }).describe('A serializer for HeaderContentGuard.');
 
 export type HeaderContentGuard = zod.input<typeof HeaderContentGuard>;

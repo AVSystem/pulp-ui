@@ -80,6 +80,32 @@ import type {
 import { pulpFetch } from '../mutator/pulp-fetch.ts';
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getRepositoriesCoreOpenpgpKeyringListUrl = (params?: RepositoriesCoreOpenpgpKeyringListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -133,26 +159,10 @@ export const getRepositoriesCoreOpenpgpKeyringCreateUrl = () => {
  */
 export const repositoriesCoreOpenpgpKeyringCreate = async (openPGPKeyring: OpenPGPKeyring, options?: Parameters<typeof pulpFetch>[1]): Promise<OpenPGPKeyringResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<OpenPGPKeyringResponse>(getRepositoriesCoreOpenpgpKeyringCreateUrl(),
+  return pulpFetch<OpenPGPKeyringResponse>(getRepositoriesCoreOpenpgpKeyringCreateUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(openPGPKeyring)
+    ...jsonRequestOptions('POST', openPGPKeyring, options?.headers)
   }
 );}
 
@@ -235,26 +245,10 @@ export const getRepositoriesCoreOpenpgpKeyringPartialUpdateUrl = (openPGPKeyring
 export const repositoriesCoreOpenpgpKeyringPartialUpdate = async (openPGPKeyringHref: string,
     patchedOpenPGPKeyring: PatchedOpenPGPKeyring, options?: Parameters<typeof pulpFetch>[1]): Promise<OpenPGPKeyringResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<OpenPGPKeyringResponse | AsyncOperationResponse>(getRepositoriesCoreOpenpgpKeyringPartialUpdateUrl(openPGPKeyringHref),
+  return pulpFetch<OpenPGPKeyringResponse | AsyncOperationResponse>(getRepositoriesCoreOpenpgpKeyringPartialUpdateUrl(openPGPKeyringHref),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(patchedOpenPGPKeyring)
+    ...jsonRequestOptions('PATCH', patchedOpenPGPKeyring, options?.headers)
   }
 );}
 
@@ -274,26 +268,10 @@ export const getRepositoriesCoreOpenpgpKeyringUpdateUrl = (openPGPKeyringHref: s
 export const repositoriesCoreOpenpgpKeyringUpdate = async (openPGPKeyringHref: string,
     openPGPKeyring: OpenPGPKeyring, options?: Parameters<typeof pulpFetch>[1]): Promise<OpenPGPKeyringResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<OpenPGPKeyringResponse | AsyncOperationResponse>(getRepositoriesCoreOpenpgpKeyringUpdateUrl(openPGPKeyringHref),
+  return pulpFetch<OpenPGPKeyringResponse | AsyncOperationResponse>(getRepositoriesCoreOpenpgpKeyringUpdateUrl(openPGPKeyringHref),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(openPGPKeyring)
+    ...jsonRequestOptions('PUT', openPGPKeyring, options?.headers)
   }
 );}
 
@@ -313,26 +291,10 @@ export const getRepositoriesCoreOpenpgpKeyringAddRoleUrl = (openPGPKeyringHref: 
 export const repositoriesCoreOpenpgpKeyringAddRole = async (openPGPKeyringHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRepositoriesCoreOpenpgpKeyringAddRoleUrl(openPGPKeyringHref),
+  return pulpFetch<NestedRoleResponse>(getRepositoriesCoreOpenpgpKeyringAddRoleUrl(openPGPKeyringHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -391,26 +353,10 @@ export const getRepositoriesCoreOpenpgpKeyringModifyUrl = (openPGPKeyringHref: s
 export const repositoriesCoreOpenpgpKeyringModify = async (openPGPKeyringHref: string,
     repositoryAddRemoveContent: RepositoryAddRemoveContent, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesCoreOpenpgpKeyringModifyUrl(openPGPKeyringHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesCoreOpenpgpKeyringModifyUrl(openPGPKeyringHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(repositoryAddRemoveContent)
+    ...jsonRequestOptions('POST', repositoryAddRemoveContent, options?.headers)
   }
 );}
 
@@ -469,26 +415,10 @@ export const getRepositoriesCoreOpenpgpKeyringRemoveRoleUrl = (openPGPKeyringHre
 export const repositoriesCoreOpenpgpKeyringRemoveRole = async (openPGPKeyringHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRepositoriesCoreOpenpgpKeyringRemoveRoleUrl(openPGPKeyringHref),
+  return pulpFetch<NestedRoleResponse>(getRepositoriesCoreOpenpgpKeyringRemoveRoleUrl(openPGPKeyringHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -508,26 +438,10 @@ export const getRepositoriesCoreOpenpgpKeyringSetLabelUrl = (openPGPKeyringHref:
 export const repositoriesCoreOpenpgpKeyringSetLabel = async (openPGPKeyringHref: string,
     setLabel: SetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<SetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<SetLabelResponse>(getRepositoriesCoreOpenpgpKeyringSetLabelUrl(openPGPKeyringHref),
+  return pulpFetch<SetLabelResponse>(getRepositoriesCoreOpenpgpKeyringSetLabelUrl(openPGPKeyringHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setLabel)
+    ...jsonRequestOptions('POST', setLabel, options?.headers)
   }
 );}
 
@@ -547,26 +461,10 @@ export const getRepositoriesCoreOpenpgpKeyringUnsetLabelUrl = (openPGPKeyringHre
 export const repositoriesCoreOpenpgpKeyringUnsetLabel = async (openPGPKeyringHref: string,
     unsetLabel: UnsetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<UnsetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<UnsetLabelResponse>(getRepositoriesCoreOpenpgpKeyringUnsetLabelUrl(openPGPKeyringHref),
+  return pulpFetch<UnsetLabelResponse>(getRepositoriesCoreOpenpgpKeyringUnsetLabelUrl(openPGPKeyringHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(unsetLabel)
+    ...jsonRequestOptions('POST', unsetLabel, options?.headers)
   }
 );}
 

@@ -9,16 +9,25 @@ import * as zod from 'zod';
 import { Policy357Enum } from './policy357-enum.zod.ts';
 import { RemotePolicyEnum } from './remote-policy-enum.zod.ts';
 
+export const patchedUpstreamPulpApiRootMin = 1;
 
+export const patchedUpstreamPulpBaseUrlMin = 1;
 
+export const patchedUpstreamPulpCaCertMin = 1;
 
+export const patchedUpstreamPulpClientCertMin = 1;
 
+export const patchedUpstreamPulpClientKeyMin = 1;
 
 export const patchedUpstreamPulpConnectTimeoutMin = 0;
 
+export const patchedUpstreamPulpDomainMin = 1;
 
+export const patchedUpstreamPulpDownloadConcurrencyMin = 1;
 
+export const patchedUpstreamPulpNameMin = 1;
 
+export const patchedUpstreamPulpPasswordMin = 1;
 
 export const patchedUpstreamPulpSockConnectTimeoutMin = 0;
 
@@ -26,21 +35,22 @@ export const patchedUpstreamPulpSockReadTimeoutMin = 0;
 
 export const patchedUpstreamPulpTotalTimeoutMin = 0;
 
+export const patchedUpstreamPulpUsernameMin = 1;
 
 
 
 export const PatchedUpstreamPulp = zod.object({
-  "api_root": zod.string().min(1).optional().describe('The API root. Defaults to \'/pulp/\'.'),
-  "base_url": zod.string().min(1).optional().describe('The transport, hostname, and an optional port of the Pulp server. e.g. https://example.com'),
-  "ca_cert": zod.string().min(1).nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
-  "client_cert": zod.string().min(1).nullish().describe('A PEM encoded client certificate used for authentication.'),
-  "client_key": zod.string().min(1).nullish().describe('A PEM encoded private key used for authentication.'),
+  "api_root": zod.string().min(patchedUpstreamPulpApiRootMin).optional().describe('The API root. Defaults to \'/pulp/\'.'),
+  "base_url": zod.string().min(patchedUpstreamPulpBaseUrlMin).optional().describe('The transport, hostname, and an optional port of the Pulp server. e.g. https://example.com'),
+  "ca_cert": zod.string().min(patchedUpstreamPulpCaCertMin).nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
+  "client_cert": zod.string().min(patchedUpstreamPulpClientCertMin).nullish().describe('A PEM encoded client certificate used for authentication.'),
+  "client_key": zod.string().min(patchedUpstreamPulpClientKeyMin).nullish().describe('A PEM encoded private key used for authentication.'),
   "connect_timeout": zod.number().min(patchedUpstreamPulpConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "domain": zod.string().min(1).nullish().describe('The domain of the Pulp server if enabled.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "domain": zod.string().min(patchedUpstreamPulpDomainMin).nullish().describe('The domain of the Pulp server if enabled.'),
+  "download_concurrency": zod.int().min(patchedUpstreamPulpDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "max_retries": zod.int().nullish().describe('Maximum number of retry attempts after a download failure. If not set then the default value (3) will be used.'),
-  "name": zod.string().min(1).optional().describe('A unique name for this Pulp server.'),
-  "password": zod.string().min(1).nullish().describe('The password to be used for authentication when syncing. Extra leading and trailing whitespace characters are not trimmed.'),
+  "name": zod.string().min(patchedUpstreamPulpNameMin).optional().describe('A unique name for this Pulp server.'),
+  "password": zod.string().min(patchedUpstreamPulpPasswordMin).nullish().describe('The password to be used for authentication when syncing. Extra leading and trailing whitespace characters are not trimmed.'),
   "policy": Policy357Enum.optional().describe('Policy for how replicate will manage the local objects within the domain.\n\n* `all` - Replicate manages ALL local objects within the domain.\n* `labeled` - Replicate will only manage the objects created from a previous replication, unlabled local objects will be untouched.\n* `nodelete` - Replicate will not delete any local object whether they were created by replication or not.'),
   "q_select": zod.string().nullish().describe('Filter distributions on the upstream Pulp using complex filtering. E.g. pulp_label_select="foo" OR pulp_label_select="key=val"'),
   "remote_policy": zod.union([RemotePolicyEnum,zod.null()]).optional().describe('Download policy for remotes created during replication. One of \'immediate\', \'on_demand\', or \'streamed\'. Distinct from \'policy\', which controls how replicate manages local objects. Defaults to the Remote default (\'immediate\') when unset.\n\n* `immediate` - When syncing, download all metadata and content now.\n* `on_demand` - When syncing, download metadata, but do not download content now. Instead, download content as clients request it, and save it in Pulp to be served for future client requests.\n* `streamed` - When syncing, download metadata, but do not download content now. Instead,download content as clients request it, but never save it in Pulp. This causes future requests for that same content to have to be downloaded again.'),
@@ -48,7 +58,7 @@ export const PatchedUpstreamPulp = zod.object({
   "sock_read_timeout": zod.number().min(patchedUpstreamPulpSockReadTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_read (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "tls_validation": zod.boolean().optional().describe('If True, TLS peer validation must be performed.'),
   "total_timeout": zod.number().min(patchedUpstreamPulpTotalTimeoutMin).nullish().describe('aiohttp.ClientTimeout.total (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "username": zod.string().min(1).nullish().describe('The username to be used for authentication when syncing.')
+  "username": zod.string().min(patchedUpstreamPulpUsernameMin).nullish().describe('The username to be used for authentication when syncing.')
 }).describe('Serializer for a Server.');
 
 export type PatchedUpstreamPulp = zod.input<typeof PatchedUpstreamPulp>;

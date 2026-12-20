@@ -8,15 +8,19 @@
 import * as zod from 'zod';
 
 export const patchedpythonPythonDistributionAllowUploadsDefault = true;
+export const patchedpythonPythonDistributionBasePathMin = 1;
+
 export const patchedpythonPythonDistributionHiddenDefault = false;
+export const patchedpythonPythonDistributionNameMin = 1;
+
 
 
 export const PatchedpythonPythonDistribution = zod.object({
   "allow_uploads": zod.boolean().default(patchedpythonPythonDistributionAllowUploadsDefault).describe('Allow packages to be uploaded to this index.'),
-  "base_path": zod.string().min(1).optional().describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(patchedpythonPythonDistributionBasePathMin).optional().describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "content_guard": zod.string().nullish().describe('An optional content-guard.'),
   "hidden": zod.boolean().default(patchedpythonPythonDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).optional().describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(patchedpythonPythonDistributionNameMin).optional().describe('A unique name. Ex, `rawhide` and `stable`.'),
   "publication": zod.string().nullish().describe('Publication to be served. [Deprecated]'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().nullish().describe('Remote that can be used to fetch content when using pull-through caching.'),

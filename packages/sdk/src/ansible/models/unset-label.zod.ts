@@ -7,11 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const unsetLabelKeyMin = 1;
 
 
 
 export const UnsetLabel = zod.object({
-  "key": zod.string().min(1)
+  "key": zod.string().min(unsetLabelKeyMin)
 }).describe('Serializer for synchronously UNsetting a label.');
 
 export type UnsetLabel = zod.input<typeof UnsetLabel>;

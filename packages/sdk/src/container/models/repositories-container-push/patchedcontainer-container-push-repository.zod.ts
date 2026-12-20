@@ -7,19 +7,23 @@
  */
 import * as zod from 'zod';
 
+export const patchedcontainerContainerPushRepositoryDescriptionMin = 1;
 
+export const patchedcontainerContainerPushRepositoryNameMin = 1;
 
+export const patchedcontainerContainerPushRepositoryRetainCheckpointsMin = 1;
 
+export const patchedcontainerContainerPushRepositoryRetainRepoVersionsMin = 1;
 
 
 
 export const PatchedcontainerContainerPushRepository = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
+  "description": zod.string().min(patchedcontainerContainerPushRepositoryDescriptionMin).nullish().describe('An optional description.'),
   "manifest_signing_service": zod.string().nullish().describe('A reference to an associated signing service.'),
-  "name": zod.string().min(1).optional().describe('A unique name for this repository.'),
+  "name": zod.string().min(patchedcontainerContainerPushRepositoryNameMin).optional().describe('A unique name for this repository.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
+  "retain_checkpoints": zod.int().min(patchedcontainerContainerPushRepositoryRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(patchedcontainerContainerPushRepositoryRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
 }).describe('Serializer for Container Push Repositories.');
 
 export type PatchedcontainerContainerPushRepository = zod.input<typeof PatchedcontainerContainerPushRepository>;

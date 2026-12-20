@@ -7,18 +7,22 @@
  */
 import * as zod from 'zod';
 
+export const containerContainerPullThroughDistributionBasePathMin = 1;
 
+export const containerContainerPullThroughDistributionDescriptionMin = 1;
 
 export const containerContainerPullThroughDistributionHiddenDefault = false;
+export const containerContainerPullThroughDistributionNameMin = 1;
+
 
 
 export const ContainerContainerPullThroughDistribution = zod.object({
-  "base_path": zod.string().min(1).describe('The registry path exposed by this pull-through distribution.'),
+  "base_path": zod.string().min(containerContainerPullThroughDistributionBasePathMin).describe('The registry path exposed by this pull-through distribution.'),
   "content_guard": zod.string().optional().describe('An optional content-guard. If none is specified, a default one will be used.'),
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
+  "description": zod.string().min(containerContainerPullThroughDistributionDescriptionMin).nullish().describe('An optional description.'),
   "distributions": zod.array(zod.string()).optional().describe('Distributions created after pulling content through cache'),
   "hidden": zod.boolean().default(containerContainerPullThroughDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(containerContainerPullThroughDistributionNameMin).describe('A unique name. Ex, `rawhide` and `stable`.'),
   "private": zod.boolean().optional().describe('Restrict pull access to explicitly authorized users. Related distributions inherit this value. Defaults to unrestricted pull access.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().describe('Remote that can be used to fetch content when using pull-through caching.'),

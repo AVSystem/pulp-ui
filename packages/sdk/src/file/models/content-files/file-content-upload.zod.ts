@@ -8,7 +8,9 @@
 import * as zod from 'zod';
 import { RemoteNetworkConfig } from './remote-network-config.zod.ts';
 
+export const fileContentUploadFileUrlMin = 1;
 
+export const fileContentUploadRelativePathMin = 1;
 
 
 
@@ -16,10 +18,10 @@ export const FileContentUpload = zod.object({
   "artifact": zod.string().optional().describe('Artifact file representing the physical content'),
   "downloader_config": RemoteNetworkConfig.optional().describe('Configuration for the download process (e.g., proxies, auth, timeouts). Only applicable when providing a \'file_url.'),
   "file": zod.instanceof(Blob).optional().describe('An uploaded file that may be turned into the content unit.'),
-  "file_url": zod.string().min(1).optional().describe('A url that Pulp can download and turn into the content unit.'),
+  "file_url": zod.string().min(fileContentUploadFileUrlMin).optional().describe('A url that Pulp can download and turn into the content unit.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
-  "relative_path": zod.string().min(1).describe('Path where the artifact is located relative to distributions base_path'),
+  "relative_path": zod.string().min(fileContentUploadRelativePathMin).describe('Path where the artifact is located relative to distributions base_path'),
   "upload": zod.string().optional().describe('An uncommitted upload that may be turned into the content unit.')
 }).describe('Serializer for File Content.');
 

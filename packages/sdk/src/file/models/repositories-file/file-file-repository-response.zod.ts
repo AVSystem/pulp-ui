@@ -10,6 +10,9 @@ import { Sha256sumsEnum } from '../sha256sums-enum.zod.ts';
 
 export const fileFileRepositoryResponseAutopublishDefault = false;
 export const fileFileRepositoryResponseManifestDefault = `PULP_MANIFEST`;
+export const fileFileRepositoryResponseRetainCheckpointsMin = 1;
+
+export const fileFileRepositoryResponseRetainRepoVersionsMin = 1;
 
 export const fileFileRepositoryResponseSha256sumsDefault = `disabled`;
 
@@ -26,8 +29,8 @@ export const FileFileRepositoryResponse = zod.object({
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "pulp_last_updated": zod.iso.datetime({"offset":true}).optional().describe('Timestamp of the last time this resource was updated. Note: for immutable resources - like content, repository versions, and publication - pulp_created and pulp_last_updated dates will be the same.'),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
+  "retain_checkpoints": zod.int().min(fileFileRepositoryResponseRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(fileFileRepositoryResponseRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
   "sha256sums": Sha256sumsEnum.default(fileFileRepositoryResponseSha256sumsDefault).describe('Whether to generate SHA256SUMS files, and where to place them. \'root\' writes a single file at the root of the repository, \'directory\' writes one in every directory. Each file lists every file below it, with paths relative to itself.\n\n* `disabled` - Do not generate SHA256SUMS files.\n* `root` - Generate a single SHA256SUMS at the root of the repository, listing every file by its path relative to the root.\n* `directory` - Generate a SHA256SUMS in every directory of the repository, each listing every file below it by its path relative to that directory.'),
   "versions_href": zod.string().optional()
 }).describe('Serializer for File Repositories.');

@@ -7,16 +7,19 @@
  */
 import * as zod from 'zod';
 
+export const fileFileDistributionBasePathMin = 1;
 
 export const fileFileDistributionHiddenDefault = false;
+export const fileFileDistributionNameMin = 1;
+
 
 
 export const FileFileDistribution = zod.object({
-  "base_path": zod.string().min(1).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(fileFileDistributionBasePathMin).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "checkpoint": zod.boolean().optional(),
   "content_guard": zod.string().nullish().describe('An optional content-guard.'),
   "hidden": zod.boolean().default(fileFileDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(fileFileDistributionNameMin).describe('A unique name. Ex, `rawhide` and `stable`.'),
   "publication": zod.string().nullish().describe('Publication to be served'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "repository": zod.string().nullish().describe('The latest RepositoryVersion for this Repository will be served.'),

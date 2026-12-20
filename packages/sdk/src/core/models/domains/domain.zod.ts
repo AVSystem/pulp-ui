@@ -8,8 +8,10 @@
 import * as zod from 'zod';
 import { StorageClassEnum } from './storage-class-enum.zod.ts';
 
+export const domainDescriptionMin = 1;
 
 export const domainHideGuardedDistributionsDefault = false;
+export const domainNameMin = 1;
 export const domainNameMax = 50;
 
 
@@ -18,9 +20,9 @@ export const domainRedirectToObjectStorageDefault = true;
 
 export const Domain = zod.object({
   "default_content_guard": zod.string().nullish().describe('An optional content-guard that is automatically assigned to new distributions created within this domain when they do not specify their own content-guard. To apply multiple guards by default, use a composite content-guard.'),
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
+  "description": zod.string().min(domainDescriptionMin).nullish().describe('An optional description.'),
   "hide_guarded_distributions": zod.boolean().default(domainHideGuardedDistributionsDefault).describe('Boolean to hide distributions with a content guard in the content app.'),
-  "name": zod.string().min(1).max(domainNameMax).regex(domainNameRegExp).describe('A name for this domain.'),
+  "name": zod.string().min(domainNameMin).max(domainNameMax).regex(domainNameRegExp).describe('A name for this domain.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "redirect_to_object_storage": zod.boolean().default(domainRedirectToObjectStorageDefault).describe('Boolean to have the content app redirect to object storage.'),
   "storage_class": StorageClassEnum.describe('Backend storage class for domain.\n\n* `pulpcore.app.models.storage.FileSystem` - Use local filesystem as storage\n* `storages.backends.s3boto3.S3Boto3Storage` - Use Amazon S3 as storage [deprecated]\n* `storages.backends.s3.S3Storage` - Use Amazon S3 as storage\n* `storages.backends.azure_storage.AzureStorage` - Use Azure Blob as storage'),

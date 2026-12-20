@@ -7,17 +7,21 @@
  */
 import * as zod from 'zod';
 
+export const patchedEnvVarHeaderContentGuardDescriptionMin = 1;
 
+export const patchedEnvVarHeaderContentGuardEnvVarMin = 1;
 
+export const patchedEnvVarHeaderContentGuardHeaderNameMin = 1;
 
+export const patchedEnvVarHeaderContentGuardNameMin = 1;
 
 
 
 export const PatchedEnvVarHeaderContentGuard = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "env_var": zod.string().min(1).optional().describe('Name of a content-app environment variable holding the expected secret (plaintext UTF-8). Must be listed in ENVVAR_HEADER_CONTENT_GUARD_ALLOWED_VARS. The request header must send that value Base64-encoded. The value is never stored in or returned by the API.'),
-  "header_name": zod.string().min(1).optional().describe('The header name the guard will check on.'),
-  "name": zod.string().min(1).optional().describe('The unique name.')
+  "description": zod.string().min(patchedEnvVarHeaderContentGuardDescriptionMin).nullish().describe('An optional description.'),
+  "env_var": zod.string().min(patchedEnvVarHeaderContentGuardEnvVarMin).optional().describe('Name of a content-app environment variable holding the expected secret (plaintext UTF-8). Must be listed in ENVVAR_HEADER_CONTENT_GUARD_ALLOWED_VARS. The request header must send that value Base64-encoded. The value is never stored in or returned by the API.'),
+  "header_name": zod.string().min(patchedEnvVarHeaderContentGuardHeaderNameMin).optional().describe('The header name the guard will check on.'),
+  "name": zod.string().min(patchedEnvVarHeaderContentGuardNameMin).optional().describe('The unique name.')
 }).describe('A serializer for EnvVarHeaderContentGuard.\n\nThe guard expects the request header named ``header_name`` to carry a Base64-encoded\nUTF-8 representation of the secret. The plaintext secret is read from ``env_var`` on\nthe server at request time and is never stored in or returned by the API.');
 
 export type PatchedEnvVarHeaderContentGuard = zod.input<typeof PatchedEnvVarHeaderContentGuard>;

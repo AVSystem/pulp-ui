@@ -7,17 +7,21 @@
  */
 import * as zod from 'zod';
 
+export const containerContainerDistributionBasePathMin = 1;
 
+export const containerContainerDistributionDescriptionMin = 1;
 
 export const containerContainerDistributionHiddenDefault = false;
+export const containerContainerDistributionNameMin = 1;
+
 
 
 export const ContainerContainerDistribution = zod.object({
-  "base_path": zod.string().min(1).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(containerContainerDistributionBasePathMin).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "content_guard": zod.string().optional().describe('An optional content-guard. If none is specified, a default one will be used.'),
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
+  "description": zod.string().min(containerContainerDistributionDescriptionMin).nullish().describe('An optional description.'),
   "hidden": zod.boolean().default(containerContainerDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(containerContainerDistributionNameMin).describe('A unique name. Ex, `rawhide` and `stable`.'),
   "private": zod.boolean().optional().describe('Restrict pull access to explicitly authorized users. Defaults to unrestricted pull access.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "repository": zod.string().nullish().describe('The latest RepositoryVersion for this Repository will be served.'),

@@ -12,12 +12,14 @@ export const ansibleCollectionRemoteResponseAuthUrlMax = 255;
 
 export const ansibleCollectionRemoteResponseConnectTimeoutMin = 0;
 
+export const ansibleCollectionRemoteResponseDownloadConcurrencyMin = 1;
 
 export const ansibleCollectionRemoteResponsePolicyDefault = `immediate`;
 export const ansibleCollectionRemoteResponseSockConnectTimeoutMin = 0;
 
 export const ansibleCollectionRemoteResponseSockReadTimeoutMin = 0;
 
+export const ansibleCollectionRemoteResponseSyncHighestVersionsMin = 1;
 
 export const ansibleCollectionRemoteResponseTotalTimeoutMin = 0;
 
@@ -28,7 +30,7 @@ export const AnsibleCollectionRemoteResponse = zod.object({
   "ca_cert": zod.string().nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
   "client_cert": zod.string().nullish().describe('A PEM encoded client certificate used for authentication.'),
   "connect_timeout": zod.number().min(ansibleCollectionRemoteResponseConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "download_concurrency": zod.int().min(ansibleCollectionRemoteResponseDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "headers": zod.array(zod.looseObject({
 
 })).optional().describe('Headers for aiohttp.Clientsession'),
@@ -52,7 +54,7 @@ export const AnsibleCollectionRemoteResponse = zod.object({
   "sock_connect_timeout": zod.number().min(ansibleCollectionRemoteResponseSockConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "sock_read_timeout": zod.number().min(ansibleCollectionRemoteResponseSockReadTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_read (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "sync_dependencies": zod.boolean().optional().describe('Sync dependencies for collections specified via requirements file'),
-  "sync_highest_versions": zod.int().min(1).nullish().describe('The number of highest versions of each collection to sync. Unset or null syncs all versions. 1 syncs only the highest version.'),
+  "sync_highest_versions": zod.int().min(ansibleCollectionRemoteResponseSyncHighestVersionsMin).nullish().describe('The number of highest versions of each collection to sync. Unset or null syncs all versions. 1 syncs only the highest version.'),
   "tls_validation": zod.boolean().optional().describe('If True, TLS peer validation must be performed.'),
   "total_timeout": zod.number().min(ansibleCollectionRemoteResponseTotalTimeoutMin).nullish().describe('aiohttp.ClientTimeout.total (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "url": zod.string().describe('The URL of an external content source.')

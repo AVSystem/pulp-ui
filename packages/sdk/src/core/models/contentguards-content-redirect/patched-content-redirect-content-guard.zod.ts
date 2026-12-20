@@ -7,13 +7,15 @@
  */
 import * as zod from 'zod';
 
+export const patchedContentRedirectContentGuardDescriptionMin = 1;
 
+export const patchedContentRedirectContentGuardNameMin = 1;
 
 
 
 export const PatchedContentRedirectContentGuard = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "name": zod.string().min(1).optional().describe('The unique name.')
+  "description": zod.string().min(patchedContentRedirectContentGuardDescriptionMin).nullish().describe('An optional description.'),
+  "name": zod.string().min(patchedContentRedirectContentGuardNameMin).optional().describe('The unique name.')
 }).describe('A serializer for ContentRedirectContentGuard.');
 
 export type PatchedContentRedirectContentGuard = zod.input<typeof PatchedContentRedirectContentGuard>;

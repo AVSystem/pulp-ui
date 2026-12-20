@@ -7,15 +7,19 @@
  */
 import * as zod from 'zod';
 
+export const nestedRoleGroupsItemMin = 1;
 
 export const nestedRoleGroupsDefault = [];
+export const nestedRoleRoleMin = 1;
+
+export const nestedRoleUsersItemMin = 1;
 
 export const nestedRoleUsersDefault = [];
 
 export const NestedRole = zod.object({
-  "groups": zod.array(zod.string().min(1)).default(nestedRoleGroupsDefault),
-  "role": zod.string().min(1),
-  "users": zod.array(zod.string().min(1).describe('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.')).default(nestedRoleUsersDefault)
+  "groups": zod.array(zod.string().min(nestedRoleGroupsItemMin)).default(nestedRoleGroupsDefault),
+  "role": zod.string().min(nestedRoleRoleMin),
+  "users": zod.array(zod.string().min(nestedRoleUsersItemMin).describe('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.')).default(nestedRoleUsersDefault)
 }).describe('Serializer to add/remove object roles to/from users/groups.\n\nThis is used in conjunction with `pulpcore.app.viewsets.base.RolesMixin` and requires the\nunderlying object to be passed as `content_object` in the context.');
 
 export type NestedRole = zod.input<typeof NestedRole>;

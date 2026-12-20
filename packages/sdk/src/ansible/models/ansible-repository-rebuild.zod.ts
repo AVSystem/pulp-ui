@@ -7,15 +7,18 @@
  */
 import * as zod from 'zod';
 
+export const ansibleRepositoryRebuildNameMin = 1;
 
+export const ansibleRepositoryRebuildNamespaceMin = 1;
 
+export const ansibleRepositoryRebuildVersionMin = 1;
 
 
 
 export const AnsibleRepositoryRebuild = zod.object({
-  "name": zod.string().min(1).nullish(),
-  "namespace": zod.string().min(1).nullish(),
-  "version": zod.string().min(1).nullish()
+  "name": zod.string().min(ansibleRepositoryRebuildNameMin).nullish(),
+  "namespace": zod.string().min(ansibleRepositoryRebuildNamespaceMin).nullish(),
+  "version": zod.string().min(ansibleRepositoryRebuildVersionMin).nullish()
 }).describe('Serializer for Ansible Repository Rebuild.');
 
 export type AnsibleRepositoryRebuild = zod.input<typeof AnsibleRepositoryRebuild>;

@@ -12,7 +12,9 @@ export const debAptRepositoryResponsePackageSigningFingerprintMax = 68;
 
 export const debAptRepositoryResponsePackageSigningFingerprintReleaseOverridesMaxOne = 68;
 
+export const debAptRepositoryResponseRetainCheckpointsMin = 1;
 
+export const debAptRepositoryResponseRetainRepoVersionsMin = 1;
 
 
 
@@ -32,8 +34,8 @@ export const DebAptRepositoryResponse = zod.object({
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "pulp_last_updated": zod.iso.datetime({"offset":true}).optional().describe('Timestamp of the last time this resource was updated. Note: for immutable resources - like content, repository versions, and publication - pulp_created and pulp_last_updated dates will be the same.'),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
+  "retain_checkpoints": zod.int().min(debAptRepositoryResponseRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(debAptRepositoryResponseRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
   "signing_service": zod.string().nullish().describe('A reference to an associated signing service. Used if AptPublication.signing_service is not set'),
   "signing_service_release_overrides": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of Release distributions and the Signing Service URLs they should use.Example: {"bionic": "/pulp/api/v3/signing-services/433a1f70-c589-4413-a803-c50b842ea9b5/"}'),
   "versions_href": zod.string().optional()

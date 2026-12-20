@@ -76,6 +76,32 @@ import type {
 import { pulpFetch } from '../mutator/pulp-fetch.ts';
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getRemotesAnsibleRoleListUrl = (params?: RemotesAnsibleRoleListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -129,26 +155,10 @@ export const getRemotesAnsibleRoleCreateUrl = () => {
  */
 export const remotesAnsibleRoleCreate = async (ansibleRoleRemote: AnsibleRoleRemote, options?: Parameters<typeof pulpFetch>[1]): Promise<AnsibleRoleRemoteResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AnsibleRoleRemoteResponse>(getRemotesAnsibleRoleCreateUrl(),
+  return pulpFetch<AnsibleRoleRemoteResponse>(getRemotesAnsibleRoleCreateUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleRoleRemote)
+    ...jsonRequestOptions('POST', ansibleRoleRemote, options?.headers)
   }
 );}
 
@@ -231,26 +241,10 @@ export const getRemotesAnsibleRolePartialUpdateUrl = (ansibleRoleRemoteHref: str
 export const remotesAnsibleRolePartialUpdate = async (ansibleRoleRemoteHref: string,
     patchedansibleRoleRemote: PatchedansibleRoleRemote, options?: Parameters<typeof pulpFetch>[1]): Promise<AnsibleRoleRemoteResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AnsibleRoleRemoteResponse | AsyncOperationResponse>(getRemotesAnsibleRolePartialUpdateUrl(ansibleRoleRemoteHref),
+  return pulpFetch<AnsibleRoleRemoteResponse | AsyncOperationResponse>(getRemotesAnsibleRolePartialUpdateUrl(ansibleRoleRemoteHref),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(patchedansibleRoleRemote)
+    ...jsonRequestOptions('PATCH', patchedansibleRoleRemote, options?.headers)
   }
 );}
 
@@ -270,26 +264,10 @@ export const getRemotesAnsibleRoleUpdateUrl = (ansibleRoleRemoteHref: string,) =
 export const remotesAnsibleRoleUpdate = async (ansibleRoleRemoteHref: string,
     ansibleRoleRemote: AnsibleRoleRemote, options?: Parameters<typeof pulpFetch>[1]): Promise<AnsibleRoleRemoteResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AnsibleRoleRemoteResponse | AsyncOperationResponse>(getRemotesAnsibleRoleUpdateUrl(ansibleRoleRemoteHref),
+  return pulpFetch<AnsibleRoleRemoteResponse | AsyncOperationResponse>(getRemotesAnsibleRoleUpdateUrl(ansibleRoleRemoteHref),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleRoleRemote)
+    ...jsonRequestOptions('PUT', ansibleRoleRemote, options?.headers)
   }
 );}
 
@@ -309,26 +287,10 @@ export const getRemotesAnsibleRoleAddRoleUrl = (ansibleRoleRemoteHref: string,) 
 export const remotesAnsibleRoleAddRole = async (ansibleRoleRemoteHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRemotesAnsibleRoleAddRoleUrl(ansibleRoleRemoteHref),
+  return pulpFetch<NestedRoleResponse>(getRemotesAnsibleRoleAddRoleUrl(ansibleRoleRemoteHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -426,26 +388,10 @@ export const getRemotesAnsibleRoleRemoveRoleUrl = (ansibleRoleRemoteHref: string
 export const remotesAnsibleRoleRemoveRole = async (ansibleRoleRemoteHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRemotesAnsibleRoleRemoveRoleUrl(ansibleRoleRemoteHref),
+  return pulpFetch<NestedRoleResponse>(getRemotesAnsibleRoleRemoveRoleUrl(ansibleRoleRemoteHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -465,26 +411,10 @@ export const getRemotesAnsibleRoleSetLabelUrl = (ansibleRoleRemoteHref: string,)
 export const remotesAnsibleRoleSetLabel = async (ansibleRoleRemoteHref: string,
     setLabel: SetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<SetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<SetLabelResponse>(getRemotesAnsibleRoleSetLabelUrl(ansibleRoleRemoteHref),
+  return pulpFetch<SetLabelResponse>(getRemotesAnsibleRoleSetLabelUrl(ansibleRoleRemoteHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setLabel)
+    ...jsonRequestOptions('POST', setLabel, options?.headers)
   }
 );}
 
@@ -504,26 +434,10 @@ export const getRemotesAnsibleRoleUnsetLabelUrl = (ansibleRoleRemoteHref: string
 export const remotesAnsibleRoleUnsetLabel = async (ansibleRoleRemoteHref: string,
     unsetLabel: UnsetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<UnsetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<UnsetLabelResponse>(getRemotesAnsibleRoleUnsetLabelUrl(ansibleRoleRemoteHref),
+  return pulpFetch<UnsetLabelResponse>(getRemotesAnsibleRoleUnsetLabelUrl(ansibleRoleRemoteHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(unsetLabel)
+    ...jsonRequestOptions('POST', unsetLabel, options?.headers)
   }
 );}
 

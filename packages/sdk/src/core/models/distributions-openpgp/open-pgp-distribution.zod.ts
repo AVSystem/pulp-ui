@@ -7,15 +7,18 @@
  */
 import * as zod from 'zod';
 
+export const openPGPDistributionBasePathMin = 1;
 
 export const openPGPDistributionHiddenDefault = false;
+export const openPGPDistributionNameMin = 1;
+
 
 
 export const OpenPGPDistribution = zod.object({
-  "base_path": zod.string().min(1).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(openPGPDistributionBasePathMin).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "content_guard": zod.string().nullish().describe('An optional content-guard.'),
   "hidden": zod.boolean().default(openPGPDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(openPGPDistributionNameMin).describe('A unique name. Ex, `rawhide` and `stable`.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "repository": zod.string().nullish().describe('The latest RepositoryVersion for this Repository will be served.'),
   "repository_version": zod.string().nullish().describe('RepositoryVersion to be served')

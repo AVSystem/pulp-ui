@@ -13,7 +13,9 @@ export const userIsActiveDefault = true;
 export const userIsStaffDefault = false;
 export const userLastNameMax = 150;
 
+export const userPasswordMin = 1;
 
+export const userUsernameMin = 1;
 export const userUsernameMax = 150;
 
 
@@ -24,8 +26,8 @@ export const User = zod.object({
   "is_active": zod.boolean().default(userIsActiveDefault).describe('Designates whether this user should be treated as active.'),
   "is_staff": zod.boolean().default(userIsStaffDefault).describe('Designates whether the user can log into this admin site.'),
   "last_name": zod.string().max(userLastNameMax).optional().describe('Last name'),
-  "password": zod.string().min(1).nullish().describe('Users password. Set to `null` to disable password authentication.'),
-  "username": zod.string().min(1).max(userUsernameMax).describe('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.')
+  "password": zod.string().min(userPasswordMin).nullish().describe('Users password. Set to `null` to disable password authentication.'),
+  "username": zod.string().min(userUsernameMin).max(userUsernameMax).describe('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.')
 }).describe('Serializer for User.');
 
 export type User = zod.input<typeof User>;
