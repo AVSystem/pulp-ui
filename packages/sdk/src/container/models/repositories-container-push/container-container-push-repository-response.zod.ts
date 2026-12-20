@@ -7,7 +7,9 @@
  */
 import * as zod from 'zod';
 
+export const containerContainerPushRepositoryResponseRetainCheckpointsMin = 1;
 
+export const containerContainerPushRepositoryResponseRetainRepoVersionsMin = 1;
 
 
 
@@ -21,8 +23,8 @@ export const ContainerContainerPushRepositoryResponse = zod.object({
   "pulp_href": zod.string().optional(),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "pulp_last_updated": zod.iso.datetime({"offset":true}).optional().describe('Timestamp of the last time this resource was updated. Note: for immutable resources - like content, repository versions, and publication - pulp_created and pulp_last_updated dates will be the same.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
+  "retain_checkpoints": zod.int().min(containerContainerPushRepositoryResponseRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(containerContainerPushRepositoryResponseRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
   "versions_href": zod.string().optional()
 }).describe('Serializer for Container Push Repositories.');
 

@@ -7,19 +7,24 @@
  */
 import * as zod from 'zod';
 
+export const aptRepositoryAddRemoveContentAddContentUnitsItemMin = 1;
 
+export const aptRepositoryAddRemoveContentComponentMin = 1;
 
+export const aptRepositoryAddRemoveContentDistributionMin = 1;
 
 export const aptRepositoryAddRemoveContentOverwriteDefault = true;
+export const aptRepositoryAddRemoveContentRemoveContentUnitsItemMin = 1;
+
 
 
 export const AptRepositoryAddRemoveContent = zod.object({
-  "add_content_units": zod.array(zod.string().min(1)).optional().describe('A list of content units to add to a new repository version. This content is added after remove_content_units are removed.'),
+  "add_content_units": zod.array(zod.string().min(aptRepositoryAddRemoveContentAddContentUnitsItemMin)).optional().describe('A list of content units to add to a new repository version. This content is added after remove_content_units are removed.'),
   "base_version": zod.string().optional().describe('A repository version whose content will be used as the initial set of content for the new repository version'),
-  "component": zod.string().min(1).optional().describe('Name of the component any packages from add_content_units or remove_content_units should be added to or removed from. Defaults to DEFAULT_COMPONENT if only a distribution is provided..'),
-  "distribution": zod.string().min(1).optional().describe('Name of the distribution any packages from add_content_units or remove_content_units should be added to or removed from. Defaults to DEFAULT_DISTRIBUTION if only a component is provided.'),
+  "component": zod.string().min(aptRepositoryAddRemoveContentComponentMin).optional().describe('Name of the component any packages from add_content_units or remove_content_units should be added to or removed from. Defaults to DEFAULT_COMPONENT if only a distribution is provided..'),
+  "distribution": zod.string().min(aptRepositoryAddRemoveContentDistributionMin).optional().describe('Name of the distribution any packages from add_content_units or remove_content_units should be added to or removed from. Defaults to DEFAULT_DISTRIBUTION if only a component is provided.'),
   "overwrite": zod.boolean().default(aptRepositoryAddRemoveContentOverwriteDefault).describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Defaults to true.'),
-  "remove_content_units": zod.array(zod.string().min(1)).optional().describe('A list of content units to remove from the latest repository version. You may also specify \'*\' as an entry to remove all content. This content is removed before add_content_units are added.')
+  "remove_content_units": zod.array(zod.string().min(aptRepositoryAddRemoveContentRemoveContentUnitsItemMin)).optional().describe('A list of content units to remove from the latest repository version. You may also specify \'*\' as an entry to remove all content. This content is removed before add_content_units are added.')
 }).describe('Base serializer for use with [pulpcore.app.models.Model][]\n\nThis ensures that all Serializers provide values for the \'pulp_href` field.\n\nThe class provides a default for the `ref_name` attribute in the\nModelSerializers\'s `Meta` class. This ensures that the OpenAPI definitions\nof plugins are namespaced properly.');
 
 export type AptRepositoryAddRemoveContent = zod.input<typeof AptRepositoryAddRemoveContent>;

@@ -7,19 +7,22 @@
  */
 import * as zod from 'zod';
 
+export const rpmModulemdDefaultsModuleMin = 1;
 
+export const rpmModulemdDefaultsSnippetMin = 1;
 
+export const rpmModulemdDefaultsStreamMin = 1;
 
 
 
 export const RpmModulemdDefaults = zod.object({
-  "module": zod.string().min(1).describe('Modulemd name.'),
+  "module": zod.string().min(rpmModulemdDefaultsModuleMin).describe('Modulemd name.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "profiles": zod.unknown().describe('Default profiles for modulemd streams.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.'),
-  "snippet": zod.string().min(1).describe('Modulemd default snippet'),
-  "stream": zod.string().min(1).describe('Modulemd default stream.')
+  "snippet": zod.string().min(rpmModulemdDefaultsSnippetMin).describe('Modulemd default snippet'),
+  "stream": zod.string().min(rpmModulemdDefaultsStreamMin).describe('Modulemd default stream.')
 }).describe('ModulemdDefaults serializer.');
 
 export type RpmModulemdDefaults = zod.input<typeof RpmModulemdDefaults>;

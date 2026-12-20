@@ -7,9 +7,13 @@
  */
 import * as zod from 'zod';
 
+export const debReleaseFileCodenameMin = 1;
 
+export const debReleaseFileDistributionMin = 1;
 
+export const debReleaseFileRelativePathMin = 1;
 
+export const debReleaseFileSuiteMin = 1;
 
 
 
@@ -17,13 +21,13 @@ export const DebReleaseFile = zod.object({
   "artifacts": zod.looseObject({
 
 }).describe('A dict mapping relative paths inside the Content to the correspondingArtifact URLs. E.g.: {\'relative/path\': \'/artifacts/1/\''),
-  "codename": zod.string().min(1).optional().describe('Codename of the release, e.g. "buster".'),
-  "distribution": zod.string().min(1).describe('Distribution of the release, e.g. "stable/updates".'),
+  "codename": zod.string().min(debReleaseFileCodenameMin).optional().describe('Codename of the release, e.g. "buster".'),
+  "distribution": zod.string().min(debReleaseFileDistributionMin).describe('Distribution of the release, e.g. "stable/updates".'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
-  "relative_path": zod.string().min(1).optional().describe('Path of file relative to url.'),
+  "relative_path": zod.string().min(debReleaseFileRelativePathMin).optional().describe('Path of file relative to url.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.'),
-  "suite": zod.string().min(1).optional().describe('Suite of the release, e.g. "stable".')
+  "suite": zod.string().min(debReleaseFileSuiteMin).optional().describe('Suite of the release, e.g. "stable".')
 }).describe('A serializer for ReleaseFile.');
 
 export type DebReleaseFile = zod.input<typeof DebReleaseFile>;

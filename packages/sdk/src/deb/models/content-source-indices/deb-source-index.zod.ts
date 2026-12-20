@@ -7,7 +7,9 @@
  */
 import * as zod from 'zod';
 
+export const debSourceIndexComponentMin = 1;
 
+export const debSourceIndexRelativePathMin = 1;
 
 
 
@@ -15,10 +17,10 @@ export const DebSourceIndex = zod.object({
   "artifacts": zod.looseObject({
 
 }).describe('A dict mapping relative paths inside the Content to the correspondingArtifact URLs. E.g.: {\'relative/path\': \'/artifacts/1/\''),
-  "component": zod.string().min(1).describe('Component this index file belongs to.'),
+  "component": zod.string().min(debSourceIndexComponentMin).describe('Component this index file belongs to.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
-  "relative_path": zod.string().min(1).optional().describe('Path of file relative to url.'),
+  "relative_path": zod.string().min(debSourceIndexRelativePathMin).optional().describe('Path of file relative to url.'),
   "release": zod.string().describe('Release this index file belongs to.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.')
 }).describe('A serializer for SourceIndex.');

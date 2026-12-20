@@ -13,7 +13,9 @@ export const patchedUserIsActiveDefault = true;
 export const patchedUserIsStaffDefault = false;
 export const patchedUserLastNameMax = 150;
 
+export const patchedUserPasswordMin = 1;
 
+export const patchedUserUsernameMin = 1;
 export const patchedUserUsernameMax = 150;
 
 
@@ -24,8 +26,8 @@ export const PatchedUser = zod.object({
   "is_active": zod.boolean().default(patchedUserIsActiveDefault).describe('Designates whether this user should be treated as active.'),
   "is_staff": zod.boolean().default(patchedUserIsStaffDefault).describe('Designates whether the user can log into this admin site.'),
   "last_name": zod.string().max(patchedUserLastNameMax).optional().describe('Last name'),
-  "password": zod.string().min(1).nullish().describe('Users password. Set to `null` to disable password authentication.'),
-  "username": zod.string().min(1).max(patchedUserUsernameMax).optional().describe('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.')
+  "password": zod.string().min(patchedUserPasswordMin).nullish().describe('Users password. Set to `null` to disable password authentication.'),
+  "username": zod.string().min(patchedUserUsernameMin).max(patchedUserUsernameMax).optional().describe('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.')
 }).describe('Serializer for User.');
 
 export type PatchedUser = zod.input<typeof PatchedUser>;

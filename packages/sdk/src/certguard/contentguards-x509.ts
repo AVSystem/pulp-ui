@@ -32,6 +32,32 @@ import type {
 import { pulpFetch } from '../mutator/pulp-fetch.ts';
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getContentguardsCertguardX509ListUrl = (params?: ContentguardsCertguardX509ListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -85,26 +111,10 @@ export const getContentguardsCertguardX509CreateUrl = () => {
  */
 export const contentguardsCertguardX509Create = async (certguardX509CertGuard: CertguardX509CertGuard, options?: Parameters<typeof pulpFetch>[1]): Promise<CertguardX509CertGuardResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<CertguardX509CertGuardResponse>(getContentguardsCertguardX509CreateUrl(),
+  return pulpFetch<CertguardX509CertGuardResponse>(getContentguardsCertguardX509CreateUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(certguardX509CertGuard)
+    ...jsonRequestOptions('POST', certguardX509CertGuard, options?.headers)
   }
 );}
 
@@ -187,26 +197,10 @@ export const getContentguardsCertguardX509PartialUpdateUrl = (certguardX509CertG
 export const contentguardsCertguardX509PartialUpdate = async (certguardX509CertGuardHref: string,
     patchedcertguardX509CertGuard: PatchedcertguardX509CertGuard, options?: Parameters<typeof pulpFetch>[1]): Promise<CertguardX509CertGuardResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<CertguardX509CertGuardResponse>(getContentguardsCertguardX509PartialUpdateUrl(certguardX509CertGuardHref),
+  return pulpFetch<CertguardX509CertGuardResponse>(getContentguardsCertguardX509PartialUpdateUrl(certguardX509CertGuardHref),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(patchedcertguardX509CertGuard)
+    ...jsonRequestOptions('PATCH', patchedcertguardX509CertGuard, options?.headers)
   }
 );}
 
@@ -226,26 +220,10 @@ export const getContentguardsCertguardX509UpdateUrl = (certguardX509CertGuardHre
 export const contentguardsCertguardX509Update = async (certguardX509CertGuardHref: string,
     certguardX509CertGuard: CertguardX509CertGuard, options?: Parameters<typeof pulpFetch>[1]): Promise<CertguardX509CertGuardResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<CertguardX509CertGuardResponse>(getContentguardsCertguardX509UpdateUrl(certguardX509CertGuardHref),
+  return pulpFetch<CertguardX509CertGuardResponse>(getContentguardsCertguardX509UpdateUrl(certguardX509CertGuardHref),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(certguardX509CertGuard)
+    ...jsonRequestOptions('PUT', certguardX509CertGuard, options?.headers)
   }
 );}
 

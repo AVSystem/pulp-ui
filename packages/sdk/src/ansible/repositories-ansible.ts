@@ -100,6 +100,32 @@ import type {
 import { pulpFetch } from '../mutator/pulp-fetch.ts';
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getRepositoriesAnsibleAnsibleListUrl = (params?: RepositoriesAnsibleAnsibleListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -153,26 +179,10 @@ export const getRepositoriesAnsibleAnsibleCreateUrl = () => {
  */
 export const repositoriesAnsibleAnsibleCreate = async (ansibleAnsibleRepository: AnsibleAnsibleRepository, options?: Parameters<typeof pulpFetch>[1]): Promise<AnsibleAnsibleRepositoryResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AnsibleAnsibleRepositoryResponse>(getRepositoriesAnsibleAnsibleCreateUrl(),
+  return pulpFetch<AnsibleAnsibleRepositoryResponse>(getRepositoriesAnsibleAnsibleCreateUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleAnsibleRepository)
+    ...jsonRequestOptions('POST', ansibleAnsibleRepository, options?.headers)
   }
 );}
 
@@ -255,26 +265,10 @@ export const getRepositoriesAnsibleAnsiblePartialUpdateUrl = (ansibleAnsibleRepo
 export const repositoriesAnsibleAnsiblePartialUpdate = async (ansibleAnsibleRepositoryHref: string,
     patchedansibleAnsibleRepository: PatchedansibleAnsibleRepository, options?: Parameters<typeof pulpFetch>[1]): Promise<AnsibleAnsibleRepositoryResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AnsibleAnsibleRepositoryResponse | AsyncOperationResponse>(getRepositoriesAnsibleAnsiblePartialUpdateUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AnsibleAnsibleRepositoryResponse | AsyncOperationResponse>(getRepositoriesAnsibleAnsiblePartialUpdateUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(patchedansibleAnsibleRepository)
+    ...jsonRequestOptions('PATCH', patchedansibleAnsibleRepository, options?.headers)
   }
 );}
 
@@ -294,26 +288,10 @@ export const getRepositoriesAnsibleAnsibleUpdateUrl = (ansibleAnsibleRepositoryH
 export const repositoriesAnsibleAnsibleUpdate = async (ansibleAnsibleRepositoryHref: string,
     ansibleAnsibleRepository: AnsibleAnsibleRepository, options?: Parameters<typeof pulpFetch>[1]): Promise<AnsibleAnsibleRepositoryResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AnsibleAnsibleRepositoryResponse | AsyncOperationResponse>(getRepositoriesAnsibleAnsibleUpdateUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AnsibleAnsibleRepositoryResponse | AsyncOperationResponse>(getRepositoriesAnsibleAnsibleUpdateUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleAnsibleRepository)
+    ...jsonRequestOptions('PUT', ansibleAnsibleRepository, options?.headers)
   }
 );}
 
@@ -333,26 +311,10 @@ export const getRepositoriesAnsibleAnsibleAddRoleUrl = (ansibleAnsibleRepository
 export const repositoriesAnsibleAnsibleAddRole = async (ansibleAnsibleRepositoryHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRepositoriesAnsibleAnsibleAddRoleUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<NestedRoleResponse>(getRepositoriesAnsibleAnsibleAddRoleUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -371,26 +333,10 @@ export const getRepositoriesAnsibleAnsibleCopyCollectionVersionUrl = (ansibleAns
 export const repositoriesAnsibleAnsibleCopyCollectionVersion = async (ansibleAnsibleRepositoryHref: string,
     collectionVersionCopyMove: CollectionVersionCopyMove, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleCopyCollectionVersionUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleCopyCollectionVersionUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(collectionVersionCopyMove)
+    ...jsonRequestOptions('POST', collectionVersionCopyMove, options?.headers)
   }
 );}
 
@@ -448,26 +394,10 @@ export const getRepositoriesAnsibleAnsibleMarkUrl = (ansibleAnsibleRepositoryHre
 export const repositoriesAnsibleAnsibleMark = async (ansibleAnsibleRepositoryHref: string,
     ansibleRepositoryMark: AnsibleRepositoryMark, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleMarkUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleMarkUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleRepositoryMark)
+    ...jsonRequestOptions('POST', ansibleRepositoryMark, options?.headers)
   }
 );}
 
@@ -487,26 +417,10 @@ export const getRepositoriesAnsibleAnsibleModifyUrl = (ansibleAnsibleRepositoryH
 export const repositoriesAnsibleAnsibleModify = async (ansibleAnsibleRepositoryHref: string,
     repositoryAddRemoveContent: RepositoryAddRemoveContent, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleModifyUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleModifyUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(repositoryAddRemoveContent)
+    ...jsonRequestOptions('POST', repositoryAddRemoveContent, options?.headers)
   }
 );}
 
@@ -525,26 +439,10 @@ export const getRepositoriesAnsibleAnsibleMoveCollectionVersionUrl = (ansibleAns
 export const repositoriesAnsibleAnsibleMoveCollectionVersion = async (ansibleAnsibleRepositoryHref: string,
     collectionVersionCopyMove: CollectionVersionCopyMove, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleMoveCollectionVersionUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleMoveCollectionVersionUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(collectionVersionCopyMove)
+    ...jsonRequestOptions('POST', collectionVersionCopyMove, options?.headers)
   }
 );}
 
@@ -602,26 +500,10 @@ export const getRepositoriesAnsibleAnsibleRebuildMetadataUrl = (ansibleAnsibleRe
 export const repositoriesAnsibleAnsibleRebuildMetadata = async (ansibleAnsibleRepositoryHref: string,
     ansibleRepositoryRebuild: AnsibleRepositoryRebuild, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleRebuildMetadataUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleRebuildMetadataUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleRepositoryRebuild)
+    ...jsonRequestOptions('POST', ansibleRepositoryRebuild, options?.headers)
   }
 );}
 
@@ -641,26 +523,10 @@ export const getRepositoriesAnsibleAnsibleRemoveRoleUrl = (ansibleAnsibleReposit
 export const repositoriesAnsibleAnsibleRemoveRole = async (ansibleAnsibleRepositoryHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRepositoriesAnsibleAnsibleRemoveRoleUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<NestedRoleResponse>(getRepositoriesAnsibleAnsibleRemoveRoleUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -680,26 +546,10 @@ export const getRepositoriesAnsibleAnsibleSetLabelUrl = (ansibleAnsibleRepositor
 export const repositoriesAnsibleAnsibleSetLabel = async (ansibleAnsibleRepositoryHref: string,
     setLabel: SetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<SetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<SetLabelResponse>(getRepositoriesAnsibleAnsibleSetLabelUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<SetLabelResponse>(getRepositoriesAnsibleAnsibleSetLabelUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setLabel)
+    ...jsonRequestOptions('POST', setLabel, options?.headers)
   }
 );}
 
@@ -718,26 +568,10 @@ export const getRepositoriesAnsibleAnsibleSignUrl = (ansibleAnsibleRepositoryHre
 export const repositoriesAnsibleAnsibleSign = async (ansibleAnsibleRepositoryHref: string,
     ansibleRepositorySignature: AnsibleRepositorySignature, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleSignUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleSignUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleRepositorySignature)
+    ...jsonRequestOptions('POST', ansibleRepositorySignature, options?.headers)
   }
 );}
 
@@ -756,26 +590,10 @@ export const getRepositoriesAnsibleAnsibleSyncUrl = (ansibleAnsibleRepositoryHre
 export const repositoriesAnsibleAnsibleSync = async (ansibleAnsibleRepositoryHref: string,
     ansibleRepositorySyncURL: AnsibleRepositorySyncURL, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleSyncUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleSyncUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleRepositorySyncURL)
+    ...jsonRequestOptions('POST', ansibleRepositorySyncURL, options?.headers)
   }
 );}
 
@@ -794,26 +612,10 @@ export const getRepositoriesAnsibleAnsibleUnmarkUrl = (ansibleAnsibleRepositoryH
 export const repositoriesAnsibleAnsibleUnmark = async (ansibleAnsibleRepositoryHref: string,
     ansibleRepositoryMark: AnsibleRepositoryMark, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleUnmarkUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesAnsibleAnsibleUnmarkUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(ansibleRepositoryMark)
+    ...jsonRequestOptions('POST', ansibleRepositoryMark, options?.headers)
   }
 );}
 
@@ -833,26 +635,10 @@ export const getRepositoriesAnsibleAnsibleUnsetLabelUrl = (ansibleAnsibleReposit
 export const repositoriesAnsibleAnsibleUnsetLabel = async (ansibleAnsibleRepositoryHref: string,
     unsetLabel: UnsetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<UnsetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<UnsetLabelResponse>(getRepositoriesAnsibleAnsibleUnsetLabelUrl(ansibleAnsibleRepositoryHref),
+  return pulpFetch<UnsetLabelResponse>(getRepositoriesAnsibleAnsibleUnsetLabelUrl(ansibleAnsibleRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(unsetLabel)
+    ...jsonRequestOptions('POST', unsetLabel, options?.headers)
   }
 );}
 

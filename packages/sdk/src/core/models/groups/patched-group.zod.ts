@@ -7,12 +7,13 @@
  */
 import * as zod from 'zod';
 
+export const patchedGroupNameMin = 1;
 export const patchedGroupNameMax = 150;
 
 
 
 export const PatchedGroup = zod.object({
-  "name": zod.string().min(1).max(patchedGroupNameMax).optional().describe('Name')
+  "name": zod.string().min(patchedGroupNameMin).max(patchedGroupNameMax).optional().describe('Name')
 }).describe('Serializer for Group.');
 
 export type PatchedGroup = zod.input<typeof PatchedGroup>;

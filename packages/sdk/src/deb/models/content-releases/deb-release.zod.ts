@@ -7,30 +7,39 @@
  */
 import * as zod from 'zod';
 
+export const debReleaseArchitecturesItemMin = 1;
 
+export const debReleaseCodenameMin = 1;
 
+export const debReleaseComponentsItemMin = 1;
 
+export const debReleaseDescriptionMin = 1;
 
+export const debReleaseDistributionMin = 1;
 
+export const debReleaseLabelMin = 1;
 
+export const debReleaseOriginMin = 1;
 
+export const debReleaseSuiteMin = 1;
 
+export const debReleaseVersionMin = 1;
 
 
 
 export const DebRelease = zod.object({
-  "architectures": zod.array(zod.string().min(1)).optional(),
-  "codename": zod.string().min(1),
-  "components": zod.array(zod.string().min(1)).optional(),
-  "description": zod.string().min(1).nullish(),
-  "distribution": zod.string().min(1),
-  "label": zod.string().min(1).nullish(),
-  "origin": zod.string().min(1).nullish(),
+  "architectures": zod.array(zod.string().min(debReleaseArchitecturesItemMin)).optional(),
+  "codename": zod.string().min(debReleaseCodenameMin),
+  "components": zod.array(zod.string().min(debReleaseComponentsItemMin)).optional(),
+  "description": zod.string().min(debReleaseDescriptionMin).nullish(),
+  "distribution": zod.string().min(debReleaseDistributionMin),
+  "label": zod.string().min(debReleaseLabelMin).nullish(),
+  "origin": zod.string().min(debReleaseOriginMin).nullish(),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.'),
-  "suite": zod.string().min(1),
-  "version": zod.string().min(1).nullish()
+  "suite": zod.string().min(debReleaseSuiteMin),
+  "version": zod.string().min(debReleaseVersionMin).nullish()
 }).describe('A Serializer for Release.');
 
 export type DebRelease = zod.input<typeof DebRelease>;

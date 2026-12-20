@@ -9,6 +9,7 @@ import * as zod from 'zod';
 
 export const ansibleGitRemoteResponseConnectTimeoutMin = 0;
 
+export const ansibleGitRemoteResponseDownloadConcurrencyMin = 1;
 
 export const ansibleGitRemoteResponseSockConnectTimeoutMin = 0;
 
@@ -22,7 +23,7 @@ export const AnsibleGitRemoteResponse = zod.object({
   "ca_cert": zod.string().nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
   "client_cert": zod.string().nullish().describe('A PEM encoded client certificate used for authentication.'),
   "connect_timeout": zod.number().min(ansibleGitRemoteResponseConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "download_concurrency": zod.int().min(ansibleGitRemoteResponseDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "git_ref": zod.string().optional().describe('A git ref. e.g.: branch, tag, or commit sha.'),
   "headers": zod.array(zod.looseObject({
 

@@ -8,13 +8,16 @@
 import * as zod from 'zod';
 
 export const pulpImportCreateRepositoriesDefault = false;
+export const pulpImportPathMin = 1;
+
+export const pulpImportTocMin = 1;
 
 
 
 export const PulpImport = zod.object({
   "create_repositories": zod.boolean().default(pulpImportCreateRepositoriesDefault).describe('If True, missing repositories will be automatically created during the import.'),
-  "path": zod.string().min(1).optional().describe('Path to export that will be imported.'),
-  "toc": zod.string().min(1).optional().describe('Path to a table-of-contents file describing chunks to be validated, reassembled, and imported.')
+  "path": zod.string().min(pulpImportPathMin).optional().describe('Path to export that will be imported.'),
+  "toc": zod.string().min(pulpImportTocMin).optional().describe('Path to a table-of-contents file describing chunks to be validated, reassembled, and imported.')
 }).describe('Serializer for call to import into Pulp.');
 
 export type PulpImport = zod.input<typeof PulpImport>;

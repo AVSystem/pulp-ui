@@ -7,19 +7,23 @@
  */
 import * as zod from 'zod';
 
+export const mavenMavenRepositoryDescriptionMin = 1;
 
+export const mavenMavenRepositoryNameMin = 1;
 
+export const mavenMavenRepositoryRetainCheckpointsMin = 1;
 
+export const mavenMavenRepositoryRetainRepoVersionsMin = 1;
 
 
 
 export const MavenMavenRepository = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "name": zod.string().min(1).describe('A unique name for this repository.'),
+  "description": zod.string().min(mavenMavenRepositoryDescriptionMin).nullish().describe('An optional description.'),
+  "name": zod.string().min(mavenMavenRepositoryNameMin).describe('A unique name for this repository.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
+  "retain_checkpoints": zod.int().min(mavenMavenRepositoryRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(mavenMavenRepositoryRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
 }).describe('Serializer for Maven Repositories.');
 
 export type MavenMavenRepository = zod.input<typeof MavenMavenRepository>;

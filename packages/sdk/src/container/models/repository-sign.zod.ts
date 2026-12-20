@@ -7,11 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const repositorySignFutureBasePathMin = 1;
 
 
 
 export const RepositorySign = zod.object({
-  "future_base_path": zod.string().min(1).optional().describe('Future base path content will be distributed at for sync repos'),
+  "future_base_path": zod.string().min(repositorySignFutureBasePathMin).optional().describe('Future base path content will be distributed at for sync repos'),
   "manifest_signing_service": zod.string().nullish().describe('A signing service to sign with. This will override a signing service set on the repo.'),
   "tags_list": zod.array(zod.unknown()).optional().describe('A list of tags to sign.')
 }).describe('Serializer for container images signing.');

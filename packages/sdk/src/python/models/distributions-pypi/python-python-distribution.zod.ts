@@ -8,15 +8,19 @@
 import * as zod from 'zod';
 
 export const pythonPythonDistributionAllowUploadsDefault = true;
+export const pythonPythonDistributionBasePathMin = 1;
+
 export const pythonPythonDistributionHiddenDefault = false;
+export const pythonPythonDistributionNameMin = 1;
+
 
 
 export const PythonPythonDistribution = zod.object({
   "allow_uploads": zod.boolean().default(pythonPythonDistributionAllowUploadsDefault).describe('Allow packages to be uploaded to this index.'),
-  "base_path": zod.string().min(1).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(pythonPythonDistributionBasePathMin).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "content_guard": zod.string().nullish().describe('An optional content-guard.'),
   "hidden": zod.boolean().default(pythonPythonDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(pythonPythonDistributionNameMin).describe('A unique name. Ex, `rawhide` and `stable`.'),
   "publication": zod.string().nullish().describe('Publication to be served. [Deprecated]'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().nullish().describe('Remote that can be used to fetch content when using pull-through caching.'),

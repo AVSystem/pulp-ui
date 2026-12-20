@@ -7,32 +7,42 @@
  */
 import * as zod from 'zod';
 
+export const rpmModulemdObsoleteEolDateMin = 1;
 
+export const rpmModulemdObsoleteMessageMin = 1;
 
+export const rpmModulemdObsoleteModifiedMin = 1;
 
+export const rpmModulemdObsoleteModuleContextMin = 1;
 
+export const rpmModulemdObsoleteModuleNameMin = 1;
 
+export const rpmModulemdObsoleteModuleStreamMin = 1;
 
+export const rpmModulemdObsoleteObsoletedByModuleNameMin = 1;
 
+export const rpmModulemdObsoleteObsoletedByModuleStreamMin = 1;
 
+export const rpmModulemdObsoleteOverridePreviousMin = 1;
 
+export const rpmModulemdObsoleteSnippetMin = 1;
 
 
 
 export const RpmModulemdObsolete = zod.object({
-  "eol_date": zod.string().min(1).nullable().describe('End of Life date.'),
-  "message": zod.string().min(1).describe('Obsolete description.'),
-  "modified": zod.string().min(1).describe('Obsolete modified time.'),
-  "module_context": zod.string().min(1).nullable().describe('Modulemd\'s context.'),
-  "module_name": zod.string().min(1).describe('Modulemd name.'),
-  "module_stream": zod.string().min(1).describe('Modulemd\'s stream.'),
-  "obsoleted_by_module_name": zod.string().min(1).nullable().describe('Obsolete by module name.'),
-  "obsoleted_by_module_stream": zod.string().min(1).nullable().describe('Obsolete by module stream.'),
-  "override_previous": zod.string().min(1).nullable().describe('Reset previous obsoletes.'),
+  "eol_date": zod.string().min(rpmModulemdObsoleteEolDateMin).nullable().describe('End of Life date.'),
+  "message": zod.string().min(rpmModulemdObsoleteMessageMin).describe('Obsolete description.'),
+  "modified": zod.string().min(rpmModulemdObsoleteModifiedMin).describe('Obsolete modified time.'),
+  "module_context": zod.string().min(rpmModulemdObsoleteModuleContextMin).nullable().describe('Modulemd\'s context.'),
+  "module_name": zod.string().min(rpmModulemdObsoleteModuleNameMin).describe('Modulemd name.'),
+  "module_stream": zod.string().min(rpmModulemdObsoleteModuleStreamMin).describe('Modulemd\'s stream.'),
+  "obsoleted_by_module_name": zod.string().min(rpmModulemdObsoleteObsoletedByModuleNameMin).nullable().describe('Obsolete by module name.'),
+  "obsoleted_by_module_stream": zod.string().min(rpmModulemdObsoleteObsoletedByModuleStreamMin).nullable().describe('Obsolete by module stream.'),
+  "override_previous": zod.string().min(rpmModulemdObsoleteOverridePreviousMin).nullable().describe('Reset previous obsoletes.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.'),
-  "snippet": zod.string().min(1).describe('Module Obsolete snippet.')
+  "snippet": zod.string().min(rpmModulemdObsoleteSnippetMin).describe('Module Obsolete snippet.')
 }).describe('ModulemdObsolete serializer.');
 
 export type RpmModulemdObsolete = zod.input<typeof RpmModulemdObsolete>;

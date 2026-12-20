@@ -7,13 +7,15 @@
  */
 import * as zod from 'zod';
 
+export const debReleaseComponentComponentMin = 1;
 
+export const debReleaseComponentDistributionMin = 1;
 
 
 
 export const DebReleaseComponent = zod.object({
-  "component": zod.string().min(1).describe('Name of the component.'),
-  "distribution": zod.string().min(1).describe('Name of the distribution.'),
+  "component": zod.string().min(debReleaseComponentComponentMin).describe('Name of the component.'),
+  "distribution": zod.string().min(debReleaseComponentDistributionMin).describe('Name of the distribution.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),
   "repository": zod.string().optional().describe('A URI of a repository the new content unit should be associated with.')

@@ -7,13 +7,15 @@
  */
 import * as zod from 'zod';
 
+export const yankNameMin = 1;
 
+export const yankVersionMin = 1;
 
 export const yankYankedReasonDefault = ``;
 
 export const Yank = zod.object({
-  "name": zod.string().min(1).describe('The name of the package to yank or unyank.'),
-  "version": zod.string().min(1).describe('The version of the package to yank or unyank.'),
+  "name": zod.string().min(yankNameMin).describe('The name of the package to yank or unyank.'),
+  "version": zod.string().min(yankVersionMin).describe('The version of the package to yank or unyank.'),
   "yanked_reason": zod.string().default(yankYankedReasonDefault).describe('The reason for yanking the package version.')
 }).describe('A Serializer for yank/unyank requests (PEP 592).');
 

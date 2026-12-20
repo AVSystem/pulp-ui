@@ -7,15 +7,18 @@
  */
 import * as zod from 'zod';
 
+export const pulpImportCheckPathMin = 1;
 
+export const pulpImportCheckRepoMappingMin = 1;
 
+export const pulpImportCheckTocMin = 1;
 
 
 
 export const PulpImportCheck = zod.object({
-  "path": zod.string().min(1).optional().describe('Path to export-tar-gz that will be imported.'),
-  "repo_mapping": zod.string().min(1).optional().describe('Mapping of repo names in an export file to the repo names in Pulp. For example, if the export has a repo named \'foo\' and the repo to import content into was \'bar\', the mapping would be "{\'foo\': \'bar\'}".'),
-  "toc": zod.string().min(1).optional().describe('Path to a table-of-contents file describing chunks to be validated, reassembled, and imported.')
+  "path": zod.string().min(pulpImportCheckPathMin).optional().describe('Path to export-tar-gz that will be imported.'),
+  "repo_mapping": zod.string().min(pulpImportCheckRepoMappingMin).optional().describe('Mapping of repo names in an export file to the repo names in Pulp. For example, if the export has a repo named \'foo\' and the repo to import content into was \'bar\', the mapping would be "{\'foo\': \'bar\'}".'),
+  "toc": zod.string().min(pulpImportCheckTocMin).optional().describe('Path to a table-of-contents file describing chunks to be validated, reassembled, and imported.')
 }).describe('Check validity of provided import-options.\n\nProvides the ability to check that an import is \'sane\' without having to actually\ncreate an importer.');
 
 export type PulpImportCheck = zod.input<typeof PulpImportCheck>;

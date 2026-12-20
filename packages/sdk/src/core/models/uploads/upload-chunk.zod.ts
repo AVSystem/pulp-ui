@@ -7,12 +7,13 @@
  */
 import * as zod from 'zod';
 
+export const uploadChunkSha256Min = 1;
 
 
 
 export const UploadChunk = zod.object({
   "file": zod.instanceof(Blob).describe('A chunk of the uploaded file.'),
-  "sha256": zod.string().min(1).nullish().describe('The SHA-256 checksum of the chunk if available.')
+  "sha256": zod.string().min(uploadChunkSha256Min).nullish().describe('The SHA-256 checksum of the chunk if available.')
 }).describe('A mixin for validating unknown serializers\' fields.');
 
 export type UploadChunk = zod.input<typeof UploadChunk>;

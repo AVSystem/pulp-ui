@@ -8,6 +8,7 @@
 import * as zod from 'zod';
 import { LayoutDa3Enum } from './layout-da3-enum.zod.ts';
 
+export const debAptPublicationExcludedPackageMetadataFieldsItemMin = 1;
 
 export const debAptPublicationLayoutDefault = `nested_alphabetically`;
 export const debAptPublicationPublishLegacyReleaseFilesDefault = false;
@@ -16,7 +17,7 @@ export const debAptPublicationStructuredDefault = true;
 
 export const DebAptPublication = zod.object({
   "checkpoint": zod.boolean().optional(),
-  "excluded_package_metadata_fields": zod.array(zod.string().min(1)).optional().describe('Package metadata field names to omit from generated Packages indices. This only affects custom package metadata fields during structured publication. Core package metadata fields are never filtered. Matching is case-insensitive. Example: [\'Phased-Update-Percentage\'].'),
+  "excluded_package_metadata_fields": zod.array(zod.string().min(debAptPublicationExcludedPackageMetadataFieldsItemMin)).optional().describe('Package metadata field names to omit from generated Packages indices. This only affects custom package metadata fields during structured publication. Core package metadata fields are never filtered. Matching is case-insensitive. Example: [\'Phased-Update-Percentage\'].'),
   "layout": LayoutDa3Enum.default(debAptPublicationLayoutDefault).describe('How to layout the packages within the published repository.\n\n* `nested_alphabetically` - nested_alphabetically\n* `nested_by_digest` - nested_by_digest\n* `nested_by_both` - nested_by_both'),
   "publish_legacy_release_files": zod.boolean().default(debAptPublicationPublishLegacyReleaseFilesDefault).describe('Whether or not to publish Legacy per-component-and-architecture Release files.'),
   "publish_upstream_release_fields": zod.boolean().optional(),

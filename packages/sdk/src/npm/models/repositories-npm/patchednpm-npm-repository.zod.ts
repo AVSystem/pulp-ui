@@ -7,19 +7,23 @@
  */
 import * as zod from 'zod';
 
+export const patchednpmNpmRepositoryDescriptionMin = 1;
 
+export const patchednpmNpmRepositoryNameMin = 1;
 
+export const patchednpmNpmRepositoryRetainCheckpointsMin = 1;
 
+export const patchednpmNpmRepositoryRetainRepoVersionsMin = 1;
 
 
 
 export const PatchednpmNpmRepository = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "name": zod.string().min(1).optional().describe('A unique name for this repository.'),
+  "description": zod.string().min(patchednpmNpmRepositoryDescriptionMin).nullish().describe('An optional description.'),
+  "name": zod.string().min(patchednpmNpmRepositoryNameMin).optional().describe('A unique name for this repository.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
+  "retain_checkpoints": zod.int().min(patchednpmNpmRepositoryRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(patchednpmNpmRepositoryRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
 }).describe('A Serializer for NpmRepository.\n\nAdd any new fields if defined on NpmRepository.\nSimilar to the example above, in NpmPackageSerializer.\nAdditional validators can be added to the parent validators list\n\nFor example::\n\nclass Meta:\n    validators = core_serializers.RepositorySerializer.Meta.validators + [myValidator1, ...]');
 
 export type PatchednpmNpmRepository = zod.input<typeof PatchednpmNpmRepository>;

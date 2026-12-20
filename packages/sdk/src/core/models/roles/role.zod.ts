@@ -7,13 +7,15 @@
  */
 import * as zod from 'zod';
 
+export const roleDescriptionMin = 1;
 
+export const roleNameMin = 1;
 
 
 
 export const Role = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "name": zod.string().min(1).describe('The name of this role.'),
+  "description": zod.string().min(roleDescriptionMin).nullish().describe('An optional description.'),
+  "name": zod.string().min(roleNameMin).describe('The name of this role.'),
   "permissions": zod.array(zod.string()).describe('List of permissions defining the role.')
 }).describe('Serializer for Role.');
 

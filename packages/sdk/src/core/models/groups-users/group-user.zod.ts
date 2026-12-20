@@ -7,12 +7,13 @@
  */
 import * as zod from 'zod';
 
+export const groupUserUsernameMin = 1;
 export const groupUserUsernameMax = 150;
 
 
 
 export const GroupUser = zod.object({
-  "username": zod.string().min(1).max(groupUserUsernameMax).describe('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.')
+  "username": zod.string().min(groupUserUsernameMin).max(groupUserUsernameMax).describe('Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.')
 }).describe('Serializer for Users that belong to a Group.');
 
 export type GroupUser = zod.input<typeof GroupUser>;

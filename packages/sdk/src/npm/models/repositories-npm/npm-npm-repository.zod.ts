@@ -7,19 +7,23 @@
  */
 import * as zod from 'zod';
 
+export const npmNpmRepositoryDescriptionMin = 1;
 
+export const npmNpmRepositoryNameMin = 1;
 
+export const npmNpmRepositoryRetainCheckpointsMin = 1;
 
+export const npmNpmRepositoryRetainRepoVersionsMin = 1;
 
 
 
 export const NpmNpmRepository = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "name": zod.string().min(1).describe('A unique name for this repository.'),
+  "description": zod.string().min(npmNpmRepositoryDescriptionMin).nullish().describe('An optional description.'),
+  "name": zod.string().min(npmNpmRepositoryNameMin).describe('A unique name for this repository.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
+  "retain_checkpoints": zod.int().min(npmNpmRepositoryRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(npmNpmRepositoryRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.')
 }).describe('A Serializer for NpmRepository.\n\nAdd any new fields if defined on NpmRepository.\nSimilar to the example above, in NpmPackageSerializer.\nAdditional validators can be added to the parent validators list\n\nFor example::\n\nclass Meta:\n    validators = core_serializers.RepositorySerializer.Meta.validators + [myValidator1, ...]');
 
 export type NpmNpmRepository = zod.input<typeof NpmNpmRepository>;

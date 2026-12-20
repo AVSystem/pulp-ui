@@ -7,11 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const removeSignaturesSignedWithKeyIdMin = 1;
 
 
 
 export const RemoveSignatures = zod.object({
-  "signed_with_key_id": zod.string().min(1).describe('key_id of the key the signatures were produced with')
+  "signed_with_key_id": zod.string().min(removeSignaturesSignedWithKeyIdMin).describe('key_id of the key the signatures were produced with')
 }).describe('A serializer for parsing and validating data associated with the signatures removal.');
 
 export type RemoveSignatures = zod.input<typeof RemoveSignatures>;

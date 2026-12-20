@@ -12,6 +12,7 @@ import { Policy692Enum } from './policy692-enum.zod.ts';
 
 export const pythonPythonRemoteResponseConnectTimeoutMin = 0;
 
+export const pythonPythonRemoteResponseDownloadConcurrencyMin = 1;
 
 export const pythonPythonRemoteResponseKeepLatestPackagesDefault = 0;
 export const pythonPythonRemoteResponsePolicyDefault = `on_demand`;
@@ -28,7 +29,7 @@ export const PythonPythonRemoteResponse = zod.object({
   "ca_cert": zod.string().nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
   "client_cert": zod.string().nullish().describe('A PEM encoded client certificate used for authentication.'),
   "connect_timeout": zod.number().min(pythonPythonRemoteResponseConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "download_concurrency": zod.int().min(pythonPythonRemoteResponseDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "exclude_platforms": zod.array(ExcludePlatformsEnum).optional().describe('List of platforms to exclude syncing Python packages for. Possible valuesinclude: windows, macos, freebsd, and linux.'),
   "excludes": zod.array(zod.string()).optional().describe('A list containing project specifiers for Python packages to exclude.'),
   "headers": zod.array(zod.looseObject({

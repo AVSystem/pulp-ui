@@ -8,13 +8,14 @@
 import * as zod from 'zod';
 import { RemoteNetworkConfig } from '../remote-network-config.zod.ts';
 
+export const pythonPackageProvenanceFileUrlMin = 1;
 
 export const pythonPackageProvenanceVerifyDefault = true;
 
 export const PythonPackageProvenance = zod.object({
   "downloader_config": RemoteNetworkConfig.optional().describe('Configuration for the download process (e.g., proxies, auth, timeouts). Only applicable when providing a \'file_url.'),
   "file": zod.instanceof(Blob).optional().describe('An uploaded file that may be turned into the content unit.'),
-  "file_url": zod.string().min(1).optional().describe('A url that Pulp can download and turn into the content unit.'),
+  "file_url": zod.string().min(pythonPackageProvenanceFileUrlMin).optional().describe('A url that Pulp can download and turn into the content unit.'),
   "overwrite": zod.boolean().optional().describe('When set to true, existing content in the repository with the same unique key will be silently overwritten. When set to false, the task will fail if content would be overwritten. Only used when \'repository\' is specified. Defaults to true.'),
   "package": zod.string().describe('The package that the provenance is for.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional().describe('A dictionary of arbitrary key/value pairs used to describe a specific Content instance.'),

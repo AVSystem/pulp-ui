@@ -8,63 +8,79 @@
 import * as zod from 'zod';
 import { PolicyB5fEnum } from '../policy-b5f-enum.zod.ts';
 
+export const patchedansibleCollectionRemoteAuthUrlMin = 1;
 export const patchedansibleCollectionRemoteAuthUrlMax = 255;
 
+export const patchedansibleCollectionRemoteCaCertMin = 1;
 
+export const patchedansibleCollectionRemoteClientCertMin = 1;
 
+export const patchedansibleCollectionRemoteClientKeyMin = 1;
 
 export const patchedansibleCollectionRemoteConnectTimeoutMin = 0;
 
+export const patchedansibleCollectionRemoteDownloadConcurrencyMin = 1;
 
+export const patchedansibleCollectionRemoteNameMin = 1;
 
+export const patchedansibleCollectionRemotePasswordMin = 1;
 
 export const patchedansibleCollectionRemotePolicyDefault = `immediate`;
+export const patchedansibleCollectionRemoteProxyPasswordMin = 1;
 
+export const patchedansibleCollectionRemoteProxyUrlMin = 1;
 
+export const patchedansibleCollectionRemoteProxyUsernameMin = 1;
+
+export const patchedansibleCollectionRemoteRequirementsFileMin = 1;
 
 export const patchedansibleCollectionRemoteSockConnectTimeoutMin = 0;
 
 export const patchedansibleCollectionRemoteSockReadTimeoutMin = 0;
 
+export const patchedansibleCollectionRemoteSyncHighestVersionsMin = 1;
 
+export const patchedansibleCollectionRemoteTokenMin = 1;
 export const patchedansibleCollectionRemoteTokenMax = 2000;
 
 export const patchedansibleCollectionRemoteTotalTimeoutMin = 0;
 
+export const patchedansibleCollectionRemoteUrlMin = 1;
 
+export const patchedansibleCollectionRemoteUsernameMin = 1;
 
 
 
 export const PatchedansibleCollectionRemote = zod.object({
-  "auth_url": zod.string().min(1).max(patchedansibleCollectionRemoteAuthUrlMax).nullish().describe('The URL to receive a session token from, e.g. used with Automation Hub.'),
-  "ca_cert": zod.string().min(1).nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
-  "client_cert": zod.string().min(1).nullish().describe('A PEM encoded client certificate used for authentication.'),
-  "client_key": zod.string().min(1).nullish().describe('A PEM encoded private key used for authentication.'),
+  "auth_url": zod.string().min(patchedansibleCollectionRemoteAuthUrlMin).max(patchedansibleCollectionRemoteAuthUrlMax).nullish().describe('The URL to receive a session token from, e.g. used with Automation Hub.'),
+  "ca_cert": zod.string().min(patchedansibleCollectionRemoteCaCertMin).nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
+  "client_cert": zod.string().min(patchedansibleCollectionRemoteClientCertMin).nullish().describe('A PEM encoded client certificate used for authentication.'),
+  "client_key": zod.string().min(patchedansibleCollectionRemoteClientKeyMin).nullish().describe('A PEM encoded private key used for authentication.'),
   "connect_timeout": zod.number().min(patchedansibleCollectionRemoteConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "download_concurrency": zod.int().min(patchedansibleCollectionRemoteDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "headers": zod.array(zod.looseObject({
 
 })).optional().describe('Headers for aiohttp.Clientsession'),
   "max_retries": zod.int().nullish().describe('Maximum number of retry attempts after a download failure. If not set then the default value (3) will be used.'),
-  "name": zod.string().min(1).optional().describe('A unique name for this remote.'),
-  "password": zod.string().min(1).nullish().describe('The password to be used for authentication when syncing. Extra leading and trailing whitespace characters are not trimmed.'),
+  "name": zod.string().min(patchedansibleCollectionRemoteNameMin).optional().describe('A unique name for this remote.'),
+  "password": zod.string().min(patchedansibleCollectionRemotePasswordMin).nullish().describe('The password to be used for authentication when syncing. Extra leading and trailing whitespace characters are not trimmed.'),
   "policy": PolicyB5fEnum.default(patchedansibleCollectionRemotePolicyDefault).describe('The policy to use when downloading content.\n\n* `immediate` - When syncing, download all metadata and content now.'),
-  "proxy_password": zod.string().min(1).nullish().describe('The password to authenticate to the proxy. Extra leading and trailing whitespace characters are not trimmed.'),
-  "proxy_url": zod.string().min(1).nullish().describe('The proxy URL. Format: scheme://host:port'),
-  "proxy_username": zod.string().min(1).nullish().describe('The username to authenticte to the proxy.'),
+  "proxy_password": zod.string().min(patchedansibleCollectionRemoteProxyPasswordMin).nullish().describe('The password to authenticate to the proxy. Extra leading and trailing whitespace characters are not trimmed.'),
+  "proxy_url": zod.string().min(patchedansibleCollectionRemoteProxyUrlMin).nullish().describe('The proxy URL. Format: scheme://host:port'),
+  "proxy_username": zod.string().min(patchedansibleCollectionRemoteProxyUsernameMin).nullish().describe('The username to authenticte to the proxy.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "rate_limit": zod.int().nullish().describe('Limits requests per second for each concurrent downloader'),
-  "requirements_file": zod.string().min(1).nullish().describe('The string version of Collection requirements yaml.'),
+  "requirements_file": zod.string().min(patchedansibleCollectionRemoteRequirementsFileMin).nullish().describe('The string version of Collection requirements yaml.'),
   "signed_only": zod.boolean().optional().describe('Sync only collections that have a signature'),
   "sock_connect_timeout": zod.number().min(patchedansibleCollectionRemoteSockConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "sock_read_timeout": zod.number().min(patchedansibleCollectionRemoteSockReadTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_read (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "sync_dependencies": zod.boolean().optional().describe('Sync dependencies for collections specified via requirements file'),
-  "sync_highest_versions": zod.int().min(1).nullish().describe('The number of highest versions of each collection to sync. Unset or null syncs all versions. 1 syncs only the highest version.'),
+  "sync_highest_versions": zod.int().min(patchedansibleCollectionRemoteSyncHighestVersionsMin).nullish().describe('The number of highest versions of each collection to sync. Unset or null syncs all versions. 1 syncs only the highest version.'),
   "tls_validation": zod.boolean().optional().describe('If True, TLS peer validation must be performed.'),
-  "token": zod.string().min(1).max(patchedansibleCollectionRemoteTokenMax).nullish().describe('The token key to use for authentication. See https://docs.ansible.com/ansible/latest/user_guide/collections_using.html#configuring-the-ansible-galaxy-clientfor more details'),
+  "token": zod.string().min(patchedansibleCollectionRemoteTokenMin).max(patchedansibleCollectionRemoteTokenMax).nullish().describe('The token key to use for authentication. See https://docs.ansible.com/ansible/latest/user_guide/collections_using.html#configuring-the-ansible-galaxy-clientfor more details'),
   "total_timeout": zod.number().min(patchedansibleCollectionRemoteTotalTimeoutMin).nullish().describe('aiohttp.ClientTimeout.total (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "url": zod.string().min(1).optional().describe('The URL of an external content source.'),
-  "username": zod.string().min(1).nullish().describe('The username to be used for authentication when syncing.')
+  "url": zod.string().min(patchedansibleCollectionRemoteUrlMin).optional().describe('The URL of an external content source.'),
+  "username": zod.string().min(patchedansibleCollectionRemoteUsernameMin).nullish().describe('The username to be used for authentication when syncing.')
 }).describe('A serializer for Collection Remotes.');
 
 export type PatchedansibleCollectionRemote = zod.input<typeof PatchedansibleCollectionRemote>;

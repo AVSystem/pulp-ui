@@ -7,15 +7,18 @@
  */
 import * as zod from 'zod';
 
+export const patchedansibleAnsibleDistributionBasePathMin = 1;
 
 export const patchedansibleAnsibleDistributionHiddenDefault = false;
+export const patchedansibleAnsibleDistributionNameMin = 1;
+
 
 
 export const PatchedansibleAnsibleDistribution = zod.object({
-  "base_path": zod.string().min(1).optional().describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(patchedansibleAnsibleDistributionBasePathMin).optional().describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "content_guard": zod.string().nullish().describe('An optional content-guard.'),
   "hidden": zod.boolean().default(patchedansibleAnsibleDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).optional().describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(patchedansibleAnsibleDistributionNameMin).optional().describe('A unique name. Ex, `rawhide` and `stable`.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "repository": zod.string().nullish().describe('The latest RepositoryVersion for this Repository will be served.'),
   "repository_version": zod.string().nullish().describe('RepositoryVersion to be served')

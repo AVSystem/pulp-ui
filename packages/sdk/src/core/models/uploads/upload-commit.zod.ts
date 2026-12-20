@@ -7,11 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const uploadCommitSha256Min = 1;
 
 
 
 export const UploadCommit = zod.object({
-  "sha256": zod.string().min(1).describe('The expected sha256 checksum for the file.')
+  "sha256": zod.string().min(uploadCommitSha256Min).describe('The expected sha256 checksum for the file.')
 }).describe('A mixin for validating unknown serializers\' fields.');
 
 export type UploadCommit = zod.input<typeof UploadCommit>;

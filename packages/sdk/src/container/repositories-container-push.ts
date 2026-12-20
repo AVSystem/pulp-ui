@@ -84,6 +84,32 @@ import type {
 import { pulpFetch } from '../mutator/pulp-fetch.ts';
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getRepositoriesContainerContainerPushListUrl = (params?: RepositoriesContainerContainerPushListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -185,26 +211,10 @@ export const getRepositoriesContainerContainerPushPartialUpdateUrl = (containerC
 export const repositoriesContainerContainerPushPartialUpdate = async (containerContainerPushRepositoryHref: string,
     patchedcontainerContainerPushRepository: PatchedcontainerContainerPushRepository, options?: Parameters<typeof pulpFetch>[1]): Promise<ContainerContainerPushRepositoryResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<ContainerContainerPushRepositoryResponse | AsyncOperationResponse>(getRepositoriesContainerContainerPushPartialUpdateUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<ContainerContainerPushRepositoryResponse | AsyncOperationResponse>(getRepositoriesContainerContainerPushPartialUpdateUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(patchedcontainerContainerPushRepository)
+    ...jsonRequestOptions('PATCH', patchedcontainerContainerPushRepository, options?.headers)
   }
 );}
 
@@ -224,26 +234,10 @@ export const getRepositoriesContainerContainerPushUpdateUrl = (containerContaine
 export const repositoriesContainerContainerPushUpdate = async (containerContainerPushRepositoryHref: string,
     containerContainerPushRepository: ContainerContainerPushRepository, options?: Parameters<typeof pulpFetch>[1]): Promise<ContainerContainerPushRepositoryResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<ContainerContainerPushRepositoryResponse | AsyncOperationResponse>(getRepositoriesContainerContainerPushUpdateUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<ContainerContainerPushRepositoryResponse | AsyncOperationResponse>(getRepositoriesContainerContainerPushUpdateUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(containerContainerPushRepository)
+    ...jsonRequestOptions('PUT', containerContainerPushRepository, options?.headers)
   }
 );}
 
@@ -263,26 +257,10 @@ export const getRepositoriesContainerContainerPushAddRoleUrl = (containerContain
 export const repositoriesContainerContainerPushAddRole = async (containerContainerPushRepositoryHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRepositoriesContainerContainerPushAddRoleUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<NestedRoleResponse>(getRepositoriesContainerContainerPushAddRoleUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -404,26 +382,10 @@ export const getRepositoriesContainerContainerPushRemoveImageUrl = (containerCon
 export const repositoriesContainerContainerPushRemoveImage = async (containerContainerPushRepositoryHref: string,
     removeImage: RemoveImage, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesContainerContainerPushRemoveImageUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesContainerContainerPushRemoveImageUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(removeImage)
+    ...jsonRequestOptions('POST', removeImage, options?.headers)
   }
 );}
 
@@ -443,26 +405,10 @@ export const getRepositoriesContainerContainerPushRemoveRoleUrl = (containerCont
 export const repositoriesContainerContainerPushRemoveRole = async (containerContainerPushRepositoryHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRepositoriesContainerContainerPushRemoveRoleUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<NestedRoleResponse>(getRepositoriesContainerContainerPushRemoveRoleUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -481,26 +427,10 @@ export const getRepositoriesContainerContainerPushRemoveSignaturesUrl = (contain
 export const repositoriesContainerContainerPushRemoveSignatures = async (containerContainerPushRepositoryHref: string,
     removeSignatures: RemoveSignatures, options?: Parameters<typeof pulpFetch>[1]): Promise<RemoveSignaturesResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<RemoveSignaturesResponse>(getRepositoriesContainerContainerPushRemoveSignaturesUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<RemoveSignaturesResponse>(getRepositoriesContainerContainerPushRemoveSignaturesUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(removeSignatures)
+    ...jsonRequestOptions('POST', removeSignatures, options?.headers)
   }
 );}
 
@@ -520,26 +450,10 @@ export const getRepositoriesContainerContainerPushSignUrl = (containerContainerP
 export const repositoriesContainerContainerPushSign = async (containerContainerPushRepositoryHref: string,
     repositorySign: RepositorySign, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesContainerContainerPushSignUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesContainerContainerPushSignUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(repositorySign)
+    ...jsonRequestOptions('POST', repositorySign, options?.headers)
   }
 );}
 
@@ -559,26 +473,10 @@ export const getRepositoriesContainerContainerPushTagUrl = (containerContainerPu
 export const repositoriesContainerContainerPushTag = async (containerContainerPushRepositoryHref: string,
     tagImage: TagImage, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesContainerContainerPushTagUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesContainerContainerPushTagUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(tagImage)
+    ...jsonRequestOptions('POST', tagImage, options?.headers)
   }
 );}
 
@@ -598,26 +496,10 @@ export const getRepositoriesContainerContainerPushUntagUrl = (containerContainer
 export const repositoriesContainerContainerPushUntag = async (containerContainerPushRepositoryHref: string,
     unTagImage: UnTagImage, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getRepositoriesContainerContainerPushUntagUrl(containerContainerPushRepositoryHref),
+  return pulpFetch<AsyncOperationResponse>(getRepositoriesContainerContainerPushUntagUrl(containerContainerPushRepositoryHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(unTagImage)
+    ...jsonRequestOptions('POST', unTagImage, options?.headers)
   }
 );}
 

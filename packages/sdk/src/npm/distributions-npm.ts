@@ -76,6 +76,32 @@ import type {
 import { pulpFetch } from '../mutator/pulp-fetch.ts';
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getDistributionsNpmNpmListUrl = (params?: DistributionsNpmNpmListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -129,26 +155,10 @@ export const getDistributionsNpmNpmCreateUrl = () => {
  */
 export const distributionsNpmNpmCreate = async (npmNpmDistribution: NpmNpmDistribution, options?: Parameters<typeof pulpFetch>[1]): Promise<AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<AsyncOperationResponse>(getDistributionsNpmNpmCreateUrl(),
+  return pulpFetch<AsyncOperationResponse>(getDistributionsNpmNpmCreateUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(npmNpmDistribution)
+    ...jsonRequestOptions('POST', npmNpmDistribution, options?.headers)
   }
 );}
 
@@ -231,26 +241,10 @@ export const getDistributionsNpmNpmPartialUpdateUrl = (npmNpmDistributionHref: s
 export const distributionsNpmNpmPartialUpdate = async (npmNpmDistributionHref: string,
     patchednpmNpmDistribution: PatchednpmNpmDistribution, options?: Parameters<typeof pulpFetch>[1]): Promise<NpmNpmDistributionResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NpmNpmDistributionResponse | AsyncOperationResponse>(getDistributionsNpmNpmPartialUpdateUrl(npmNpmDistributionHref),
+  return pulpFetch<NpmNpmDistributionResponse | AsyncOperationResponse>(getDistributionsNpmNpmPartialUpdateUrl(npmNpmDistributionHref),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(patchednpmNpmDistribution)
+    ...jsonRequestOptions('PATCH', patchednpmNpmDistribution, options?.headers)
   }
 );}
 
@@ -270,26 +264,10 @@ export const getDistributionsNpmNpmUpdateUrl = (npmNpmDistributionHref: string,)
 export const distributionsNpmNpmUpdate = async (npmNpmDistributionHref: string,
     npmNpmDistribution: NpmNpmDistribution, options?: Parameters<typeof pulpFetch>[1]): Promise<NpmNpmDistributionResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NpmNpmDistributionResponse | AsyncOperationResponse>(getDistributionsNpmNpmUpdateUrl(npmNpmDistributionHref),
+  return pulpFetch<NpmNpmDistributionResponse | AsyncOperationResponse>(getDistributionsNpmNpmUpdateUrl(npmNpmDistributionHref),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(npmNpmDistribution)
+    ...jsonRequestOptions('PUT', npmNpmDistribution, options?.headers)
   }
 );}
 
@@ -309,26 +287,10 @@ export const getDistributionsNpmNpmAddRoleUrl = (npmNpmDistributionHref: string,
 export const distributionsNpmNpmAddRole = async (npmNpmDistributionHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getDistributionsNpmNpmAddRoleUrl(npmNpmDistributionHref),
+  return pulpFetch<NestedRoleResponse>(getDistributionsNpmNpmAddRoleUrl(npmNpmDistributionHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -426,26 +388,10 @@ export const getDistributionsNpmNpmRemoveRoleUrl = (npmNpmDistributionHref: stri
 export const distributionsNpmNpmRemoveRole = async (npmNpmDistributionHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getDistributionsNpmNpmRemoveRoleUrl(npmNpmDistributionHref),
+  return pulpFetch<NestedRoleResponse>(getDistributionsNpmNpmRemoveRoleUrl(npmNpmDistributionHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -465,26 +411,10 @@ export const getDistributionsNpmNpmSetLabelUrl = (npmNpmDistributionHref: string
 export const distributionsNpmNpmSetLabel = async (npmNpmDistributionHref: string,
     setLabel: SetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<SetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<SetLabelResponse>(getDistributionsNpmNpmSetLabelUrl(npmNpmDistributionHref),
+  return pulpFetch<SetLabelResponse>(getDistributionsNpmNpmSetLabelUrl(npmNpmDistributionHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setLabel)
+    ...jsonRequestOptions('POST', setLabel, options?.headers)
   }
 );}
 
@@ -504,26 +434,10 @@ export const getDistributionsNpmNpmUnsetLabelUrl = (npmNpmDistributionHref: stri
 export const distributionsNpmNpmUnsetLabel = async (npmNpmDistributionHref: string,
     unsetLabel: UnsetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<UnsetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<UnsetLabelResponse>(getDistributionsNpmNpmUnsetLabelUrl(npmNpmDistributionHref),
+  return pulpFetch<UnsetLabelResponse>(getDistributionsNpmNpmUnsetLabelUrl(npmNpmDistributionHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(unsetLabel)
+    ...jsonRequestOptions('POST', unsetLabel, options?.headers)
   }
 );}
 

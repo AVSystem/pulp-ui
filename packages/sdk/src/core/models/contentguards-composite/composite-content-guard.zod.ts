@@ -7,14 +7,16 @@
  */
 import * as zod from 'zod';
 
+export const compositeContentGuardDescriptionMin = 1;
 
+export const compositeContentGuardNameMin = 1;
 
 
 
 export const CompositeContentGuard = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
+  "description": zod.string().min(compositeContentGuardDescriptionMin).nullish().describe('An optional description.'),
   "guards": zod.array(zod.string().nullable()).optional().describe('List of ContentGuards to ask for access-permission.'),
-  "name": zod.string().min(1).describe('The unique name.')
+  "name": zod.string().min(compositeContentGuardNameMin).describe('The unique name.')
 }).describe('Base class for content guard serializers.');
 
 export type CompositeContentGuard = zod.input<typeof CompositeContentGuard>;

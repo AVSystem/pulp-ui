@@ -7,13 +7,15 @@
  */
 import * as zod from 'zod';
 
+export const patchedRoleDescriptionMin = 1;
 
+export const patchedRoleNameMin = 1;
 
 
 
 export const PatchedRole = zod.object({
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "name": zod.string().min(1).optional().describe('The name of this role.'),
+  "description": zod.string().min(patchedRoleDescriptionMin).nullish().describe('An optional description.'),
+  "name": zod.string().min(patchedRoleNameMin).optional().describe('The name of this role.'),
   "permissions": zod.array(zod.string()).optional().describe('List of permissions defining the role.')
 }).describe('Serializer for Role.');
 

@@ -7,13 +7,15 @@
  */
 import * as zod from 'zod';
 
+export const pulpImporterNameMin = 1;
 
+export const pulpImporterRepoMappingMinOne = 1;
 
 
 
 export const PulpImporter = zod.object({
-  "name": zod.string().min(1).describe('Unique name of the Importer.'),
-  "repo_mapping": zod.record(zod.string(), zod.string().min(1)).optional().describe('Mapping of repo names in an export file to the repo names in Pulp. For example, if the export has a repo named \'foo\' and the repo to import content into was \'bar\', the mapping would be "{\'foo\': \'bar\'}".')
+  "name": zod.string().min(pulpImporterNameMin).describe('Unique name of the Importer.'),
+  "repo_mapping": zod.record(zod.string(), zod.string().min(pulpImporterRepoMappingMinOne)).optional().describe('Mapping of repo names in an export file to the repo names in Pulp. For example, if the export has a repo named \'foo\' and the repo to import content into was \'bar\', the mapping would be "{\'foo\': \'bar\'}".')
 }).describe('Serializer for PulpImporters.');
 
 export type PulpImporter = zod.input<typeof PulpImporter>;

@@ -7,15 +7,17 @@
  */
 import * as zod from 'zod';
 
+export const namespaceLinkNameMin = 1;
 export const namespaceLinkNameMax = 256;
 
+export const namespaceLinkUrlMin = 1;
 export const namespaceLinkUrlMax = 256;
 
 
 
 export const NamespaceLink = zod.object({
-  "name": zod.string().min(1).max(namespaceLinkNameMax),
-  "url": zod.string().min(1).max(namespaceLinkUrlMax)
+  "name": zod.string().min(namespaceLinkNameMin).max(namespaceLinkNameMax),
+  "url": zod.string().min(namespaceLinkUrlMin).max(namespaceLinkUrlMax)
 }).describe('Provides backwards compatible interface for links with the legacy\nGalaxyNG API.');
 
 export type NamespaceLink = zod.input<typeof NamespaceLink>;

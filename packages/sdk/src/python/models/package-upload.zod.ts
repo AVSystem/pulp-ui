@@ -11,6 +11,7 @@ import { MetadataVersionEnum } from './metadata-version-enum.zod.ts';
 import { ProtocolVersionEnum } from './protocol-version-enum.zod.ts';
 
 export const packageUploadActionDefault = `file_upload`;
+export const packageUploadActionMin = 1;
 
 export const packageUploadProtocolVersionDefault = 1;
 export const packageUploadSha256DigestMin = 64;
@@ -19,7 +20,7 @@ export const packageUploadSha256DigestMax = 64;
 
 
 export const PackageUpload = zod.object({
-  "action": zod.string().min(1).default(packageUploadActionDefault).describe('Defaults to `file_upload`, don\'t change it or request will fail!'),
+  "action": zod.string().min(packageUploadActionMin).default(packageUploadActionDefault).describe('Defaults to `file_upload`, don\'t change it or request will fail!'),
   "attestations": zod.unknown().optional().describe('A JSON list containing attestations for the package.'),
   "content": zod.instanceof(Blob).describe('A Python package release file to upload to the index.'),
   "filetype": FiletypeEnum.optional().describe('Type of artifact to upload.\n\n* `bdist_wheel` - bdist_wheel\n* `sdist` - sdist'),

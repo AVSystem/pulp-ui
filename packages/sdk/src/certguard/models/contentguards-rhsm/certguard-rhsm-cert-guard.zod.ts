@@ -7,15 +7,18 @@
  */
 import * as zod from 'zod';
 
+export const certguardRHSMCertGuardCaCertificateMin = 1;
 
+export const certguardRHSMCertGuardDescriptionMin = 1;
 
+export const certguardRHSMCertGuardNameMin = 1;
 
 
 
 export const CertguardRHSMCertGuard = zod.object({
-  "ca_certificate": zod.string().min(1).describe('A Certificate Authority (CA) certificate (or a bundle thereof) used to verify client-certificate authenticity.'),
-  "description": zod.string().min(1).nullish().describe('An optional description.'),
-  "name": zod.string().min(1).describe('The unique name.')
+  "ca_certificate": zod.string().min(certguardRHSMCertGuardCaCertificateMin).describe('A Certificate Authority (CA) certificate (or a bundle thereof) used to verify client-certificate authenticity.'),
+  "description": zod.string().min(certguardRHSMCertGuardDescriptionMin).nullish().describe('An optional description.'),
+  "name": zod.string().min(certguardRHSMCertGuardNameMin).describe('The unique name.')
 }).describe('RHSM Content Guard Serializer.');
 
 export type CertguardRHSMCertGuard = zod.input<typeof CertguardRHSMCertGuard>;

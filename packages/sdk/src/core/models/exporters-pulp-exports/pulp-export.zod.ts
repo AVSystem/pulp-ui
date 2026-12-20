@@ -7,12 +7,13 @@
  */
 import * as zod from 'zod';
 
+export const pulpExportChunkSizeMin = 1;
 
 export const pulpExportDryRunDefault = false;
 export const pulpExportFullDefault = true;
 
 export const PulpExport = zod.object({
-  "chunk_size": zod.string().min(1).optional().describe('Chunk export-tarfile into pieces of chunk_size bytes. Recognizes units of B/KB/MB/GB/TB. A chunk has a maximum size of 1TB.'),
+  "chunk_size": zod.string().min(pulpExportChunkSizeMin).optional().describe('Chunk export-tarfile into pieces of chunk_size bytes. Recognizes units of B/KB/MB/GB/TB. A chunk has a maximum size of 1TB.'),
   "dry_run": zod.boolean().default(pulpExportDryRunDefault).describe('Generate report on what would be exported and disk-space required.'),
   "full": zod.boolean().default(pulpExportFullDefault).describe('Do a Full (true) or Incremental (false) export.'),
   "meta": zod.looseObject({

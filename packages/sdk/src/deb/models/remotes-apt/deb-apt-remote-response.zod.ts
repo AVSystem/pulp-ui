@@ -10,6 +10,7 @@ import { Policy692Enum } from './policy692-enum.zod.ts';
 
 export const debAptRemoteResponseConnectTimeoutMin = 0;
 
+export const debAptRemoteResponseDownloadConcurrencyMin = 1;
 
 export const debAptRemoteResponsePolicyDefault = `immediate`;
 export const debAptRemoteResponseSockConnectTimeoutMin = 0;
@@ -27,7 +28,7 @@ export const DebAptRemoteResponse = zod.object({
   "components": zod.string().nullish().describe('Whitespace separatet list of components to sync.\nIf none are supplied, all that are available will be synchronized. Leave blank for repositores using "flat repository format".'),
   "connect_timeout": zod.number().min(debAptRemoteResponseConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "distributions": zod.string().describe('Whitespace separated list of distributions to sync.\nThe distribution is the path from the repository root to the "Release" file you want to access. This is often, but not always, equal to either the codename or the suite of the release you want to sync. If the repository you are trying to sync uses "flat repository format", the distribution must end with a "/". Based on "/etc/apt/sources.list" syntax.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "download_concurrency": zod.int().min(debAptRemoteResponseDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "excluded_package_metadata_fields": zod.array(zod.string()).optional().describe('Package metadata field names to drop while syncing package indices. Only custom package metadata fields are affected. Core fields such as Package, Version, Architecture, Filename, checksums, and Size are never filtered. Matching is case-insensitive. Example: [\'Phased-Update-Percentage\'].'),
   "gpgkey": zod.string().nullish().describe('Gpg public key to verify origin releases against'),
   "headers": zod.array(zod.looseObject({

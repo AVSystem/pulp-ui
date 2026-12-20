@@ -8,20 +8,32 @@
 import * as zod from 'zod';
 import { Policy7e0Enum } from './policy7e0-enum.zod.ts';
 
+export const containerContainerPullThroughRemoteCaCertMin = 1;
 
+export const containerContainerPullThroughRemoteClientCertMin = 1;
 
+export const containerContainerPullThroughRemoteClientKeyMin = 1;
 
 export const containerContainerPullThroughRemoteConnectTimeoutMin = 0;
 
+export const containerContainerPullThroughRemoteDownloadConcurrencyMin = 1;
 
+export const containerContainerPullThroughRemoteExcludesItemMin = 1;
 export const containerContainerPullThroughRemoteExcludesItemMax = 255;
 
+export const containerContainerPullThroughRemoteIncludesItemMin = 1;
 export const containerContainerPullThroughRemoteIncludesItemMax = 255;
 
+export const containerContainerPullThroughRemoteNameMin = 1;
 
+export const containerContainerPullThroughRemotePasswordMin = 1;
 
 export const containerContainerPullThroughRemotePolicyDefault = `on_demand`;
+export const containerContainerPullThroughRemoteProxyPasswordMin = 1;
 
+export const containerContainerPullThroughRemoteProxyUrlMin = 1;
+
+export const containerContainerPullThroughRemoteProxyUsernameMin = 1;
 
 export const containerContainerPullThroughRemoteSockConnectTimeoutMin = 0;
 
@@ -29,36 +41,38 @@ export const containerContainerPullThroughRemoteSockReadTimeoutMin = 0;
 
 export const containerContainerPullThroughRemoteTotalTimeoutMin = 0;
 
+export const containerContainerPullThroughRemoteUrlMin = 1;
 
+export const containerContainerPullThroughRemoteUsernameMin = 1;
 
 
 
 export const ContainerContainerPullThroughRemote = zod.object({
-  "ca_cert": zod.string().min(1).nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
-  "client_cert": zod.string().min(1).nullish().describe('A PEM encoded client certificate used for authentication.'),
-  "client_key": zod.string().min(1).nullish().describe('A PEM encoded private key used for authentication.'),
+  "ca_cert": zod.string().min(containerContainerPullThroughRemoteCaCertMin).nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
+  "client_cert": zod.string().min(containerContainerPullThroughRemoteClientCertMin).nullish().describe('A PEM encoded client certificate used for authentication.'),
+  "client_key": zod.string().min(containerContainerPullThroughRemoteClientKeyMin).nullish().describe('A PEM encoded private key used for authentication.'),
   "connect_timeout": zod.number().min(containerContainerPullThroughRemoteConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
-  "excludes": zod.array(zod.string().min(1).max(containerContainerPullThroughRemoteExcludesItemMax)).nullish().describe('\n            A list of remotes to exclude during pull-through caching.\n            Wildcards *, ? are recognized.\n            \'excludes\' is evaluated after \'includes\'.\n            '),
+  "download_concurrency": zod.int().min(containerContainerPullThroughRemoteDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "excludes": zod.array(zod.string().min(containerContainerPullThroughRemoteExcludesItemMin).max(containerContainerPullThroughRemoteExcludesItemMax)).nullish().describe('\n            A list of remotes to exclude during pull-through caching.\n            Wildcards *, ? are recognized.\n            \'excludes\' is evaluated after \'includes\'.\n            '),
   "headers": zod.array(zod.looseObject({
 
 })).optional().describe('Headers for aiohttp.Clientsession'),
-  "includes": zod.array(zod.string().min(1).max(containerContainerPullThroughRemoteIncludesItemMax)).nullish().describe('\n            A list of remotes to include during pull-through caching.\n            Wildcards *, ? are recognized.\n            \'includes\' is evaluated before \'excludes\'.\n            '),
+  "includes": zod.array(zod.string().min(containerContainerPullThroughRemoteIncludesItemMin).max(containerContainerPullThroughRemoteIncludesItemMax)).nullish().describe('\n            A list of remotes to include during pull-through caching.\n            Wildcards *, ? are recognized.\n            \'includes\' is evaluated before \'excludes\'.\n            '),
   "max_retries": zod.int().nullish().describe('Maximum number of retry attempts after a download failure. If not set then the default value (3) will be used.'),
-  "name": zod.string().min(1).describe('A unique name for this remote.'),
-  "password": zod.string().min(1).nullish().describe('The password to be used for authentication when syncing. Extra leading and trailing whitespace characters are not trimmed.'),
+  "name": zod.string().min(containerContainerPullThroughRemoteNameMin).describe('A unique name for this remote.'),
+  "password": zod.string().min(containerContainerPullThroughRemotePasswordMin).nullish().describe('The password to be used for authentication when syncing. Extra leading and trailing whitespace characters are not trimmed.'),
   "policy": Policy7e0Enum.default(containerContainerPullThroughRemotePolicyDefault),
-  "proxy_password": zod.string().min(1).nullish().describe('The password to authenticate to the proxy. Extra leading and trailing whitespace characters are not trimmed.'),
-  "proxy_url": zod.string().min(1).nullish().describe('The proxy URL. Format: scheme://host:port'),
-  "proxy_username": zod.string().min(1).nullish().describe('The username to authenticte to the proxy.'),
+  "proxy_password": zod.string().min(containerContainerPullThroughRemoteProxyPasswordMin).nullish().describe('The password to authenticate to the proxy. Extra leading and trailing whitespace characters are not trimmed.'),
+  "proxy_url": zod.string().min(containerContainerPullThroughRemoteProxyUrlMin).nullish().describe('The proxy URL. Format: scheme://host:port'),
+  "proxy_username": zod.string().min(containerContainerPullThroughRemoteProxyUsernameMin).nullish().describe('The username to authenticte to the proxy.'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "rate_limit": zod.int().nullish().describe('Limits requests per second for each concurrent downloader'),
   "sock_connect_timeout": zod.number().min(containerContainerPullThroughRemoteSockConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "sock_read_timeout": zod.number().min(containerContainerPullThroughRemoteSockReadTimeoutMin).nullish().describe('aiohttp.ClientTimeout.sock_read (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
   "tls_validation": zod.boolean().optional().describe('If True, TLS peer validation must be performed.'),
   "total_timeout": zod.number().min(containerContainerPullThroughRemoteTotalTimeoutMin).nullish().describe('aiohttp.ClientTimeout.total (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "url": zod.string().min(1).describe('The URL of an external content source.'),
-  "username": zod.string().min(1).nullish().describe('The username to be used for authentication when syncing.')
+  "url": zod.string().min(containerContainerPullThroughRemoteUrlMin).describe('The URL of an external content source.'),
+  "username": zod.string().min(containerContainerPullThroughRemoteUsernameMin).nullish().describe('The username to be used for authentication when syncing.')
 }).describe('A serializer for a remote used in the pull-through distribution.');
 
 export type ContainerContainerPullThroughRemote = zod.input<typeof ContainerContainerPullThroughRemote>;

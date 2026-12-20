@@ -14,15 +14,18 @@ export const rpmRpmRepositoryResponseAutopublishDefault = false;
 export const rpmRpmRepositoryResponseGpgcheckMin = 0;
 export const rpmRpmRepositoryResponseGpgcheckMax = 1;
 
+export const rpmRpmRepositoryResponseOsvConfigItemReleasesMin = 1;
 
 export const rpmRpmRepositoryResponsePackageSigningFingerprintMax = 68;
 
 export const rpmRpmRepositoryResponseRepoGpgcheckMin = 0;
 export const rpmRpmRepositoryResponseRepoGpgcheckMax = 1;
 
+export const rpmRpmRepositoryResponseRetainCheckpointsMin = 1;
 
 export const rpmRpmRepositoryResponseRetainPackageVersionsMin = 0;
 
+export const rpmRpmRepositoryResponseRetainRepoVersionsMin = 1;
 
 export const rpmRpmRepositoryResponseSqliteMetadataDefault = false;
 
@@ -39,7 +42,7 @@ export const RpmRpmRepositoryResponse = zod.object({
   "name": zod.string().describe('A unique name for this repository.'),
   "osv_config": zod.array(zod.object({
   "name": zod.enum(['AlmaLinux', 'Azure Linux', 'Mageia', 'Photon OS', 'Red Hat', 'Rocky Linux', 'SUSE', 'openEuler', 'openSUSE']),
-  "releases": zod.array(zod.string()).min(1).describe('Releases to scope the OSV query. For Red Hat, use CPEs.')
+  "releases": zod.array(zod.string()).min(rpmRpmRepositoryResponseOsvConfigItemReleasesMin).describe('Releases to scope the OSV query. For Red Hat, use CPEs.')
 })).nullish().describe('OSV vulnerability scanning configuration. A JSON list of ecosystem entries, each with a \'name\' and required \'releases\' field. See [vulnerability-report](https://pulpproject.org/pulp_rpm/docs/user/guides/vulnerability-report) for supported ecosystems and release formats.'),
   "package_checksum_type": zod.union([PackageChecksumTypeEnum,zod.null()]).optional().describe('REMOVED: The checksum type for packages. Not operational since pulp_rpm 3.30.0 release. Use \'checksum_type\' instead.\n\n* `unknown` - unknown\n* `md5` - md5\n* `sha1` - sha1\n* `sha224` - sha224\n* `sha256` - sha256\n* `sha384` - sha384\n* `sha512` - sha512'),
   "package_signing_fingerprint": zod.string().max(rpmRpmRepositoryResponsePackageSigningFingerprintMax).nullish().describe('The pubkey fingerprint to be passed to the package signing service. Format: \'v<N>:<hex-fingerprint>\' or \'keyid:<16-hex-char>\'. Example: \'v4:ABCDEF1234567890ABCDEF1234567890ABCDEF12\'.'),
@@ -52,9 +55,9 @@ export const RpmRpmRepositoryResponse = zod.object({
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
   "repo_config": zod.unknown().optional().describe('A JSON document describing the config.repo file Pulp should generate for this repo'),
   "repo_gpgcheck": zod.int().min(rpmRpmRepositoryResponseRepoGpgcheckMin).max(rpmRpmRepositoryResponseRepoGpgcheckMax).optional().describe('REMOVED: An option specifying whether a client should perform a GPG signature check on the repodata. Not operational since pulp_rpm 3.30.0 release. Set these values using \'repo_config\' instead.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_checkpoints": zod.int().min(rpmRpmRepositoryResponseRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
   "retain_package_versions": zod.int().min(rpmRpmRepositoryResponseRetainPackageVersionsMin).optional().describe('The number of versions of each package to keep in the repository; older versions will be purged. The default is \'0\', which will disable this feature and keep all versions of each package.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
+  "retain_repo_versions": zod.int().min(rpmRpmRepositoryResponseRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
   "sqlite_metadata": zod.boolean().default(rpmRpmRepositoryResponseSqliteMetadataDefault).describe('REMOVED: An option specifying whether Pulp should generate SQLite metadata. Not operation since pulp_rpm 3.25.0 release'),
   "versions_href": zod.string().optional()
 }).describe('Serializer for Rpm Repositories.');

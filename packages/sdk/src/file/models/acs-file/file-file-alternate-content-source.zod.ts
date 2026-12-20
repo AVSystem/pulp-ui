@@ -7,14 +7,16 @@
  */
 import * as zod from 'zod';
 
+export const fileFileAlternateContentSourceNameMin = 1;
 
+export const fileFileAlternateContentSourcePathsItemMin = 1;
 
 
 
 export const FileFileAlternateContentSource = zod.object({
   "last_refreshed": zod.iso.datetime({"offset":true}).nullish().describe('Date of last refresh of AlternateContentSource.'),
-  "name": zod.string().min(1).describe('Name of Alternate Content Source.'),
-  "paths": zod.array(zod.string().min(1)).optional().describe('List of paths that will be appended to the Remote url when searching for content.'),
+  "name": zod.string().min(fileFileAlternateContentSourceNameMin).describe('Name of Alternate Content Source.'),
+  "paths": zod.array(zod.string().min(fileFileAlternateContentSourcePathsItemMin)).optional().describe('List of paths that will be appended to the Remote url when searching for content.'),
   "remote": zod.string().describe('The remote to provide alternate content source.')
 }).describe('Serializer for File alternate content source.');
 

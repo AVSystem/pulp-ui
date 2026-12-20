@@ -10,6 +10,7 @@ import { Policy7e0Enum } from './policy7e0-enum.zod.ts';
 
 export const containerContainerPullThroughRemoteResponseConnectTimeoutMin = 0;
 
+export const containerContainerPullThroughRemoteResponseDownloadConcurrencyMin = 1;
 
 export const containerContainerPullThroughRemoteResponseExcludesItemMax = 255;
 
@@ -28,7 +29,7 @@ export const ContainerContainerPullThroughRemoteResponse = zod.object({
   "ca_cert": zod.string().nullish().describe('A PEM encoded CA certificate used to validate the server certificate presented by the remote server.'),
   "client_cert": zod.string().nullish().describe('A PEM encoded client certificate used for authentication.'),
   "connect_timeout": zod.number().min(containerContainerPullThroughRemoteResponseConnectTimeoutMin).nullish().describe('aiohttp.ClientTimeout.connect (q.v.) for download-connections. The default is null, which will cause the default from the aiohttp library to be used.'),
-  "download_concurrency": zod.int().min(1).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
+  "download_concurrency": zod.int().min(containerContainerPullThroughRemoteResponseDownloadConcurrencyMin).nullish().describe('Total number of simultaneous connections. If not set then the default value will be used.'),
   "excludes": zod.array(zod.string().max(containerContainerPullThroughRemoteResponseExcludesItemMax)).nullish().describe('\n            A list of remotes to exclude during pull-through caching.\n            Wildcards *, ? are recognized.\n            \'excludes\' is evaluated after \'includes\'.\n            '),
   "headers": zod.array(zod.looseObject({
 

@@ -7,16 +7,19 @@
  */
 import * as zod from 'zod';
 
+export const debAptDistributionBasePathMin = 1;
 
 export const debAptDistributionHiddenDefault = false;
+export const debAptDistributionNameMin = 1;
+
 
 
 export const DebAptDistribution = zod.object({
-  "base_path": zod.string().min(1).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(debAptDistributionBasePathMin).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "checkpoint": zod.boolean().optional(),
   "content_guard": zod.string().nullish().describe('An optional content-guard.'),
   "hidden": zod.boolean().default(debAptDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(debAptDistributionNameMin).describe('A unique name. Ex, `rawhide` and `stable`.'),
   "publication": zod.string().nullish().describe('Publication to be served'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "repository": zod.string().nullish().describe('The latest RepositoryVersion for this Repository will be served.'),

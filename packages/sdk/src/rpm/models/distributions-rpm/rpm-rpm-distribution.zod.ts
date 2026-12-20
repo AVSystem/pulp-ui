@@ -7,18 +7,21 @@
  */
 import * as zod from 'zod';
 
+export const rpmRpmDistributionBasePathMin = 1;
 
 export const rpmRpmDistributionGenerateRepoConfigDefault = false;
 export const rpmRpmDistributionHiddenDefault = false;
+export const rpmRpmDistributionNameMin = 1;
+
 
 
 export const RpmRpmDistribution = zod.object({
-  "base_path": zod.string().min(1).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
+  "base_path": zod.string().min(rpmRpmDistributionBasePathMin).describe('The base (relative) path component of the published url. Avoid paths that                     overlap with other distribution base paths (e.g. "foo" and "foo/bar")'),
   "checkpoint": zod.boolean().optional(),
   "content_guard": zod.string().nullish().describe('An optional content-guard.'),
   "generate_repo_config": zod.boolean().default(rpmRpmDistributionGenerateRepoConfigDefault).describe('An option specifying whether Pulp should generate *.repo files.'),
   "hidden": zod.boolean().default(rpmRpmDistributionHiddenDefault).describe('Whether this distribution should be shown in the content app.'),
-  "name": zod.string().min(1).describe('A unique name. Ex, `rawhide` and `stable`.'),
+  "name": zod.string().min(rpmRpmDistributionNameMin).describe('A unique name. Ex, `rawhide` and `stable`.'),
   "publication": zod.string().nullish().describe('Publication to be served'),
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "repository": zod.string().nullish().describe('The latest RepositoryVersion for this Repository will be served.'),

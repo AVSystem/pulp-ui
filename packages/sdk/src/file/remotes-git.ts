@@ -76,6 +76,32 @@ import type {
 import { pulpFetch } from '../mutator/pulp-fetch.ts';
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getRemotesFileGitListUrl = (params?: RemotesFileGitListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -137,26 +163,10 @@ export const getRemotesFileGitCreateUrl = () => {
  */
 export const remotesFileGitCreate = async (fileFileGitRemote: FileFileGitRemote, options?: Parameters<typeof pulpFetch>[1]): Promise<FileFileGitRemoteResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<FileFileGitRemoteResponse>(getRemotesFileGitCreateUrl(),
+  return pulpFetch<FileFileGitRemoteResponse>(getRemotesFileGitCreateUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(fileFileGitRemote)
+    ...jsonRequestOptions('POST', fileFileGitRemote, options?.headers)
   }
 );}
 
@@ -243,26 +253,10 @@ export const getRemotesFileGitPartialUpdateUrl = (fileFileGitRemoteHref: string,
 export const remotesFileGitPartialUpdate = async (fileFileGitRemoteHref: string,
     patchedfileFileGitRemote: PatchedfileFileGitRemote, options?: Parameters<typeof pulpFetch>[1]): Promise<FileFileGitRemoteResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<FileFileGitRemoteResponse | AsyncOperationResponse>(getRemotesFileGitPartialUpdateUrl(fileFileGitRemoteHref),
+  return pulpFetch<FileFileGitRemoteResponse | AsyncOperationResponse>(getRemotesFileGitPartialUpdateUrl(fileFileGitRemoteHref),
   {
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(patchedfileFileGitRemote)
+    ...jsonRequestOptions('PATCH', patchedfileFileGitRemote, options?.headers)
   }
 );}
 
@@ -282,26 +276,10 @@ export const getRemotesFileGitUpdateUrl = (fileFileGitRemoteHref: string,) => {
 export const remotesFileGitUpdate = async (fileFileGitRemoteHref: string,
     fileFileGitRemote: FileFileGitRemote, options?: Parameters<typeof pulpFetch>[1]): Promise<FileFileGitRemoteResponse | AsyncOperationResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<FileFileGitRemoteResponse | AsyncOperationResponse>(getRemotesFileGitUpdateUrl(fileFileGitRemoteHref),
+  return pulpFetch<FileFileGitRemoteResponse | AsyncOperationResponse>(getRemotesFileGitUpdateUrl(fileFileGitRemoteHref),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(fileFileGitRemote)
+    ...jsonRequestOptions('PUT', fileFileGitRemote, options?.headers)
   }
 );}
 
@@ -321,26 +299,10 @@ export const getRemotesFileGitAddRoleUrl = (fileFileGitRemoteHref: string,) => {
 export const remotesFileGitAddRole = async (fileFileGitRemoteHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRemotesFileGitAddRoleUrl(fileFileGitRemoteHref),
+  return pulpFetch<NestedRoleResponse>(getRemotesFileGitAddRoleUrl(fileFileGitRemoteHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -438,26 +400,10 @@ export const getRemotesFileGitRemoveRoleUrl = (fileFileGitRemoteHref: string,) =
 export const remotesFileGitRemoveRole = async (fileFileGitRemoteHref: string,
     nestedRole: NestedRole, options?: Parameters<typeof pulpFetch>[1]): Promise<NestedRoleResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<NestedRoleResponse>(getRemotesFileGitRemoveRoleUrl(fileFileGitRemoteHref),
+  return pulpFetch<NestedRoleResponse>(getRemotesFileGitRemoveRoleUrl(fileFileGitRemoteHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(nestedRole)
+    ...jsonRequestOptions('POST', nestedRole, options?.headers)
   }
 );}
 
@@ -477,26 +423,10 @@ export const getRemotesFileGitSetLabelUrl = (fileFileGitRemoteHref: string,) => 
 export const remotesFileGitSetLabel = async (fileFileGitRemoteHref: string,
     setLabel: SetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<SetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<SetLabelResponse>(getRemotesFileGitSetLabelUrl(fileFileGitRemoteHref),
+  return pulpFetch<SetLabelResponse>(getRemotesFileGitSetLabelUrl(fileFileGitRemoteHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setLabel)
+    ...jsonRequestOptions('POST', setLabel, options?.headers)
   }
 );}
 
@@ -516,26 +446,10 @@ export const getRemotesFileGitUnsetLabelUrl = (fileFileGitRemoteHref: string,) =
 export const remotesFileGitUnsetLabel = async (fileFileGitRemoteHref: string,
     unsetLabel: UnsetLabel, options?: Parameters<typeof pulpFetch>[1]): Promise<UnsetLabelResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return pulpFetch<UnsetLabelResponse>(getRemotesFileGitUnsetLabelUrl(fileFileGitRemoteHref),
+  return pulpFetch<UnsetLabelResponse>(getRemotesFileGitUnsetLabelUrl(fileFileGitRemoteHref),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(unsetLabel)
+    ...jsonRequestOptions('POST', unsetLabel, options?.headers)
   }
 );}
 

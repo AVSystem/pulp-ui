@@ -7,7 +7,9 @@
  */
 import * as zod from 'zod';
 
+export const npmNpmRepositoryResponseRetainCheckpointsMin = 1;
 
+export const npmNpmRepositoryResponseRetainRepoVersionsMin = 1;
 
 
 
@@ -21,8 +23,8 @@ export const NpmNpmRepositoryResponse = zod.object({
   "pulp_labels": zod.record(zod.string(), zod.string().nullable()).optional(),
   "pulp_last_updated": zod.iso.datetime({"offset":true}).optional().describe('Timestamp of the last time this resource was updated. Note: for immutable resources - like content, repository versions, and publication - pulp_created and pulp_last_updated dates will be the same.'),
   "remote": zod.string().nullish().describe('An optional remote to use by default when syncing.'),
-  "retain_checkpoints": zod.int().min(1).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
-  "retain_repo_versions": zod.int().min(1).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
+  "retain_checkpoints": zod.int().min(npmNpmRepositoryResponseRetainCheckpointsMin).nullish().describe('Retain X checkpoint publications for the repository. Default is null which retains all checkpoints.'),
+  "retain_repo_versions": zod.int().min(npmNpmRepositoryResponseRetainRepoVersionsMin).nullish().describe('Retain X versions of the repository. Default is null which retains all versions.'),
   "versions_href": zod.string().optional()
 }).describe('A Serializer for NpmRepository.\n\nAdd any new fields if defined on NpmRepository.\nSimilar to the example above, in NpmPackageSerializer.\nAdditional validators can be added to the parent validators list\n\nFor example::\n\nclass Meta:\n    validators = core_serializers.RepositorySerializer.Meta.validators + [myValidator1, ...]');
 
