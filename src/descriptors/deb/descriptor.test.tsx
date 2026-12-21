@@ -170,12 +170,14 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
         'autopublish',
         'publish-upstream-release-fields',
         'signing-service',
+        'signing-service-release-overrides',
       ]);
       expect(repository.detailRows.map(({ label }) => text(label))).toEqual([
         'Retained version count',
         'Autopublish',
         'Publish upstream release fields',
         'Signing service',
+        'Signing service per release',
       ]);
     });
 
@@ -183,6 +185,24 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
       expect(
         shown(row('signing-service').render(DEB_REPOSITORY as never)),
       ).toHaveTextContent('None');
+    });
+
+    it('shows the per release signing services only for a repository that has some', () => {
+      const overrides = row('signing-service-release-overrides') as {
+        isShown?: (row: never) => boolean;
+      };
+      const isShown = overrides.isShown as (row: object) => boolean;
+
+      expect(isShown(DEB_REPOSITORY)).toBe(false);
+      expect(
+        isShown({ ...DEB_REPOSITORY, signing_service_release_overrides: {} }),
+      ).toBe(false);
+      expect(
+        isShown({
+          ...DEB_REPOSITORY,
+          signing_service_release_overrides: { bookworm: '/x/' },
+        }),
+      ).toBe(true);
     });
 
     it('names the signing service of the repository with its fingerprint', async () => {

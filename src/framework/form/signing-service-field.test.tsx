@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { signingService, signingServiceListHandler } from 'src/test-utils/pulp';
@@ -19,9 +20,11 @@ const SECOND = signingService({
 function Harness({
   reported,
   initial = null,
+  isDisabled = false,
 }: {
   reported: (string | null)[];
   initial?: string | null;
+  isDisabled?: boolean;
 }) {
   const [value, setValue] = useState<string | null>(initial);
 
@@ -29,7 +32,7 @@ function Harness({
     <SigningServiceField
       id='signing_service'
       value={value}
-      isDisabled={false}
+      isDisabled={isDisabled}
       onChange={(next) => {
         reported.push(next);
         setValue(next);
@@ -99,6 +102,165 @@ describe(
       expect(
         await screen.findByRole('option', { name: 'zz-bare' }),
       ).toBeInTheDocument();
+    });
+
+    it('holds a choice the field was given as disabled', async () => {
+      server.use(signingServiceListHandler([FIRST]).handler);
+
+      renderWithProviders(<Harness reported={[]} isDisabled />);
+
+      expect(await select()).toBeDisabled();
+    });
+
+    it('says that only the first 1,000 services are offered when the server holds more', async () => {
+      const many = Array.from({ length: 1001 }, (_, index) =>
+        signingService({
+          name: `zz-service-${String(index).padStart(4, '0')}`,
+          pubkey_fingerprint: 'CCCC3333',
+        }),
+      );
+      server.use(signingServiceListHandler(many).handler);
+
+      renderWithProviders(<Harness reported={[]} />);
+
+      expect(
+        await screen.findByText(/Only the first 1,000 signing services/),
+      ).toBeInTheDocument();
+      expect((await select()).querySelectorAll('option')).toHaveLength(1001);
+    });
+
+    it('offers no note when every service is offered', async () => {
+      server.use(signingServiceListHandler([FIRST]).handler);
+
+      renderWithProviders(<Harness reported={[]} />);
+
+      await screen.findByRole('option', { name: 'zz-apt-release (AAAA1111)' });
+      expect(screen.queryByText(/Only the first/)).toBeNull();
+    });
+
+    it('keeps a service that is not among the choices selected, as set with an unreadable name', async () => {
+      server.use(signingServiceListHandler([FIRST]).handler);
+
+      renderWithProviders(<Harness reported={[]} initial={SECOND.pulp_href} />);
+
+      await screen.findByRole('option', { name: 'zz-apt-release (AAAA1111)' });
+      expect(await select()).toHaveValue(SECOND.pulp_href);
+      expect(
+        screen.getByRole('option', { name: 'Set (name not readable)' }),
+      ).toBeInTheDocument();
+    });
+
+    describe('when the list is refused', () => {
+      const refuse = () =>
+        server.use(
+          http.get('*/pulp/api/v3/signing-services/', () =>
+            HttpResponse.json(
+              { detail: 'You do not have permission to perform this action.' },
+              { status: 403 },
+            ),
+          ),
+        );
+
+      it('shows a service as set with an unreadable name, disabled, with the reason', async () => {
+        refuse();
+        const reported: (string | null)[] = [];
+
+        renderWithProviders(
+          <Harness reported={reported} initial={FIRST.pulp_href} />,
+        );
+
+        expect(
+          await screen.findByText(
+            'Signing services cannot be listed with this account',
+          ),
+        ).toBeInTheDocument();
+        const field = await select();
+        expect(field).toBeDisabled();
+        expect(field).toHaveValue(FIRST.pulp_href);
+        expect(
+          screen.getByRole('option', { name: 'Set (name not readable)' }),
+        ).toBeInTheDocument();
+        expect(reported).toStrictEqual([]);
+      });
+
+      it('shows None, disabled, for a repository without a service', async () => {
+        refuse();
+
+        renderWithProviders(<Harness reported={[]} />);
+
+        await screen.findByText(
+          'Signing services cannot be listed with this account',
+        );
+        const field = await select();
+        expect(field).toBeDisabled();
+        expect(field).toHaveValue('');
+        expect(
+          Array.from(field.querySelectorAll('option')).map(
+            (option) => option.textContent,
+          ),
+        ).toStrictEqual(['None']);
+      });
+
+      it('offers no Retry, because asking again is refused again', async () => {
+        refuse();
+
+        renderWithProviders(<Harness reported={[]} />);
+
+        await screen.findByText(
+          'Signing services cannot be listed with this account',
+        );
+        expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+      });
+    });
+
+    describe('when the list fails', () => {
+      it('holds the value read-only with the failure and a Retry that reads again, never an empty select', async () => {
+        let failing = true;
+        server.use(
+          http.get('*/pulp/api/v3/signing-services/', () =>
+            failing
+              ? HttpResponse.json({ detail: 'boom' }, { status: 500 })
+              : HttpResponse.json({
+                  count: 1,
+                  next: null,
+                  previous: null,
+                  results: [
+                    {
+                      pulp_href: FIRST.pulp_href,
+                      name: FIRST.name,
+                      pubkey_fingerprint: FIRST.pubkey_fingerprint,
+                    },
+                  ],
+                }),
+          ),
+        );
+
+        const { user } = renderWithProviders(
+          <Harness reported={[]} initial={FIRST.pulp_href} />,
+        );
+
+        expect(
+          await screen.findByText(/Signing services could not be loaded/),
+        ).toBeInTheDocument();
+        const field = await select();
+        expect(field).toBeDisabled();
+        expect(field).toHaveValue(FIRST.pulp_href);
+        expect(
+          screen.getByRole('option', { name: 'Set (name not readable)' }),
+        ).toBeInTheDocument();
+
+        failing = false;
+        await user.click(screen.getByRole('button', { name: 'Retry' }));
+
+        await screen.findByRole('option', {
+          name: 'zz-apt-release (AAAA1111)',
+        });
+        await waitFor(() => expect(field).toBeEnabled());
+        expect(field).toHaveValue(FIRST.pulp_href);
+        expect(
+          screen.queryByText(/Signing services could not be loaded/),
+        ).toBeNull();
+      });
     });
   },
 );

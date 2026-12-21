@@ -436,6 +436,79 @@ describe(
       ).toBeInTheDocument();
     });
 
+    it('shows the signing service of each release when there are any, and no such row when there are none', async () => {
+      const first = signingService({
+        name: 'zz-apt-release',
+        pubkey_fingerprint: 'AAAA1111',
+      });
+      const second = signingService({
+        name: 'zz-other',
+        pubkey_fingerprint: 'BBBB2222',
+      });
+      serveLab({
+        repositories: [
+          manuals({
+            signing_service_release_overrides: {
+              bookworm: first.pulp_href,
+              trixie: second.pulp_href,
+            },
+          }),
+        ],
+        signingServices: [first, second],
+      });
+      const view = render('/deb/repositories/bookworm-mirror/');
+
+      const rows = await detailRows('Repository name');
+      const row = rows.get('Signing service per release') as HTMLElement;
+      expect(
+        await within(row).findByText('bookworm: zz-apt-release (AAAA1111)'),
+      ).toBeInTheDocument();
+      expect(
+        within(row).getByText('trixie: zz-other (BBBB2222)'),
+      ).toBeInTheDocument();
+      view.unmount();
+
+      serveLab({
+        repositories: [manuals({ signing_service_release_overrides: {} })],
+      });
+      render('/deb/repositories/bookworm-mirror/');
+      const without = await detailRows('Repository name');
+      expect(without.has('Signing service per release')).toBe(false);
+    });
+
+    it('shows a service of a release as set when the services cannot be listed', async () => {
+      serveLab({
+        repositories: [
+          manuals({
+            signing_service:
+              '/pulp/api/v3/signing-services/00000000-0000-4000-8000-0000000000aa/',
+            signing_service_release_overrides: {
+              bookworm:
+                '/pulp/api/v3/signing-services/00000000-0000-4000-8000-0000000000aa/',
+            },
+          }),
+        ],
+      });
+      server.use(
+        http.get(`*${API}/signing-services/`, () =>
+          HttpResponse.json({ detail: 'refused' }, { status: 403 }),
+        ),
+      );
+      render('/deb/repositories/bookworm-mirror/');
+
+      const rows = await detailRows('Repository name');
+      expect(
+        await within(
+          rows.get('Signing service per release') as HTMLElement,
+        ).findByText('bookworm: Set (name not readable)'),
+      ).toBeInTheDocument();
+      expect(
+        within(rows.get('Signing service') as HTMLElement).getByText(
+          'Set (name not readable)',
+        ),
+      ).toBeInTheDocument();
+    });
+
     it('lists the repositories with a Sync, Edit, Delete menu where a remote is set and no Sync where it is not', async () => {
       const remote = upstream();
       serveLab({
@@ -772,6 +845,144 @@ describe(
 
         await waitFor(() => expect(patched).toHaveLength(1));
         expect(patched[0]).toStrictEqual({ signing_service: null });
+      });
+
+      describe('when the services cannot be listed', () => {
+        const refuse = (status: number) =>
+          server.use(
+            http.get(`*${API}/signing-services/`, () =>
+              HttpResponse.json({ detail: 'refused' }, { status }),
+            ),
+          );
+
+        it.each([
+          [403, 'Signing services cannot be listed with this account'],
+          [500, /Signing services could not be loaded/],
+        ])(
+          'keeps a service the repository has when another field is saved (list answered %i)',
+          async (status, reason) => {
+            serveLab({
+              repositories: [manuals({ signing_service: FIRST.pulp_href })],
+            });
+            refuse(status);
+            const { user } = render('/deb/repositories/bookworm-mirror/edit');
+
+            expect(await screen.findByText(reason)).toBeInTheDocument();
+            const select = await field();
+            expect(select).toBeDisabled();
+            expect(select).toHaveValue(FIRST.pulp_href);
+            await user.click(
+              screen.getByRole('checkbox', {
+                name: /Publish new versions automatically/,
+              }),
+            );
+            await user.click(save());
+
+            await waitFor(() => expect(patched).toHaveLength(1));
+            expect(patched[0]).toStrictEqual({ autopublish: false });
+          },
+        );
+
+        it('creates a repository without sending a signing service', async () => {
+          serveLab();
+          refuse(403);
+          const { user } = render('/deb/repository/new');
+
+          await user.type(
+            await screen.findByRole('textbox', { name: /Name/ }),
+            'bookworm-mirror',
+          );
+          await screen.findByText(
+            'Signing services cannot be listed with this account',
+          );
+          await user.click(screen.getByRole('button', { name: /^Save/ }));
+
+          await waitFor(() => expect(posted).toHaveLength(1));
+          expect(posted[0]).not.toHaveProperty('signing_service');
+        });
+      });
+
+      it('creates a repository without a signing service when None stays chosen, sending no signing service', async () => {
+        serveLab({ signingServices: [FIRST] });
+        const { user } = render('/deb/repository/new');
+
+        await user.type(
+          await screen.findByRole('textbox', { name: /Name/ }),
+          'bookworm-mirror',
+        );
+        await screen.findByRole('option', {
+          name: 'zz-apt-release (AAAA1111)',
+        });
+        await user.click(screen.getByRole('button', { name: /^Save/ }));
+
+        await waitFor(() => expect(posted).toHaveLength(1));
+        expect(posted[0]).not.toHaveProperty('signing_service');
+      });
+
+      it('creates a repository with the service that was chosen', async () => {
+        serveLab({ signingServices: [FIRST] });
+        const { user } = render('/deb/repository/new');
+
+        await user.type(
+          await screen.findByRole('textbox', { name: /Name/ }),
+          'bookworm-mirror',
+        );
+        await screen.findByRole('option', {
+          name: 'zz-apt-release (AAAA1111)',
+        });
+        await user.selectOptions(await field(), FIRST.pulp_href);
+        await user.click(screen.getByRole('button', { name: /^Save/ }));
+
+        await waitFor(() => expect(posted).toHaveLength(1));
+        expect(posted[0]).toMatchObject({ signing_service: FIRST.pulp_href });
+      });
+
+      it('shows the reason under the field when the server refuses the service, and keeps the form open', async () => {
+        serveLab({
+          repositories: [manuals()],
+          signingServices: [FIRST],
+        });
+        server.use(
+          http.patch(`*${REPOSITORY_PATH}:id/`, async ({ request }) => {
+            patched.push((await request.json()) as Record<string, unknown>);
+            return HttpResponse.json(
+              {
+                signing_service: ['Invalid hyperlink - Object does not exist.'],
+              },
+              { status: 400 },
+            );
+          }),
+        );
+        const { user } = render('/deb/repositories/bookworm-mirror/edit');
+
+        await screen.findByRole('option', {
+          name: 'zz-apt-release (AAAA1111)',
+        });
+        await user.selectOptions(await field(), FIRST.pulp_href);
+        await user.click(save());
+
+        expect(
+          await screen.findByText('Invalid hyperlink - Object does not exist.'),
+        ).toBeInTheDocument();
+        expect(patched).toStrictEqual([{ signing_service: FIRST.pulp_href }]);
+        expect(screen.getByTestId('location')).toHaveTextContent(/edit/);
+        expect(await field()).toHaveValue(FIRST.pulp_href);
+      });
+
+      it('says in the help that only a service registered for apt Release files is accepted', async () => {
+        serveLab({ repositories: [manuals()] });
+        const { user } = render('/deb/repositories/bookworm-mirror/edit');
+
+        await field();
+        await user.click(
+          screen.getByRole('button', { name: /More info for Signing service/ }),
+        );
+
+        expect(
+          await screen.findByText(
+            /Only a service registered for apt Release files is accepted/,
+          ),
+        ).toBeInTheDocument();
       });
     });
   },
