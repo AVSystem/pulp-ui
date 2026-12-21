@@ -973,9 +973,11 @@ describe(
         serveLab({ repositories: [manuals()] });
         const { user } = render('/deb/repositories/bookworm-mirror/edit');
 
-        await field();
+        const group = (await field()).closest(
+          '.pf-v6-c-form__group',
+        ) as HTMLElement;
         await user.click(
-          screen.getByRole('button', { name: /More info for Signing service/ }),
+          within(group).getByRole('button', { name: 'More information' }),
         );
 
         expect(

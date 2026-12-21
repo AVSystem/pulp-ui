@@ -184,6 +184,27 @@ const descriptor: PluginDescriptor<DebRepository> = {
           <SigningServiceName href={repository.signing_service} />
         ),
       },
+      {
+        id: 'signing-service-release-overrides',
+        label: msg`Signing service per release`,
+        // A release that has a service of its own is signed by it instead of
+        // the repository's; most repositories have none, and for them the row
+        // would only say that nothing is set.
+        isShown: (repository) =>
+          Object.keys(repository.signing_service_release_overrides ?? {})
+            .length > 0,
+        render: (repository) => (
+          <>
+            {Object.entries(
+              repository.signing_service_release_overrides ?? {},
+            ).map(([release, href]) => (
+              <div key={release}>
+                {release}: <SigningServiceName href={href} />
+              </div>
+            ))}
+          </>
+        ),
+      },
     ],
     fields: [
       {

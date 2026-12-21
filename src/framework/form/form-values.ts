@@ -228,6 +228,12 @@ export function toCreateBody(
     if (TEXT_KINDS.includes(kind) && body[name] === '') {
       body[name] = null;
     }
+    // A new repository has no signing service until one is named. A form that
+    // could not read the services holds none and names none, so it sends
+    // nothing for the field.
+    if (kind === 'signing-service' && body[name] === null) {
+      delete body[name];
+    }
   }
 
   return body;

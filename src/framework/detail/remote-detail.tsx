@@ -181,10 +181,12 @@ const DetailsTab = ({
           value: remote.download_concurrency ?? t`None`,
         },
         { label: t`Rate limit`, value: remote.rate_limit ?? t`None` },
-        ...(descriptor.remote?.detailRows ?? []).map(({ label, render }) => ({
-          label: i18n._(label),
-          value: render(remote),
-        })),
+        ...(descriptor.remote?.detailRows ?? [])
+          .filter(({ isShown }) => isShown?.(remote) ?? true)
+          .map(({ label, render }) => ({
+            label: i18n._(label),
+            value: render(remote),
+          })),
         {
           label: t`Stored credentials`,
           value: secrets.length > 0 ? secrets.join(', ') : t`None`,

@@ -4958,6 +4958,10 @@ msgstr "パブリケーションを読み込み中"
 msgid "Loading repositories"
 msgstr "リポジトリーを読み込み中"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Loading signing services..."
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Loading..."
 msgstr "読み込み中..."
@@ -5932,6 +5936,10 @@ msgstr "リモートサーバーから変更が報告された場合にのみ同
 #: src/actions/ansible-repository-sync.tsx
 #~ msgid "Only perform the sync if no changes are reported by the remote server. To force a sync to happen, deselect this option."
 #~ msgstr ""
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Only the first {offered} signing services are offered."
+msgstr ""
 
 #. placeholder {0}: rows.length
 #: src/framework/distributions/serves-field.tsx
@@ -7556,6 +7564,7 @@ msgstr "再試行回数"
 #: src/framework/distributions/guard-field.tsx
 #: src/framework/distributions/serves-field.tsx
 #: src/framework/form/remote-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/list/list-frame.tsx
 #: src/framework/publish/delete-publication-dialog.tsx
 #: src/framework/publish/publish-dialog.tsx
@@ -8395,6 +8404,10 @@ msgstr ""
 #~ msgid "Signing service {signingServiceName} not found"
 #~ msgstr "署名サービス {signingServiceName} が見つかりません"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service per release"
+msgstr ""
+
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Signing service selector:"
 #~ msgstr "署名サービスセレクター:"
@@ -8402,6 +8415,14 @@ msgstr ""
 #: src/menu.tsx
 msgid "Signing services"
 msgstr "署名サービス"
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Signing services cannot be listed with this account"
+msgstr ""
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Signing services could not be loaded: {reason}"
+msgstr ""
 
 #. placeholder {0}: namespace.name
 #: src/containers/namespace-detail/namespace-detail.tsx

@@ -146,6 +146,10 @@ export interface DetailRow<Row> {
   // Called while the screen renders, so it may translate with the message
   // macro.
   render: (row: Row) => ReactNode;
+  // Whether the row is drawn for this object. A row with no condition is always
+  // drawn; a row that applies only to some objects (a setting that is empty for
+  // most of them) names the ones it applies to, and is left out for the rest.
+  isShown?: (row: Row) => boolean;
 }
 
 // One column of a list.
