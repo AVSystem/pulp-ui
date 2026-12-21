@@ -1,7 +1,11 @@
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { ResponseShapeError } from 'src/entities/response-shape';
-import { listOf, signingService } from 'src/test-utils/pulp';
+import {
+  listOf,
+  signingService,
+  signingServiceListHandler,
+} from 'src/test-utils/pulp';
 import { server } from 'src/test-utils/server';
 import { requestErrorStatus } from 'src/utilities/request-error';
 import { SigningServiceClient } from './client';
@@ -121,6 +125,81 @@ describe(
       await expect(
         SigningServiceClient.list({ page: 1, page_size: 50, sort: 'name' }),
       ).rejects.toBeInstanceOf(ResponseShapeError);
+    });
+  },
+);
+
+describe(
+  'Integration: reading the signing services to choose from',
+  { tags: ['integration'] },
+  () => {
+    it('sends one request that asks for the address, the name and the fingerprint and nothing else', async () => {
+      const list = signingServiceListHandler([
+        signingService({ name: 'zz-signer' }),
+      ]);
+      server.use(list.handler);
+
+      await SigningServiceClient.choices();
+
+      expect(list.queries).toHaveLength(1);
+      const fields = (list.queries[0] as URLSearchParams)
+        .getAll('fields')
+        .flatMap((field) => field.split(','));
+      expect(fields.sort()).toStrictEqual([
+        'name',
+        'pubkey_fingerprint',
+        'pulp_href',
+      ]);
+    });
+
+    it('asks for the first 1,000 services by name', async () => {
+      const list = signingServiceListHandler([]);
+      server.use(list.handler);
+
+      await SigningServiceClient.choices();
+
+      const query = list.queries[0] as URLSearchParams;
+      expect(query.get('offset')).toBe('0');
+      expect(query.get('limit')).toBe('1000');
+      expect(query.get('ordering')).toBe('name');
+    });
+
+    it('answers the services in name order with the total, and no script or key text', async () => {
+      server.use(
+        signingServiceListHandler([
+          signingService({ name: 'zz-b', pubkey_fingerprint: 'BBBB' }),
+          signingService({ name: 'zz-a', pubkey_fingerprint: 'AAAA' }),
+        ]).handler,
+      );
+
+      const choices = await SigningServiceClient.choices();
+
+      expect(choices.count).toBe(2);
+      expect(
+        choices.results.map(({ name, pubkey_fingerprint }) => [
+          name,
+          pubkey_fingerprint,
+        ]),
+      ).toStrictEqual([
+        ['zz-a', 'AAAA'],
+        ['zz-b', 'BBBB'],
+      ]);
+      expect(choices.results[0]).not.toHaveProperty('public_key');
+      expect(choices.results[0]).not.toHaveProperty('script');
+    });
+
+    it('rejects with the server failure and never answers an empty list for it', async () => {
+      server.use(
+        http.get(`*${SERVICES}`, () =>
+          HttpResponse.json({ detail: 'boom' }, { status: 500 }),
+        ),
+      );
+
+      const failure = await SigningServiceClient.choices().catch(
+        (error: unknown) => error,
+      );
+
+      expect(requestErrorStatus(failure)).toBe(500);
     });
   },
 );

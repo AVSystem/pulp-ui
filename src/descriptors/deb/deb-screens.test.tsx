@@ -22,6 +22,8 @@ import {
   publicationListHandler,
   role,
   roleAssignment,
+  signingService,
+  signingServiceListHandler,
   taskListHandler,
   versionSummaryHandler,
 } from 'src/test-utils/pulp';
@@ -92,13 +94,16 @@ function serveLab({
   remotes = [],
   distributions = [],
   publications = [],
+  signingServices = [],
 }: {
   repositories?: Repository[];
   remotes?: Remote[];
   distributions?: ReturnType<typeof pluginDistribution>[];
   publications?: ReturnType<typeof pluginPublication>[];
+  signingServices?: ReturnType<typeof signingService>[];
 } = {}) {
   const lab = {
+    signingServices: signingServiceListHandler(signingServices),
     repositories: pluginListHandler('deb', 'repository', repositories, {
       pageSize: 1000,
     }),
@@ -107,6 +112,7 @@ function serveLab({
   server.use(
     lab.repositories.handler,
     lab.remotes.handler,
+    lab.signingServices.handler,
     distributionListHandler('deb', distributions).handler,
     publicationListHandler('deb', publications).handler,
     versionSummaryHandler({ patched: true, versions: [] }).handler,
@@ -397,6 +403,7 @@ describe(
         'Retained version count',
         'Autopublish',
         'Publish upstream release fields',
+        'Signing service',
         'Repository URL',
         'Labels',
         'Remote',
@@ -407,6 +414,26 @@ describe(
       expect(rows.get('Publish upstream release fields')).toHaveTextContent(
         'Disabled',
       );
+      expect(rows.get('Signing service')).toHaveTextContent('None');
+    });
+
+    it('names the signing service of the repository on the Details tab, with its fingerprint', async () => {
+      const service = signingService({
+        name: 'zz-apt-release',
+        pubkey_fingerprint: 'AAAA1111',
+      });
+      serveLab({
+        repositories: [manuals({ signing_service: service.pulp_href })],
+        signingServices: [service],
+      });
+      render('/deb/repositories/bookworm-mirror/');
+
+      const rows = await detailRows('Repository name');
+      expect(
+        await within(rows.get('Signing service') as HTMLElement).findByText(
+          'zz-apt-release (AAAA1111)',
+        ),
+      ).toBeInTheDocument();
     });
 
     it('lists the repositories with a Sync, Edit, Delete menu where a remote is set and no Sync where it is not', async () => {
@@ -695,6 +722,57 @@ describe(
 
       expect(await screen.findByText(/Nothing changed/)).toBeInTheDocument();
       expect(patched).toEqual([]);
+    });
+
+    describe('the signing service', () => {
+      const FIRST = signingService({
+        name: 'zz-apt-release',
+        pubkey_fingerprint: 'AAAA1111',
+      });
+      const SECOND = signingService({
+        name: 'zz-other',
+        pubkey_fingerprint: 'BBBB2222',
+      });
+      const field = () =>
+        screen.findByRole('combobox', { name: /^Signing service/ });
+
+      it('offers the services by name and fingerprint and sends the address of the one chosen, and nothing else', async () => {
+        serveLab({
+          repositories: [manuals()],
+          signingServices: [SECOND, FIRST],
+        });
+        const { user } = render('/deb/repositories/bookworm-mirror/edit');
+
+        const select = await field();
+        await screen.findByRole('option', {
+          name: 'zz-apt-release (AAAA1111)',
+        });
+        expect(select).toHaveValue('');
+        await user.selectOptions(select, FIRST.pulp_href);
+        await user.click(save());
+
+        await waitFor(() => expect(patched).toHaveLength(1));
+        expect(patched[0]).toStrictEqual({ signing_service: FIRST.pulp_href });
+      });
+
+      it('opens a repository with its service selected and sends null when None is chosen', async () => {
+        serveLab({
+          repositories: [manuals({ signing_service: FIRST.pulp_href })],
+          signingServices: [FIRST, SECOND],
+        });
+        const { user } = render('/deb/repositories/bookworm-mirror/edit');
+
+        const select = await field();
+        await screen.findByRole('option', {
+          name: 'zz-apt-release (AAAA1111)',
+        });
+        expect(select).toHaveValue(FIRST.pulp_href);
+        await user.selectOptions(select, '');
+        await user.click(save());
+
+        await waitFor(() => expect(patched).toHaveLength(1));
+        expect(patched[0]).toStrictEqual({ signing_service: null });
+      });
     });
   },
 );

@@ -3,10 +3,23 @@ import type { MessageDescriptor } from '@lingui/core';
 import { screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
+import {
+  changedNames,
+  toForm,
+  toRequest,
+} from 'src/framework/form/form-values';
 import { remoteFields } from 'src/framework/form/remote-fields';
+import { repositoryFields } from 'src/framework/form/repository-fields';
 import { PLUGIN_MANIFESTS } from 'src/framework/manifest';
-import { pluginRemote, pluginRepository } from 'src/test-utils/pulp';
+import {
+  pluginRemote,
+  pluginRepository,
+  signingService,
+  signingServiceListHandler,
+} from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
+import { server } from 'src/test-utils/server';
+import { changedFields } from 'src/utilities/changed-fields';
 import descriptor from './descriptor';
 
 // The deb plugin's descriptor is what the generic screens draw its
@@ -74,10 +87,70 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
       ).toEqual([
         ['autopublish', 'boolean'],
         ['publish_upstream_release_fields', 'boolean'],
+        ['signing_service', 'signing-service'],
       ]);
       expect((repository.fields ?? []).map(({ label }) => text(label))).toEqual(
-        ['Autopublish', 'Publish upstream release fields'],
+        ['Autopublish', 'Publish upstream release fields', 'Signing service'],
       );
+    });
+
+    it('says in the help of the signing service that it signs the Release files unless a publication picks another, and that only a service for apt Release files is accepted', () => {
+      const field = (repository.fields ?? []).find(
+        ({ name }) => name === 'signing_service',
+      );
+
+      expect(text(field?.help as MessageDescriptor)).toMatch(
+        /signs the Release files of a publication unless/,
+      );
+      expect(text(field?.help as MessageDescriptor)).toMatch(
+        /only a service registered for apt Release files is accepted/,
+      );
+    });
+
+    describe('changing the signing service', () => {
+      const fields = repositoryFields(descriptor);
+      const href =
+        '/pulp/api/v3/signing-services/00000000-0000-4000-8000-000000000001/';
+      const stored = { ...DEB_REPOSITORY, signing_service: null };
+
+      // What the edit form sends for a form value of the signing service.
+      const bodyOf = (
+        source: Record<string, unknown>,
+        value: string | null,
+      ) => {
+        const before = toForm(fields, source);
+        const after = { ...before, signing_service: value };
+        return changedFields(
+          source,
+          toRequest(fields, after, changedNames(fields, before, after)),
+        );
+      };
+
+      it('sends exactly the address of the service chosen', () => {
+        expect(bodyOf(stored, href)).toStrictEqual({ signing_service: href });
+      });
+
+      it('sends null when None is chosen for a repository that had a service', () => {
+        expect(
+          bodyOf({ ...DEB_REPOSITORY, signing_service: href }, null),
+        ).toStrictEqual({ signing_service: null });
+      });
+
+      it('sends nothing when the value is as it was read', () => {
+        expect(
+          bodyOf({ ...DEB_REPOSITORY, signing_service: href }, href),
+        ).toStrictEqual({});
+        expect(bodyOf(stored, null)).toStrictEqual({});
+      });
+
+      it('holds the address the repository has as the form value, and None as null', () => {
+        expect(
+          toForm(fields, { ...DEB_REPOSITORY, signing_service: href })
+            .signing_service,
+        ).toBe(href);
+        expect(toForm(fields, stored).signing_service).toBeNull();
+        expect(toForm(fields, DEB_REPOSITORY).signing_service).toBeNull();
+      });
     });
 
     it('starts a new repository as the server does when told nothing: no autopublish, upstream release fields on', () => {
@@ -96,12 +169,40 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
         'retain-repo-versions',
         'autopublish',
         'publish-upstream-release-fields',
+        'signing-service',
       ]);
       expect(repository.detailRows.map(({ label }) => text(label))).toEqual([
         'Retained version count',
         'Autopublish',
         'Publish upstream release fields',
+        'Signing service',
       ]);
+    });
+
+    it('says None for a repository without a signing service, without reading the services', () => {
+      expect(
+        shown(row('signing-service').render(DEB_REPOSITORY as never)),
+      ).toHaveTextContent('None');
+    });
+
+    it('names the signing service of the repository with its fingerprint', async () => {
+      const service = signingService({
+        name: 'zz-apt-release',
+        pubkey_fingerprint: 'AAAA1111',
+      });
+      server.use(signingServiceListHandler([service]).handler);
+
+      const container = shown(
+        row('signing-service').render({
+          ...DEB_REPOSITORY,
+          signing_service: service.pulp_href,
+        } as never),
+      );
+
+      expect(
+        await screen.findByText('zz-apt-release (AAAA1111)'),
+      ).toBeInTheDocument();
+      expect(container).toHaveTextContent('zz-apt-release (AAAA1111)');
     });
 
     it('says All when no limit is set and the number when one is', () => {
