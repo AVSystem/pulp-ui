@@ -17,7 +17,21 @@ export const signingServiceSchema = z.looseObject({
 
 export const signingServicePageSchema = pageSchemaOf(signingServiceSchema);
 
+// What a choice of a signing service reads: the address, the name and the
+// fingerprint of the key that signs. Nothing else is asked for, so the script of
+// a service never reaches the browser.
+export const signingServiceChoiceSchema = z.looseObject({
+  pulp_href: pulpHrefSchema,
+  name: z.string(),
+  pubkey_fingerprint: z.string().nullish(),
+});
+
+export const signingServiceChoicePageSchema = pageSchemaOf(
+  signingServiceChoiceSchema,
+);
+
 export type SigningService = z.infer<typeof signingServiceSchema>;
+export type SigningServiceChoice = z.infer<typeof signingServiceChoiceSchema>;
 
 // What a page of the list is asked for, in the terms of a screen. The server
 // matches `name` exactly; it has no substring filter on signing services.

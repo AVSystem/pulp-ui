@@ -5664,6 +5664,7 @@ msgstr "아직 사용자가 없음"
 #: src/framework/distributions/distribution-columns.tsx
 #: src/framework/distributions/distribution-list.tsx
 #: src/framework/form/labels-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/labels/label-chips.tsx
 #: src/framework/labels/label-editor.tsx
 #: src/framework/list/derived-columns.tsx
@@ -8136,6 +8137,10 @@ msgstr "버전 {bound}의 퍼블리케이션을 제공"
 msgid "Serves version {served}, latest is {latest}"
 msgstr "버전 {served}을(를) 제공 중, 최신은 {latest}"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Set (name not readable)"
+msgstr ""
+
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
 msgid "Setting a remote allows a repository to sync from elsewhere."
@@ -8380,6 +8385,10 @@ msgstr "로그아웃됨"
 #: src/descriptors/deb/snippets.ts
 msgid "Signing key"
 msgstr "서명 키"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service"
+msgstr ""
 
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
@@ -9504,6 +9513,10 @@ msgstr "서버가 이 배포의 클라이언트 URL을 보고하지 않으므로
 #: src/framework/content/upload-dialog.tsx
 msgid "The server was still working on this file when the wait ended."
 msgstr "대기가 끝났을 때 서버가 아직 이 파일을 처리하는 중이었습니다."
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
+msgstr ""
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"

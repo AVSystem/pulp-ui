@@ -99,6 +99,7 @@ function formValue(
         }),
       );
     case 'remote':
+    case 'signing-service':
       return typeof value === 'string' && value !== '' ? value : null;
     case 'lines':
       return textsOf(value).join('\n');

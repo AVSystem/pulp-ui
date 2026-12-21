@@ -22,6 +22,7 @@ import { contentTab } from 'src/framework/detail/content-tab';
 import { distributionsTab } from 'src/framework/detail/distributions-tab';
 import { publicationsTab } from 'src/framework/detail/publications-tab';
 import { versionsTab } from 'src/framework/detail/versions-tab';
+import { SigningServiceName } from 'src/framework/form/signing-service-field';
 import {
   POLICY_ROW,
   REMOTE_FILTERS,
@@ -176,6 +177,13 @@ const descriptor: PluginDescriptor<DebRepository> = {
         render: (repository) =>
           enabled(repository.publish_upstream_release_fields),
       },
+      {
+        id: 'signing-service',
+        label: msg`Signing service`,
+        render: (repository) => (
+          <SigningServiceName href={repository.signing_service} />
+        ),
+      },
     ],
     fields: [
       {
@@ -191,6 +199,12 @@ const descriptor: PluginDescriptor<DebRepository> = {
         kind: 'boolean',
         boxLabel: msg`Publish the release fields of the upstream repository`,
         help: msg`Take the version, origin, label and description of the Release file from the upstream repository that was synced, instead of values of Pulp's own.`,
+      },
+      {
+        name: 'signing_service',
+        label: msg`Signing service`,
+        kind: 'signing-service',
+        help: msg`The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted.`,
       },
     ],
     // A new repository does not publish by itself and publishes the upstream

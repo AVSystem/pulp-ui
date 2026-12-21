@@ -5665,6 +5665,7 @@ msgstr "No users yet"
 #: src/framework/distributions/distribution-columns.tsx
 #: src/framework/distributions/distribution-list.tsx
 #: src/framework/form/labels-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/labels/label-chips.tsx
 #: src/framework/labels/label-editor.tsx
 #: src/framework/list/derived-columns.tsx
@@ -8137,6 +8138,10 @@ msgstr "Serves the publication of version {bound}"
 msgid "Serves version {served}, latest is {latest}"
 msgstr "Serves version {served}, latest is {latest}"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Set (name not readable)"
+msgstr "Set (name not readable)"
+
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
 msgid "Setting a remote allows a repository to sync from elsewhere."
@@ -8381,6 +8386,10 @@ msgstr "Signed out"
 #: src/descriptors/deb/snippets.ts
 msgid "Signing key"
 msgstr "Signing key"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service"
+msgstr "Signing service"
 
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
@@ -9505,6 +9514,10 @@ msgstr "The server reports no client URL for this distribution, so there is no c
 #: src/framework/content/upload-dialog.tsx
 msgid "The server was still working on this file when the wait ended."
 msgstr "The server was still working on this file when the wait ended."
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
+msgstr "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"

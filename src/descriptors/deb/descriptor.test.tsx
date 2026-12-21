@@ -103,7 +103,7 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
         /signs the Release files of a publication unless/,
       );
       expect(text(field?.help as MessageDescriptor)).toMatch(
-        /only a service registered for apt Release files is accepted/,
+        /only a service registered for apt Release files is accepted/i,
       );
     });
 
