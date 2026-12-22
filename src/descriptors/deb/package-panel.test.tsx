@@ -522,6 +522,9 @@ describe(
     const TESTING = `${RELEASE_COMPONENTS}00000000-0000-4000-8000-0000000000b2/`;
     const BASE_URL = 'https://pulp.example/pulp/content/zz-synth-tool-repo/';
     const SHA = 'ab'.repeat(32);
+    const VERBATIM_ID = '00000000-0000-4000-8000-0000000000c9';
+    const GUARD = `${API}/contentguards/core/rbac/00000000-0000-4000-8000-0000000000c1/`;
+    const NO_DISTRIBUTION = 'No distribution serves this repository';
 
     let permissions: { stop: () => void };
 
@@ -543,6 +546,10 @@ describe(
       // the packages of each release component of the served version
       members?: Record<string, string[]>;
       distributions?: Partial<ReturnType<typeof distribution>>[];
+      // the distributions are bound to a verbatim publication
+      verbatim?: boolean;
+      // the repository has a publication at all
+      published?: boolean;
     }
 
     // A server with one repository, the distributions that serve it, the
@@ -555,10 +562,15 @@ describe(
       versions = { [SERVED_VERSION]: [hrefOf(1)] },
       members = { [STABLE]: [hrefOf(1)] },
       distributions = [{}],
+      verbatim = false,
+      published = true,
     }: Setup = {}) {
       const publication = pluginPublication('deb', {
         repository: REPOSITORY.pulp_href,
         repository_version: served,
+        ...(verbatim
+          ? { pulp_href: `${API}/publications/deb/verbatim/${VERBATIM_ID}/` }
+          : {}),
       });
       const aptReads: URLSearchParams[] = [];
       const memberships: URLSearchParams[] = [];
@@ -571,12 +583,14 @@ describe(
             distribution({
               name: `zz-synth-dist-${position}`,
               base_path: `zz-synth-tool-repo${position === 0 ? '' : position}`,
-              repository: REPOSITORY.pulp_href,
+              ...(verbatim
+                ? { repository: null, publication: publication.pulp_href }
+                : { repository: REPOSITORY.pulp_href }),
               ...overrides,
             }),
           ),
         ).handler,
-        publicationListHandler('deb', [publication]).handler,
+        publicationListHandler('deb', published ? [publication] : []).handler,
         http.get(`*${APT_PUBLICATIONS}:id/`, ({ request }) => {
           const url = new URL(request.url);
           aptReads.push(new URLSearchParams(url.searchParams));
@@ -830,6 +844,133 @@ describe(
 
       expect(screen.queryByRole('link')).toBeNull();
       expect(document.body.innerHTML).not.toContain(`${BASE_URL}upstream/dir`);
+    });
+
+    it('shows a guarded distribution as a URL with a copy button and a command with placeholders, never as a link', async () => {
+      serve({ distributions: [{ content_guard: GUARD }] });
+      renderScoped();
+
+      const url = `${BASE_URL}pool/main/z/zz-synth-tool/${FILE}`;
+      expect(await screen.findByText(url)).toBeVisible();
+
+      const download = valueOf('Download');
+      expect(
+        within(download).getByRole('button', { name: 'Copy to clipboard' }),
+      ).toBeVisible();
+      expect(download.textContent).toContain(
+        `curl -fsSLO -u '<user>:<token>' '${url}'`,
+      );
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(download.querySelector('a')).toBeNull();
+      expect(document.body.innerHTML).not.toMatch(/href="[^"]*pool\//);
+    });
+
+    it('quotes the address of the command for a shell', async () => {
+      serve({
+        distributions: [
+          { content_guard: GUARD, base_url: "https://pulp.example/it's/" },
+        ],
+      });
+      renderScoped();
+
+      await screen.findByText(/curl -fsSLO/);
+
+      expect(valueOf('Download').textContent).toContain(
+        `'https://pulp.example/it'\\''s/pool/main/z/zz-synth-tool/${FILE}'`,
+      );
+    });
+
+    it('says that the distribution serves a version without the package, and offers no link', async () => {
+      serve({ versions: { [SERVED_VERSION]: [] } });
+      renderScoped();
+
+      expect(
+        await screen.findByText(
+          'The distribution serves a version without this package',
+        ),
+      ).toBeVisible();
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(termsOf()).not.toContain('Published path');
+    });
+
+    it('says that the distribution serves a verbatim publication, without reading an apt publication', async () => {
+      const { aptReads, memberships } = serve({ verbatim: true });
+      renderScoped();
+
+      expect(
+        await screen.findByText(
+          'The distribution serves a verbatim publication',
+        ),
+      ).toBeVisible();
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(aptReads).toHaveLength(0);
+      expect(memberships).toHaveLength(0);
+    });
+
+    it('says that no distribution serves the repository', async () => {
+      serve({ distributions: [] });
+      renderScoped();
+
+      expect(await screen.findByText(NO_DISTRIBUTION)).toBeVisible();
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(termsOf()).not.toContain('Published path');
+    });
+
+    it('says that the distribution serves no publication when the repository has none', async () => {
+      serve({ published: false });
+      renderScoped();
+
+      expect(
+        await screen.findByText('The distribution serves no publication'),
+      ).toBeVisible();
+      expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it('says that a version of a structured publication that has the package in no release component publishes nothing', async () => {
+      serve({ members: {} });
+      renderScoped();
+
+      expect(
+        await screen.findByText(
+          'The distribution publishes this package in no release component',
+        ),
+      ).toBeVisible();
+      expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it('gives one named line for each distribution that serves the repository', async () => {
+      serve({
+        distributions: [{}, { content_guard: GUARD }],
+      });
+      renderScoped();
+
+      await screen.findByRole('link', { name: FILE });
+      const download = valueOf('Download');
+      await within(download).findByText(/curl -fsSLO/);
+
+      const lines = Array.from(
+        download.querySelectorAll('[data-cy="DownloadLine"]'),
+      );
+      expect(lines).toHaveLength(2);
+      expect(lines[0]).toHaveTextContent('zz-synth-dist-0');
+      expect(lines[0]?.querySelector('a')).not.toBeNull();
+      expect(lines[1]).toHaveTextContent('zz-synth-dist-1');
+      expect(lines[1]?.querySelector('a')).toBeNull();
+      expect(lines[1]).toHaveTextContent('curl -fsSLO');
+    });
+
+    it('offers no link for an address that is not a web address', async () => {
+      serve({
+        distributions: [{ base_url: 'javascript:alert(1)//' }],
+      });
+      renderScoped();
+
+      expect(
+        await screen.findByText(
+          'The server reports no address to download from for this distribution',
+        ),
+      ).toBeVisible();
+      expect(screen.queryByRole('link')).toBeNull();
     });
   },
 );
