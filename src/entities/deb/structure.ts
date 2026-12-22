@@ -8,9 +8,11 @@ import {
   contentDebReleaseComponentsList,
   getContentDebReleaseComponentsListUrl,
 } from '@pulp-ui/sdk/deb/content-release-components';
+import { contentDebReleaseFilesList } from '@pulp-ui/sdk/deb/content-release-files';
 import { contentDebReleasesList } from '@pulp-ui/sdk/deb/content-releases';
+import { z } from 'zod';
 import { chunkByUrl, runBounded } from 'src/entities/batch';
-import { type Page } from 'src/entities/plugin/model';
+import { type Page, pageSchemaOf } from 'src/entities/plugin/model';
 import { type Options, asParams } from 'src/entities/plugin/request';
 import { parseResponse } from 'src/entities/response-shape';
 import {
@@ -318,4 +320,34 @@ async function releaseComponentsByHref(
   }
 
   return found;
+}
+
+const releaseFilePageSchema = pageSchemaOf(
+  z.looseObject({ distribution: z.string() }),
+);
+
+// The releases a version holds release files of, by name, once each and in
+// order: what a verbatim publication republishes. Only the release name of each
+// file is read. A failed read is thrown; it is never turned into an empty list.
+export async function releaseFileDistributionsOfVersion(
+  version: string,
+  options?: Options,
+): Promise<string[]> {
+  const data = await contentDebReleaseFilesList(
+    asParams<Parameters<typeof contentDebReleaseFilesList>[0]>({
+      repository_version: version,
+      offset: 0,
+      limit: STRUCTURE_LIMIT,
+      fields: ['distribution'],
+    }),
+    options,
+  );
+
+  return Array.from(
+    new Set(
+      parseResponse(releaseFilePageSchema, data).results.map(
+        ({ distribution }) => distribution,
+      ),
+    ),
+  ).sort();
 }

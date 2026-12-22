@@ -2,6 +2,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { URL_BUDGET } from 'src/entities/batch';
 import {
+  corePublicationListHandler,
   listOf,
   pluginDistribution,
   pluginListHandler,
@@ -18,6 +19,7 @@ import {
   createVerbatimPublication,
   debPublication,
   lastPublicationSettings,
+  readPublication,
 } from './publication';
 import { debRemote } from './remote';
 import { debRepository } from './repository';
@@ -253,7 +255,7 @@ describe('Unit: the deb entities', { tags: ['unit'] }, () => {
       const distributions = listOf(`${API}/distributions/deb/apt/`, [
         pluginDistribution('deb', { name: 'bookworm', base_path: 'deb/x' }),
       ]);
-      const publications = listOf(`${API}/publications/deb/apt/`, [
+      const publications = corePublicationListHandler([
         pluginPublication('deb'),
       ]);
       server.use(distributions.handler, publications.handler);
@@ -265,6 +267,109 @@ describe('Unit: the deb entities', { tags: ['unit'] }, () => {
       expect(published.results).toHaveLength(1);
       expect(distributions.queries).toHaveLength(1);
       expect(publications.queries).toHaveLength(1);
+    });
+
+    describe('publications of both kinds', () => {
+      const REPOSITORY = `${API}/repositories/deb/apt/0001/`;
+      const apt = pluginPublication('deb', {
+        pulp_href: `${API}/publications/deb/apt/0001/`,
+        repository: REPOSITORY,
+        repository_version: `${REPOSITORY}versions/1/`,
+        pulp_created: '2026-01-01T00:00:00Z',
+      });
+      const verbatim = pluginPublication('deb', {
+        pulp_href: `${API}/publications/deb/verbatim/0002/`,
+        repository: REPOSITORY,
+        repository_version: `${REPOSITORY}versions/2/`,
+        pulp_created: '2026-02-01T00:00:00Z',
+      });
+
+      it('lists apt and verbatim publications together, newest first, with the count of both', async () => {
+        const publications = corePublicationListHandler([apt, verbatim]);
+        server.use(publications.handler);
+
+        const page = await debPublication.list({ sort: '-pulp_created' });
+
+        expect(page.count).toBe(2);
+        expect(page.results.map((row) => row.pulp_href)).toEqual([
+          verbatim.pulp_href,
+          apt.pulp_href,
+        ]);
+        expect(publications.queries).toHaveLength(1);
+        expect(publications.queries[0]?.get('pulp_type__in')).toBe(
+          'deb.apt-publication,deb.verbatim-publication',
+        );
+      });
+
+      it('leaves out the publications of other plugins', async () => {
+        const file = pluginPublication('file');
+        server.use(corePublicationListHandler([apt, file]).handler);
+
+        const page = await debPublication.list({});
+
+        expect(page.results.map((row) => row.pulp_href)).toEqual([
+          apt.pulp_href,
+        ]);
+      });
+
+      it('resolves a verbatim publication by address, with one request for the group', async () => {
+        const publications = corePublicationListHandler([apt, verbatim]);
+        server.use(publications.handler);
+
+        const rows = await debPublication.ofHrefs([verbatim.pulp_href]);
+
+        expect(rows.map((row) => row.pulp_href)).toEqual([verbatim.pulp_href]);
+        expect(publications.queries).toHaveLength(1);
+        expect(debPublication.chunks([verbatim.pulp_href])).toEqual([
+          [verbatim.pulp_href],
+        ]);
+      });
+
+      it('finds the publications of a repository of both kinds and indexes the newest version', async () => {
+        server.use(corePublicationListHandler([apt, verbatim]).handler);
+
+        const rows = await debPublication.ofRepository(REPOSITORY);
+        const index = await debPublication.index();
+
+        expect(rows).toHaveLength(2);
+        expect(index.newestPublishedVersion(REPOSITORY)).toBe(2);
+        expect(index.versionHasPublication(verbatim.repository_version)).toBe(
+          true,
+        );
+      });
+
+      it('reads one publication of either kind by its address and refuses others', async () => {
+        const seen: string[] = [];
+        server.use(
+          http.get(`*${API}/publications/deb/:kind/:id/`, ({ request }) => {
+            seen.push(new URL(request.url).pathname);
+            return HttpResponse.json({
+              pulp_href: new URL(request.url).pathname,
+              repository_version: `${REPOSITORY}versions/2/`,
+            });
+          }),
+        );
+
+        const fromVerbatim = await readPublication(verbatim.pulp_href, [
+          'repository_version',
+        ]);
+        const fromApt = await readPublication(apt.pulp_href, [
+          'repository_version',
+        ]);
+
+        expect(fromVerbatim.repository_version).toBe(
+          `${REPOSITORY}versions/2/`,
+        );
+        expect(fromApt.pulp_href).toBe(apt.pulp_href);
+        expect(seen).toEqual([verbatim.pulp_href, apt.pulp_href]);
+        await expect(
+          readPublication(`${API}/publications/file/file/0003/`, []),
+        ).rejects.toThrow();
+        await expect(
+          readPublication(`${API}/publications/deb/verbatim/../../x/`, []),
+        ).rejects.toThrow();
+        expect(seen).toHaveLength(2);
+      });
     });
 
     it('starts a verbatim publication with one POST to the verbatim address and answers the task', async () => {

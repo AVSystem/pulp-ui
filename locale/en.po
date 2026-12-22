@@ -1148,6 +1148,10 @@ msgid "APT credentials"
 msgstr "APT credentials"
 
 #: src/descriptors/deb/snippets.ts
+msgid "APT source line"
+msgstr "APT source line"
+
+#: src/descriptors/deb/snippets.ts
 msgid "APT sources"
 msgstr "APT sources"
 

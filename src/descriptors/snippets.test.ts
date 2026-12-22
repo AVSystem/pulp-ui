@@ -68,7 +68,11 @@ const python = (over: Partial<SnippetInput> = {}) =>
 
 describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
   it('offers the sources entry and the pulp command line of a public distribution, and nothing for credentials or a key', () => {
-    expect(ids(debSnippets, deb())).toEqual(['sources', 'pulp-cli']);
+    expect(ids(debSnippets, deb())).toEqual([
+      'sources',
+      'apt-line',
+      'pulp-cli',
+    ]);
   });
 
   it('writes a DEB822 sources entry with the suite and component left to fill in', () => {
@@ -110,6 +114,7 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
 
     expect(ids(debSnippets, input)).toEqual([
       'sources',
+      'apt-line',
       'signing-key',
       'pulp-cli',
     ]);
@@ -124,7 +129,12 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
   it('adds an apt auth.conf entry with the placeholders for a guarded distribution, and never puts them in the sources entry', () => {
     const input = deb({ guarded: true });
 
-    expect(ids(debSnippets, input)).toEqual(['sources', 'auth', 'pulp-cli']);
+    expect(ids(debSnippets, input)).toEqual([
+      'sources',
+      'apt-line',
+      'auth',
+      'pulp-cli',
+    ]);
     expect(find(debSnippets, 'auth').build(input)).toBe(
       [
         '# /etc/apt/auth.conf.d/cust-1.conf',
@@ -144,6 +154,271 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
       ),
     ).toBe(
       "pulp deb remote create --name 'cust-1-repo' --url 'https://packages.example.org/content/deb/cust-1/' --distributions 'stable'",
+    );
+  });
+
+  describe('from the facts of the served publication', () => {
+    const facts = (over: Record<string, unknown> = {}) => ({
+      suites: [{ name: 'stable', components: ['main', 'contrib'] }],
+      signed: null,
+      keyText: null,
+      dropped: 0,
+      ...over,
+    });
+
+    it('names the suites and components the publication publishes, before the entry point', () => {
+      const input = deb({
+        entry: entry({ suite: 'other', components: ['x'] }),
+        facts: facts(),
+      });
+
+      expect(find(debSnippets, 'sources').build(input)).toBe(
+        [
+          '# /etc/apt/sources.list.d/cust-1.sources',
+          'Types: deb',
+          'URIs: https://packages.example.org/content/deb/cust-1/',
+          'Suites: stable',
+          'Components: main contrib',
+        ].join('\n'),
+      );
+    });
+
+    it('takes the components of a verbatim suite from the entry point, else the placeholder', () => {
+      const verbatim = facts({
+        suites: [{ name: 'stable', components: null }],
+      });
+
+      expect(
+        find(debSnippets, 'sources').build(deb({ facts: verbatim })),
+      ).toContain('Components: <component>');
+      expect(
+        find(debSnippets, 'sources').build(
+          deb({
+            facts: verbatim,
+            entry: entry({ components: ['main'] }),
+          }),
+        ),
+      ).toContain('Components: main');
+    });
+
+    it('uses the entry point and the placeholders, with a note, when the facts could not be read', () => {
+      const text = find(debSnippets, 'sources').build(
+        deb({ facts: undefined, factsFailed: true }),
+      );
+
+      expect(text).toContain('Suites: <suite>');
+      expect(text).toMatch(/^# .*could not be read/m);
+    });
+  });
+
+  describe('signed and unsigned publications', () => {
+    const KEY =
+      '-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQINBF\n=abcd\n-----END PGP PUBLIC KEY BLOCK-----';
+    const facts = (over: Record<string, unknown> = {}) => ({
+      suites: [{ name: 'stable', components: ['main'] }],
+      signed: true,
+      keyText: null,
+      dropped: 0,
+      ...over,
+    });
+    const text = (id: string, input: SnippetInput) =>
+      find(debSnippets, id).build(input);
+
+    it('points Signed-By at the keyring and fetches the key from the entry point when it names one', () => {
+      const input = deb({
+        entry: entry({ signingKey: 'https://keys.example.org/key.asc' }),
+        facts: facts({ keyText: KEY }),
+      });
+
+      expect(text('sources', input)).toContain(
+        'Signed-By: /etc/apt/keyrings/cust-1.asc',
+      );
+      expect(text('signing-key', input)).toBe(
+        "sudo curl -fsSL --create-dirs -o '/etc/apt/keyrings/cust-1.asc' 'https://keys.example.org/key.asc'",
+      );
+    });
+
+    it('writes the public key of the service through a quoted heredoc when the entry names none', () => {
+      const input = deb({ facts: facts({ keyText: KEY }) });
+
+      expect(text('sources', input)).toContain(
+        'Signed-By: /etc/apt/keyrings/cust-1.asc',
+      );
+      expect(text('signing-key', input)).toBe(
+        [
+          "sudo mkdir -p '/etc/apt/keyrings'",
+          "sudo tee '/etc/apt/keyrings/cust-1.asc' > /dev/null <<'PULP_UI_KEY_END'",
+          KEY,
+          'PULP_UI_KEY_END',
+        ].join('\n'),
+      );
+    });
+
+    it('leaves the key address to the reader when the key is not readable', () => {
+      const input = deb({ facts: facts() });
+
+      expect(text('signing-key', input)).toContain("'<signing-key-url>'");
+      expect(text('sources', input)).toContain('Signed-By:');
+    });
+
+    it('writes the trusted forms of an unsigned publication under a comment that says what they give up', () => {
+      const input = deb({ facts: facts({ signed: false }) });
+      const lines = text('sources', input).split('\n');
+      const oneLine = text('apt-line', input).split('\n');
+
+      expect(lines).toContain('Trusted: yes');
+      expect(lines.join('\n')).not.toContain('Signed-By');
+      expect(
+        lines.findIndex((line) => /^# .*unsigned.*check/.test(line)),
+      ).toBeGreaterThanOrEqual(0);
+      expect(
+        lines.findIndex((line) => /^# .*unsigned/.test(line)),
+      ).toBeLessThan(lines.indexOf('Trusted: yes'));
+      expect(
+        oneLine.findIndex((line) => /^# .*unsigned/.test(line)),
+      ).toBeLessThan(oneLine.findIndex((line) => line.startsWith('deb ')));
+      expect(oneLine.find((line) => line.startsWith('deb '))).toBe(
+        `deb [trusted=yes] ${DEB_URL} stable main`,
+      );
+      expect(ids(debSnippets, input)).not.toContain('signing-key');
+    });
+
+    it('never offers a trusted form for a publication that may be signed or whose signing is not known', () => {
+      for (const input of [
+        deb({ facts: facts({ signed: true }) }),
+        deb({ facts: facts({ signed: null }) }),
+        deb(),
+      ]) {
+        expect(text('sources', input)).not.toMatch(/trusted/i);
+        expect(text('apt-line', input)).not.toMatch(/trusted/i);
+      }
+    });
+
+    it('treats a publication whose signing is not known as the entry point says', () => {
+      const input = deb({
+        entry: entry({ signingKey: 'https://keys.example.org/key.asc' }),
+        facts: facts({ signed: null }),
+      });
+
+      expect(text('sources', input)).toContain('Signed-By:');
+    });
+  });
+
+  describe('stanzas, lines and hostile facts', () => {
+    const facts = (over: Record<string, unknown> = {}) => ({
+      suites: [
+        { name: 'stable', components: ['main', 'contrib'] },
+        { name: 'testing', components: ['main', 'contrib'] },
+      ],
+      signed: true,
+      keyText: null,
+      dropped: 0,
+      ...over,
+    });
+    const text = (id: string, input: SnippetInput) =>
+      find(debSnippets, id).build(input);
+    const NOTE =
+      'A suite or component name the snippet cannot write safely was left out';
+
+    it('writes one stanza for suites with the same components and one line for each suite', () => {
+      const input = deb({ facts: facts() });
+
+      expect(text('sources', input)).toContain('Suites: stable testing');
+      expect(text('sources', input).match(/^Types: deb$/gm)).toHaveLength(1);
+      expect(
+        text('apt-line', input)
+          .split('\n')
+          .filter((line) => line.startsWith('deb ')),
+      ).toEqual([
+        `deb [signed-by=/etc/apt/keyrings/cust-1.asc] ${DEB_URL} stable main contrib`,
+        `deb [signed-by=/etc/apt/keyrings/cust-1.asc] ${DEB_URL} testing main contrib`,
+      ]);
+    });
+
+    it('writes one stanza for each suite when the components differ', () => {
+      const input = deb({
+        facts: facts({
+          suites: [
+            { name: 'stable', components: ['main', 'contrib'] },
+            { name: 'testing', components: ['main'] },
+          ],
+        }),
+      });
+
+      expect(text('sources', input).split('\n\n')).toHaveLength(2);
+      expect(text('sources', input)).toContain(
+        'Suites: stable\nComponents: main contrib',
+      );
+      expect(text('sources', input)).toContain(
+        'Suites: testing\nComponents: main',
+      );
+    });
+
+    it.each(['stable\nX-Evil: 1', 'a b', '$(id)', ''])(
+      'never writes the suite %j and says it was left out',
+      (name) => {
+        const input = deb({
+          facts: facts({ suites: [{ name, components: ['main'] }] }),
+        });
+
+        for (const id of ['sources', 'apt-line']) {
+          const written = text(id, input);
+
+          expect(written).not.toContain(name === '' ? '$$' : name);
+          expect(written).not.toMatch(/X-Evil|\$\(id\)/);
+          expect(written).toContain('<suite>');
+          expect(written).toContain(NOTE);
+        }
+      },
+    );
+
+    it.each(['ma"in', "ma'in", 'a b', 'x\ny', '$(id)'])(
+      'never writes the component %j and says it was left out',
+      (component) => {
+        const input = deb({
+          facts: facts({
+            suites: [{ name: 'stable', components: ['main', component] }],
+          }),
+        });
+
+        for (const id of ['sources', 'apt-line']) {
+          const written = text(id, input);
+
+          expect(written).not.toContain(component);
+          expect(written).toContain('main <component>');
+          expect(written).toContain(NOTE);
+        }
+      },
+    );
+
+    it('says so when the facts report names they left out', () => {
+      const input = deb({ facts: facts({ dropped: 1 }) });
+
+      expect(text('sources', input)).toContain(NOTE);
+    });
+
+    it.each([
+      [
+        'text around it',
+        'echo hi\n-----BEGIN PGP PUBLIC KEY BLOCK-----\nAA\n-----END PGP PUBLIC KEY BLOCK-----',
+      ],
+      [
+        'the heredoc terminator',
+        '-----BEGIN PGP PUBLIC KEY BLOCK-----\nAA\nPULP_UI_KEY_END\nid\n-----END PGP PUBLIC KEY BLOCK-----',
+      ],
+      ['a line break only', '\n\n'],
+    ])(
+      'writes the key placeholder line instead of a key with %s',
+      (_name, keyText) => {
+        const input = deb({ facts: facts({ keyText }) });
+
+        const written = text('signing-key', input);
+
+        expect(written).toContain("'<signing-key-url>'");
+        expect(written).not.toContain('<<');
+        expect(written).not.toContain('echo hi');
+        expect(written).not.toContain('id\n');
+      },
     );
   });
 

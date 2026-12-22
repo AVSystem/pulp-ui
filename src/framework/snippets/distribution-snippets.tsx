@@ -12,7 +12,9 @@ import {
 import { useState } from 'react';
 import { PulpCopyButton } from 'src/components';
 import type { DistributionBase } from 'src/entities/plugin/distribution';
+import { useSessionQuery } from 'src/query/use-session-query';
 import type { PluginDescriptor, SnippetDef, SnippetInput } from '../descriptor';
+import { useDistributionServing } from '../distributions/use-distribution-serving';
 import type { FrameworkPlugin } from '../manifest';
 import { entryPointFor } from './entry-points';
 import { UnsafeValueError } from './quote';
@@ -79,12 +81,63 @@ const SnippetCode = ({
 // point for the distribution when it names one and the address the server
 // reports otherwise. A guarded distribution's snippets carry placeholders where
 // the credentials go.
-export const DistributionSnippets = ({
+export const DistributionSnippets = (props: Props) =>
+  props.descriptor.distribution?.snippetFacts ? (
+    <WithFacts {...props} />
+  ) : (
+    <SnippetPanel {...props} />
+  );
+
+// How long what a publication publishes is taken as current: its content never
+// changes, only the publication served does.
+const FACTS_STALE_MS = 60_000;
+
+// Reads the facts of the publication the distribution serves, once for each
+// publication, and writes the snippets from them. While the read is pending, or
+// when it failed, or when nothing is served, the snippets are written without
+// them.
+const WithFacts = (props: Props) => {
+  const { plugin, descriptor, distribution } = props;
+  const readFacts = descriptor.distribution?.snippetFacts;
+  const { servedPublication, repository } = useDistributionServing({
+    plugin,
+    descriptor,
+    distribution,
+  });
+  const href = servedPublication?.href ?? null;
+  const facts = useSessionQuery({
+    queryKey: ['pulp', plugin, 'snippet-facts', href],
+    queryFn: ({ signal }) =>
+      (readFacts as NonNullable<typeof readFacts>)(
+        {
+          publication: href as string,
+          repositoryVersion: servedPublication?.repositoryVersion ?? null,
+          repository,
+        },
+        { signal },
+      ),
+    staleTime: FACTS_STALE_MS,
+    enabled: href !== null && readFacts !== undefined,
+    retry: false,
+  });
+
+  return (
+    <SnippetPanel
+      {...props}
+      facts={facts.data}
+      factsFailed={facts.status === 'error'}
+    />
+  );
+};
+
+const SnippetPanel = ({
   plugin,
   descriptor,
   distribution,
   repositoryName = null,
-}: Props) => {
+  facts,
+  factsFailed,
+}: Props & { facts?: unknown; factsFailed?: boolean }) => {
   const kind = descriptor.distribution;
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -114,6 +167,8 @@ export const DistributionSnippets = ({
     entry,
     origin,
     repositoryName,
+    ...(facts === undefined ? {} : { facts }),
+    ...(factsFailed ? { factsFailed } : {}),
   };
   const snippets = kind.snippets.filter(
     (snippet) => snippet.when === undefined || snippet.when(input),

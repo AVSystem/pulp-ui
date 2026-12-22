@@ -291,6 +291,22 @@ export interface SnippetInput {
   origin: string;
   // The repository the distribution serves, when the screen knows it.
   repositoryName: string | null;
+  // What the kind's `snippetFacts` read of the publication served, passed on
+  // untouched: the framework does not look inside. Absent while the read is
+  // pending, when it failed, and for a kind without one.
+  facts?: unknown;
+  // The read of the facts failed, so the snippet is written without them.
+  factsFailed?: boolean;
+}
+
+// The publication a distribution serves, as far as the screen knows it, given
+// to a read of snippet facts.
+export interface ServedPublication {
+  publication: string;
+  // The repository version the publication was made from, when known.
+  repositoryVersion: string | null;
+  // The repository the distribution serves from, when known.
+  repository: string | null;
 }
 
 // Client configuration for a distribution, written for the plugin's own client:
@@ -533,6 +549,13 @@ export interface DistributionKind<Row extends DistributionBase> {
   // The client configuration shown on the distribution's page and on the
   // repository's Distributions tab, one entry per snippet, in order.
   snippets?: SnippetDef[];
+  // Reads what the publication a distribution serves publishes, for the
+  // snippets to write from; the answer reaches the builders as
+  // `SnippetInput.facts` and is read once for each publication served.
+  snippetFacts?: (
+    served: ServedPublication,
+    options: { signal?: AbortSignal },
+  ) => Promise<unknown>;
 }
 
 // One kind of publication a plugin makes from a repository, offered by the

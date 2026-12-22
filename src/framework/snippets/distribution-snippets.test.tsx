@@ -1,5 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PluginDescriptor, SnippetDef } from 'src/framework/descriptor';
 import { renderWithProviders } from 'src/test-utils/render';
@@ -8,7 +8,12 @@ import { UnsafeValueError } from './quote';
 
 const entryPointFor = vi.hoisted(() => vi.fn());
 
+const useDistributionServing = vi.hoisted(() => vi.fn());
+
 vi.mock('./entry-points', () => ({ entryPointFor }));
+vi.mock('src/framework/distributions/use-distribution-serving', () => ({
+  useDistributionServing,
+}));
 
 // A label that needs no catalog entry: the message id is its own text.
 const message = (id: string): MessageDescriptor => ({ id });
@@ -66,6 +71,7 @@ const distribution = (over: Record<string, unknown> = {}) =>
   }) as never;
 
 beforeEach(() => {
+  useDistributionServing.mockReset();
   entryPointFor.mockReset();
   entryPointFor.mockReturnValue(null);
 });
@@ -287,6 +293,128 @@ describe(
       ).toBeNull();
       await user.click(screen.getByRole('tab', { name: 'Second' }));
       expect(screen.getByText('[docs-dist]')).toBeVisible();
+    });
+    describe('of a kind that reads facts of what it serves', () => {
+      const PUBLICATION = '/pulp/api/v3/publications/deb/apt/0001/';
+      const VERSION = '/pulp/api/v3/repositories/deb/apt/0001/versions/2/';
+      const REPOSITORY = '/pulp/api/v3/repositories/deb/apt/0001/';
+
+      const factsEcho: SnippetDef = {
+        id: 'facts',
+        label: message('Facts'),
+        language: 'text',
+        build: ({ facts, factsFailed }) =>
+          JSON.stringify({
+            facts: facts ?? null,
+            failed: factsFailed ?? false,
+          }),
+      };
+
+      const withFacts = (
+        snippetFacts: NonNullable<
+          NonNullable<PluginDescriptor['distribution']>['snippetFacts']
+        >,
+      ): PluginDescriptor => {
+        const descriptor = descriptorOf([factsEcho]);
+        (descriptor.distribution as { snippetFacts?: unknown }).snippetFacts =
+          snippetFacts;
+
+        return descriptor;
+      };
+
+      const serving = (publication: string | null) =>
+        useDistributionServing.mockReturnValue({
+          servedPublication: publication
+            ? { href: publication, repositoryVersion: VERSION }
+            : null,
+          repository: REPOSITORY,
+        });
+
+      it('reads the facts once for the publication served and passes them on untouched', async () => {
+        serving(PUBLICATION);
+        const read = vi.fn().mockResolvedValue({ any: 'shape' });
+
+        const { rerender } = renderWithProviders(
+          <DistributionSnippets
+            plugin='deb'
+            descriptor={withFacts(read)}
+            distribution={distribution()}
+          />,
+        );
+
+        await waitFor(() => expect(screen.getByText(/any/)).toBeVisible());
+        rerender(
+          <DistributionSnippets
+            plugin='deb'
+            descriptor={withFacts(read)}
+            distribution={distribution({ name: 'renamed' })}
+          />,
+        );
+
+        expect(JSON.parse(screen.getByText(/any/).textContent ?? '')).toEqual({
+          facts: { any: 'shape' },
+          failed: false,
+        });
+        expect(read).toHaveBeenCalledTimes(1);
+        expect(read.mock.calls[0]?.[0]).toEqual({
+          publication: PUBLICATION,
+          repositoryVersion: VERSION,
+          repository: REPOSITORY,
+        });
+      });
+
+      it('writes the snippet from the entry point and the placeholders while the facts load', async () => {
+        serving(PUBLICATION);
+        let settle: (value: unknown) => void = () => undefined;
+        const read = vi.fn(() => new Promise((resolve) => (settle = resolve)));
+
+        renderWithProviders(
+          <DistributionSnippets
+            plugin='deb'
+            descriptor={withFacts(read)}
+            distribution={distribution()}
+          />,
+        );
+
+        expect(
+          JSON.parse(screen.getByText(/failed/).textContent ?? ''),
+        ).toEqual({ facts: null, failed: false });
+        settle({ later: true });
+        await waitFor(() => expect(screen.getByText(/later/)).toBeVisible());
+      });
+
+      it('says so, and still writes the snippet, when the read fails', async () => {
+        serving(PUBLICATION);
+        const read = vi.fn().mockRejectedValue(new Error('refused'));
+
+        renderWithProviders(
+          <DistributionSnippets
+            plugin='deb'
+            descriptor={withFacts(read)}
+            distribution={distribution()}
+          />,
+        );
+
+        await waitFor(() =>
+          expect(screen.getByText(/"failed":true/)).toBeVisible(),
+        );
+      });
+
+      it('reads nothing for a distribution that serves no publication', () => {
+        serving(null);
+        const read = vi.fn();
+
+        renderWithProviders(
+          <DistributionSnippets
+            plugin='deb'
+            descriptor={withFacts(read)}
+            distribution={distribution()}
+          />,
+        );
+
+        expect(screen.getByText(/failed/)).toBeVisible();
+        expect(read).not.toHaveBeenCalled();
+      });
     });
   },
 );

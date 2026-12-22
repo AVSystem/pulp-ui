@@ -37,6 +37,7 @@ import {
   repositoryColumns,
 } from 'src/framework/repository-columns';
 import { SigningServiceName } from 'src/framework/signing/signing-service-name';
+import { aptFacts } from './apt-facts';
 import { DependencyHint } from './dependency-hint';
 import { useDebFilterChoices } from './filter-choices';
 import { debPackageGroups } from './package-groups';
@@ -401,7 +402,11 @@ const descriptor: PluginDescriptor<DebRepository> = {
       emptyDescription: msg`Sync this repository or add packages to it.`,
     }),
   ],
-  distribution: { entity: debDistribution, snippets: debSnippets },
+  distribution: {
+    entity: debDistribution,
+    snippets: debSnippets,
+    snippetFacts: aptFacts,
+  },
   publication: {
     entity: debPublication,
     servesFromPublication: true,
