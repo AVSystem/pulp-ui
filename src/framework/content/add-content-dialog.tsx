@@ -18,12 +18,10 @@ import {
   EmptyStateNoData,
   LoadingSpinner,
   Spinner,
-  Typeahead,
 } from 'src/components';
 import { versionNumberOf } from 'src/entities/href';
 import type { RepositoryBase } from 'src/entities/plugin/model';
 import {
-  useEntityList,
   useModifyRepository,
   useRepositoryVersion,
 } from 'src/entities/plugin/queries';
@@ -43,29 +41,16 @@ import type {
 } from '../descriptor';
 import { ContentList, tabConfig } from '../detail/content-tab';
 import type { FrameworkPlugin } from '../manifest';
-import { useSettled } from '../use-settled';
 import { useWatchTask } from '../watched-tasks';
 import { CopyResult } from './copy-result';
+import { type RepositoryChoice, RepositoryPicker } from './repository-picker';
 import { useStartCopy } from './use-start-copy';
-
-// How many repositories the field offers at a time; the text typed narrows them
-// on the server.
-const CHOICES = 20;
-
-// How long typing pauses before the repositories are searched for the text.
-const SEARCH_PAUSE_MS = 250;
 
 const DIGITS = /^(0|[1-9][0-9]*)$/;
 
 type Entity = ReturnType<typeof repositoryOf>['entity'];
 
-// A repository of the plugin the content is taken from, as far as the choice
-// needs it.
-interface Source {
-  pulp_href: string;
-  name: string;
-  latest_version_href?: string | null;
-}
+type Source = RepositoryChoice;
 
 interface Props {
   plugin: FrameworkPlugin;
@@ -112,29 +97,10 @@ export const AddContentDialog = ({
   const sending = useRef(false);
   const repositoryName = repository.name;
 
-  const [typed, setTyped] = useState('');
-  const search = useSettled(typed.trim(), SEARCH_PAUSE_MS);
   const [source, setSource] = useState<Source | null>(null);
   const [number, setNumber] = useState('');
   const [typeId, setTypeId] = useState(types[0]?.id);
   const type = types.find(({ id }) => id === typeId) ?? types[0];
-
-  const found = useEntityList(entity, {
-    ...(search ? { name__icontains: search } : {}),
-    page_size: CHOICES,
-    sort: 'name',
-    fields: ['pulp_href', 'name', 'latest_version_href'],
-  });
-  // The list that was shown stays until the next one has arrived.
-  const shown = useRef<Source[]>([]);
-  if (found.data) {
-    shown.current = found.data.results;
-  }
-  const choices = shown.current.filter(
-    ({ pulp_href }) => pulp_href !== repository.pulp_href,
-  );
-  const failed =
-    found.isError && !found.isFetching && !isSessionEnd(found.error);
 
   const choose = (next: Source | null) => {
     setSource(next);
@@ -234,44 +200,13 @@ export const AddContentDialog = ({
                 {i18n._(copy.note)}
               </Content>
             ) : null}
-            <FormGroup
+            <RepositoryPicker
+              entity={entity}
               label={t`Repository to take content from`}
-              fieldId='source'
-            >
-              <div data-cy='source'>
-                <Typeahead
-                  loadResults={setTyped}
-                  onClear={() => choose(null)}
-                  onSelect={(_event, selected) => {
-                    const match = choices.find(({ name }) => name === selected);
-                    if (match) {
-                      choose(match);
-                    }
-                  }}
-                  placeholderText={t`Select a repository`}
-                  results={choices.map(({ name, pulp_href }) => ({
-                    name,
-                    id: pulp_href,
-                  }))}
-                  selections={
-                    source ? [{ name: source.name, id: source.pulp_href }] : []
-                  }
-                />
-                {found.isPending ? <Spinner size='sm' /> : null}
-                {failed ? (
-                  <span>
-                    {t`Failed to load repositories: ${requestErrorText(found.error)}`}{' '}
-                    <Button
-                      variant='link'
-                      isInline
-                      onClick={() => void found.refetch()}
-                    >
-                      {t`Retry`}
-                    </Button>
-                  </span>
-                ) : null}
-              </div>
-            </FormGroup>
+              exclude={repository.pulp_href}
+              selected={source}
+              onChoose={choose}
+            />
             {source && latest === null ? (
               <Content component='p'>{t`This repository has no version.`}</Content>
             ) : null}
