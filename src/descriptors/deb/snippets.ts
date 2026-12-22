@@ -11,7 +11,12 @@ import {
   readUrl,
 } from 'src/framework/snippets/urls';
 import { shellQuote } from 'src/utilities/shell-quote';
-import { type AptFacts } from './apt-facts';
+import {
+  type AptFacts,
+  KEY_TERMINATOR,
+  armoredKey,
+  safeSuites,
+} from './apt-facts';
 
 // The name of the files a distribution's configuration goes into: the
 // distribution's name reduced to what is safe in a file name.
@@ -50,8 +55,9 @@ const signedOf = (input: SnippetInput): boolean | null => {
       : null;
 };
 
-// The line that ends the key heredoc; a key holding it is never written.
-const KEY_TERMINATOR = 'PULP_UI_KEY_END';
+// Said when a name of the server was replaced by its placeholder.
+const LEFT_OUT_NOTE =
+  '# A suite or component name the snippet cannot write safely was left out.';
 
 // Said when the read of the facts failed.
 const FACTS_FAILED_NOTE =
@@ -70,22 +76,25 @@ interface Stanza {
 
 // The suites and components to write: those the publication publishes, with the
 // deployment's components where the publication does not say, else the
-// deployment's own suite and components.
-function stanzasOf(input: SnippetInput): Stanza[] {
+// deployment's own suite and components. A name that is not safe to write, as
+// the facts say or as this file finds, takes the place of a placeholder.
+function stanzasOf(input: SnippetInput): { stanzas: Stanza[]; left: boolean } {
   const facts = factsOf(input);
   if (!facts || facts.suites.length === 0) {
-    return [
-      { suites: [entrySuite(input)], components: entryComponents(input) },
-    ];
+    return {
+      stanzas: [
+        { suites: [entrySuite(input)], components: entryComponents(input) },
+      ],
+      left: false,
+    };
   }
-  const rows = facts.suites.map((suite) => ({
-    suite: suite.name === null ? '<suite>' : iniValue(suite.name),
+  const safe = safeSuites(facts.suites);
+  const rows = safe.suites.map((suite) => ({
+    suite: suite.name ?? '<suite>',
     components:
       suite.components === null || suite.components.length === 0
         ? entryComponents(input)
-        : suite.components.map((name) =>
-            name === null ? '<component>' : iniValue(name),
-          ),
+        : suite.components.map((name) => name ?? '<component>'),
   }));
   const stanzas: Stanza[] = [];
 
@@ -100,7 +109,7 @@ function stanzasOf(input: SnippetInput): Stanza[] {
     }
   }
 
-  return stanzas;
+  return { stanzas, left: safe.dropped > 0 || facts.dropped > 0 };
 }
 
 // The client configuration of a deb distribution. The files are line-oriented,
@@ -111,12 +120,15 @@ export const debSnippets: SnippetDef[] = [
     id: 'sources',
     label: msg`APT sources`,
     language: 'ini',
-    build: (input) =>
-      [
+    build: (input) => {
+      const stanzas = stanzasOf(input);
+
+      return [
         `# /etc/apt/sources.list.d/${stemOf(input)}.sources`,
         ...(input.factsFailed ? [FACTS_FAILED_NOTE] : []),
         ...(signedOf(input) === false ? UNSIGNED_NOTE : []),
-        ...stanzasOf(input).flatMap(({ suites, components }, position) => [
+        ...(stanzas.left ? [LEFT_OUT_NOTE] : []),
+        ...stanzas.stanzas.flatMap(({ suites, components }, position) => [
           ...(position > 0 ? [''] : []),
           'Types: deb',
           `URIs: ${urlValue(readUrl(input))}`,
@@ -128,7 +140,8 @@ export const debSnippets: SnippetDef[] = [
               ? ['Trusted: yes']
               : []),
         ]),
-      ].join('\n'),
+      ].join('\n');
+    },
   },
   // The same sources as one line each, for a client that reads sources.list.
   {
@@ -137,6 +150,7 @@ export const debSnippets: SnippetDef[] = [
     language: 'text',
     build: (input) => {
       const signed = signedOf(input);
+      const stanzas = stanzasOf(input);
       const options =
         signed === true
           ? `[signed-by=${keyringOf(input)}] `
@@ -148,7 +162,8 @@ export const debSnippets: SnippetDef[] = [
         `# /etc/apt/sources.list.d/${stemOf(input)}.list`,
         ...(input.factsFailed ? [FACTS_FAILED_NOTE] : []),
         ...(signed === false ? UNSIGNED_NOTE : []),
-        ...stanzasOf(input).flatMap(({ suites, components }) =>
+        ...(stanzas.left ? [LEFT_OUT_NOTE] : []),
+        ...stanzas.stanzas.flatMap(({ suites, components }) =>
           suites.map(
             (suite) =>
               `deb ${options}${urlValue(readUrl(input))} ${suite} ${components.join(' ')}`,
@@ -169,7 +184,7 @@ export const debSnippets: SnippetDef[] = [
       const keyring = shellQuote(keyringOf(input));
       const key = input.entry?.signingKey
         ? null
-        : (factsOf(input)?.keyText ?? null);
+        : armoredKey(factsOf(input)?.keyText);
 
       return key === null
         ? `sudo curl -fsSL --create-dirs -o ${keyring} ${shellQuote(input.entry?.signingKey ?? '<signing-key-url>')}`

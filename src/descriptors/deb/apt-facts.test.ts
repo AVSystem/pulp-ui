@@ -178,7 +178,7 @@ describe(
       const facts = await aptFacts(served(APT));
 
       expect(facts.signed).toBe(true);
-      expect(facts.keyText).toBe(KEY);
+      expect(facts.keyText).toBe(KEY.trimEnd());
       expect(publicKeyOf).toHaveBeenCalledWith(SERVICE, undefined);
       expect(readRepositorySigning).not.toHaveBeenCalled();
     });

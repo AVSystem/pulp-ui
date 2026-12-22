@@ -37,6 +37,68 @@ export interface AptFacts {
 const SIMPLE_SUITE = 'default';
 const SIMPLE_COMPONENT = 'all';
 
+// Letters, digits and . _ + ~ / - : what a suite or component of a repository
+// is written with. Anything else could end the line, the field or the word it is
+// written into, so it is never written.
+const SAFE_NAME = /^[A-Za-z0-9._+~/-]+$/;
+
+export const isSafeName = (name: string): boolean => SAFE_NAME.test(name);
+
+// The line that ends the heredoc a key is written with.
+export const KEY_TERMINATOR = 'PULP_UI_KEY_END';
+
+const KEY_BEGIN = '-----BEGIN PGP PUBLIC KEY BLOCK-----';
+const KEY_END = '-----END PGP PUBLIC KEY BLOCK-----';
+const KEY_BOUND = 65_536;
+
+// The text of one armored public key block and nothing else, or null: no text
+// around it, no second block, no control character, no line that starts with a
+// dash inside it and none that would end the heredoc it is written with.
+export function armoredKey(text: string | null | undefined): string | null {
+  if (!text || text.length > KEY_BOUND) {
+    return null;
+  }
+  const lines = text.replace(/\r?\n$/, '').split('\n');
+  const inside = lines.slice(1, -1);
+
+  return lines.length >= 2 &&
+    lines[0] === KEY_BEGIN &&
+    lines[lines.length - 1] === KEY_END &&
+    inside.every(
+      (line) =>
+        /^[\x20-\x7e]*$/.test(line) &&
+        !line.startsWith('-') &&
+        line !== KEY_TERMINATOR,
+    )
+    ? lines.join('\n')
+    : null;
+}
+
+// Keeps the names that can be written and replaces the others with null,
+// counting them.
+export function safeSuites(suites: readonly AptSuite[]): {
+  suites: AptSuite[];
+  dropped: number;
+} {
+  let dropped = 0;
+  const keep = (name: string | null): string | null => {
+    if (name !== null && isSafeName(name)) {
+      return name;
+    }
+    dropped += 1;
+
+    return null;
+  };
+
+  return {
+    suites: suites.map((suite) => ({
+      name: keep(suite.name),
+      components: suite.components?.map(keep) ?? null,
+    })),
+    dropped,
+  };
+}
+
 const PUBLICATION_FIELDS = [
   'repository_version',
   'simple',
@@ -94,9 +156,8 @@ async function signingOf(
   try {
     return {
       signed: true,
-      keyText: await SigningServiceClient.publicKeyOf(
-        services[0] as string,
-        options,
+      keyText: armoredKey(
+        await SigningServiceClient.publicKeyOf(services[0] as string, options),
       ),
     };
   } catch {
@@ -125,10 +186,9 @@ export async function aptFacts(
       : [];
 
     return {
-      suites: suites.map((name) => ({ name, components: null })),
+      ...safeSuites(suites.map((name) => ({ name, components: null }))),
       signed: null,
       keyText: null,
-      dropped: 0,
     };
   }
 
@@ -153,8 +213,7 @@ export async function aptFacts(
   }
 
   return {
-    suites,
+    ...safeSuites(suites),
     ...(await signingOf(publication, served.repository, options)),
-    dropped: 0,
   };
 }
