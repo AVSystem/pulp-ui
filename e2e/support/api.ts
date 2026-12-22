@@ -12,6 +12,10 @@ import { getOrphansCleanupCleanupUrl } from '@pulp-ui/sdk/core/orphans-cleanup';
 import { getRolesListUrl } from '@pulp-ui/sdk/core/roles';
 import { getTasksReadUrl } from '@pulp-ui/sdk/core/tasks';
 import { getUsersListUrl } from '@pulp-ui/sdk/core/users';
+import {
+  getContentDebPackagesCreateUrl,
+  getContentDebPackagesListUrl,
+} from '@pulp-ui/sdk/deb/content-packages';
 import { getDistributionsDebAptListUrl } from '@pulp-ui/sdk/deb/distributions-apt';
 import { getPublicationsDebAptListUrl } from '@pulp-ui/sdk/deb/publications-apt';
 import { getRemotesDebAptListUrl } from '@pulp-ui/sdk/deb/remotes-apt';
@@ -40,6 +44,7 @@ import { randomBytes } from 'node:crypto';
 import { basicAuthorization } from '../../src/utilities/basic-authorization';
 import { account } from './accounts';
 import { origin } from './env';
+import { deb } from './packages';
 import {
   apiCall,
   apiDelete,
@@ -401,6 +406,52 @@ export class TestObjects {
       },
     );
     return this.waitForTask(answer.task);
+  }
+
+  // Uploads a generated deb of the given package name into a deb repository of
+  // this scope as a new version, in the distribution and component named, and
+  // returns the package's unit. The unit is named to the clean-up, which removes
+  // it once the repository is gone.
+  async uploadDeb(
+    repositoryHref: string,
+    packageName: string,
+    version = '1.0',
+    { distribution = 'stable', component = 'main' } = {},
+  ): Promise<PulpObject> {
+    const repository = await this.get(repositoryHref);
+    if (
+      typeof repository.name !== 'string' ||
+      !repository.name.startsWith(this.prefix) ||
+      !packageName.startsWith(this.prefix)
+    ) {
+      throw new Error(
+        `refusing to upload ${packageName} to ${repositoryHref}: not under ${this.prefix}`,
+      );
+    }
+
+    const generated = deb(packageName, version);
+    const answer = await apiPostForm<AsyncOperationResponse>(
+      this.api,
+      getContentDebPackagesCreateUrl(),
+      {
+        file: {
+          name: generated.fileName,
+          mimeType: 'application/vnd.debian.binary-package',
+          buffer: generated.buffer,
+        },
+        repository: repositoryHref,
+        distribution,
+        component,
+      },
+    );
+    await this.waitForTask(answer.task);
+    const found = await this.list(getContentDebPackagesListUrl(), {
+      package: packageName,
+      version,
+      fields: 'pulp_href',
+    });
+    this.trackContent(found.map(({ pulp_href }) => pulp_href));
+    return found[0] as PulpObject;
   }
 
   // A file repository of this scope with one generated file per path, each
