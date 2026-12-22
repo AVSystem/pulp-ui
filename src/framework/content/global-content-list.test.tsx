@@ -553,6 +553,40 @@ describe(
       requests.stop();
     });
 
+    it('opens grouped by package name and shows the file list through the switch', async () => {
+      const lab = serveDeb();
+      const { user } = renderDeb('/deb/content');
+
+      const grid = await table();
+      expect(
+        within(grid)
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent?.trim())
+          .slice(1),
+      ).toEqual([
+        'Package',
+        'Newest version',
+        'Versions',
+        'Files',
+        'Architectures',
+      ]);
+      expect(await within(grid).findByText('pkg-1')).toBeVisible();
+      expect(lab.queries[0]?.has('repository_version')).toBe(false);
+      expect(lab.queries[0]?.get('limit')).toBe('1000');
+
+      await user.click(screen.getByRole('button', { name: 'File list' }));
+
+      await waitFor(() =>
+        expect(screen.getByTestId('location')).toHaveTextContent(
+          '/deb/content?view=flat',
+        ),
+      );
+      const flat = await table();
+      expect(
+        await within(flat).findByRole('columnheader', { name: 'SHA256' }),
+      ).toBeVisible();
+    });
+
     it('offers no release / component filter and ignores one in the address', async () => {
       const lab = serveDeb();
       renderDeb('/deb/content?release_component=%2Fa%2F&version=1.2&view=flat');

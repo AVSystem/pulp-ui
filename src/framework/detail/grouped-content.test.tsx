@@ -292,3 +292,145 @@ describe(
     });
   },
 );
+
+describe(
+  'Integration: the layout switch and the bound of a grouped list',
+  { tags: ['integration'] },
+  () => {
+    const toggle = (name: string) => screen.queryByRole('button', { name });
+
+    it('offers Grouped and File list above the table, with the groups selected', async () => {
+      const { entity } = pagedEntity(MANY);
+      renderList(config(entity));
+
+      await screen.findByRole('grid', { name: 'Things' });
+      expect(toggle('Grouped')).toHaveAttribute('aria-pressed', 'true');
+      expect(toggle('File list')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('shows the file list at view=flat on the same address and the groups again without it', async () => {
+      const { entity } = pagedEntity(MANY);
+      const { user } = renderList(config(entity));
+      await screen.findByRole('grid', { name: 'Things' });
+
+      await user.click(toggle('File list') as HTMLElement);
+
+      expect(screen.getByTestId('address')).toHaveTextContent('?view=flat');
+      const flat = await screen.findByRole('grid', { name: 'Things' });
+      expect(await within(flat).findByText('note 1')).toBeVisible();
+      expect(toggle('File list')).toHaveAttribute('aria-pressed', 'true');
+
+      await user.click(toggle('Grouped') as HTMLElement);
+
+      await waitFor(() =>
+        expect(screen.getByTestId('address')).toHaveTextContent(/^$/),
+      );
+      const grouped = await screen.findByRole('grid', { name: 'Things' });
+      expect(within(grouped).queryByText('note 1')).toBeNull();
+      expect(within(grouped).getByText('alpha')).toBeVisible();
+    });
+
+    it('keeps every filter across the switch in both directions, and applies it in both layouts', async () => {
+      const { entity, asked } = pagedEntity(MANY);
+      const { user } = renderList(config(entity), { search: '?name=alpha' });
+
+      const grid = await screen.findByRole('grid', { name: 'Things' });
+      expect(within(grid).getByText('alpha')).toBeVisible();
+      expect(within(grid).queryByText('zeta')).toBeNull();
+      // the grouped read carries the filter
+      expect((asked[0] as Record<string, unknown>).name).toBe('alpha');
+
+      await user.click(toggle('File list') as HTMLElement);
+      await waitFor(() =>
+        expect(screen.getByTestId('address')).toHaveTextContent(
+          '?name=alpha&view=flat',
+        ),
+      );
+      const flat = await screen.findByRole('grid', { name: 'Things' });
+      expect(await within(flat).findByText('note 2')).toBeVisible();
+      expect(within(flat).queryByText('note 1')).toBeNull();
+
+      await user.click(toggle('Grouped') as HTMLElement);
+      await waitFor(() =>
+        expect(screen.getByTestId('address')).toHaveTextContent(
+          /^\?name=alpha$/,
+        ),
+      );
+    });
+
+    it('keeps the layout when a filter is set or the page changes', async () => {
+      const { entity } = pagedEntity(MANY);
+      const { user } = renderList(config(entity), { search: '?view=flat' });
+      await screen.findByRole('grid', { name: 'Things' });
+
+      await user.type(screen.getByRole('textbox', { name: 'name' }), 'zeta');
+      await user.keyboard('{Enter}');
+
+      await waitFor(() =>
+        expect(screen.getByTestId('address')).toHaveTextContent(
+          '?name=zeta&view=flat',
+        ),
+      );
+    });
+
+    it('shows no switch for a list whose type declares no grouping', async () => {
+      const { entity } = pagedEntity(MANY);
+      renderList(config(entity, { groupBy: undefined }));
+
+      const grid = await screen.findByRole('grid', { name: 'Things' });
+      expect(within(grid).getByText('note 1')).toBeVisible();
+      expect(toggle('Grouped')).toBeNull();
+      expect(toggle('File list')).toBeNull();
+    });
+
+    it('shows the file list with the note and no switch when the count is above 10,000, after one grouped page', async () => {
+      const { entity, asked } = pagedEntity(MANY, { count: () => 10_001 });
+      renderList(config(entity));
+
+      expect(
+        await screen.findByText(
+          'Too many packages to group here (10,001); filter the list or use the file list',
+        ),
+      ).toBeVisible();
+      const grid = await screen.findByRole('grid', { name: 'Things' });
+      expect(within(grid).getByText('note 1')).toBeVisible();
+      expect(toggle('Grouped')).toBeNull();
+      expect(toggle('File list')).toBeNull();
+
+      // one grouped page, then the pages of the file list; never a second
+      // grouped page
+      const grouped = asked.filter(({ page_size }) => page_size === 1000);
+      expect(grouped).toHaveLength(1);
+      expect(grouped[0]?.page).toBe(1);
+    });
+
+    it('offers the groups again when a filter brings the count under the bound', async () => {
+      const { entity } = pagedEntity(MANY, {
+        count: (params) =>
+          (params as Record<string, unknown>).name ? 50 : 10_001,
+      });
+      const { user } = renderList(config(entity));
+      await screen.findByText(/Too many packages to group here/);
+
+      await user.type(screen.getByRole('textbox', { name: 'name' }), 'alpha');
+      await user.keyboard('{Enter}');
+
+      await waitFor(() => expect(toggle('Grouped')).toBeVisible());
+      expect(screen.queryByText(/Too many packages to group here/)).toBeNull();
+      const grid = await screen.findByRole('grid', { name: 'Things' });
+      expect(within(grid).getByText('alpha')).toBeVisible();
+    });
+
+    it('shows the empty state of the filter in both layouts, after one read each', async () => {
+      const { entity, asked } = pagedEntity(MANY);
+      const { user } = renderList(config(entity), { search: '?name=nothing' });
+
+      expect(await screen.findByText(/No results found/i)).toBeVisible();
+      expect(asked).toHaveLength(1);
+
+      await user.click(toggle('File list') as HTMLElement);
+      await waitFor(() => expect(asked).toHaveLength(2));
+      expect(await screen.findByText(/No results found/i)).toBeVisible();
+    });
+  },
+);
