@@ -620,6 +620,109 @@ describe(
       });
     });
 
+    describe('for a plugin whose fields take effect only with the repository', () => {
+      const DEB_PATH = '/pulp/api/v3/content/deb/packages/';
+      const run = (
+        overrides: Partial<Parameters<typeof uploadFiles>[0]> = {},
+      ) =>
+        uploadFiles({
+          items: itemsOf(['a.deb', 'b.deb']),
+          contentEntity: debPackage,
+          repository: REPOSITORY,
+          repositoryEntity: fileRepository,
+          superuser: true,
+          mayChunk: true,
+          waitForTask: wait,
+          fields: { distribution: 'stable', component: 'main' },
+          oneVersionPerFile: true,
+          ...overrides,
+        });
+
+      it('creates every file with the repository and the plugin fields, for a superuser too, and sends no modify request', async () => {
+        const lab = uploadLab({ contentPath: DEB_PATH });
+        server.use(...lab.handlers);
+
+        const { results, add } = await run();
+
+        expect(kinds(results)).toStrictEqual(['started', 'started']);
+        expect(add).toBeUndefined();
+        expect(lab.modifies).toHaveLength(0);
+        expect(lab.creates.map(({ fields }) => fields)).toStrictEqual([
+          { repository: REPOSITORY, distribution: 'stable', component: 'main' },
+          { repository: REPOSITORY, distribution: 'stable', component: 'main' },
+        ]);
+      });
+
+      it('sends the values it was given, and the same ones with every file of a user who is no superuser', async () => {
+        const lab = uploadLab({ contentPath: DEB_PATH });
+        server.use(...lab.handlers);
+
+        await run({
+          superuser: false,
+          fields: { distribution: 'testing', component: 'contrib' },
+        });
+
+        expect(lab.creates.map(({ fields }) => fields)).toStrictEqual([
+          {
+            repository: REPOSITORY,
+            distribution: 'testing',
+            component: 'contrib',
+          },
+          {
+            repository: REPOSITORY,
+            distribution: 'testing',
+            component: 'contrib',
+          },
+        ]);
+      });
+
+      it('sends the plugin fields with a file that goes through an upload in chunks', async () => {
+        const lab = uploadLab({ contentPath: DEB_PATH });
+        server.use(...lab.handlers);
+
+        await uploadFiles({
+          items: [{ file: fileOf(9 * MIB, 'big.deb') }],
+          contentEntity: debPackage,
+          repository: REPOSITORY,
+          repositoryEntity: fileRepository,
+          superuser: true,
+          mayChunk: true,
+          waitForTask: wait,
+          fields: { distribution: 'stable', component: 'main' },
+          oneVersionPerFile: true,
+        });
+
+        expect(lab.creates).toHaveLength(1);
+        expect(lab.creates[0]?.fields).toStrictEqual({
+          repository: REPOSITORY,
+          distribution: 'stable',
+          component: 'main',
+          upload: lab.uploads[0]?.href,
+        });
+      });
+
+      it('keeps the one version of a superuser when the plugin does not ask for one per file', async () => {
+        const lab = uploadLab();
+        server.use(...lab.handlers);
+
+        const { add } = await uploadFiles({
+          items: itemsOf(names),
+          contentEntity: fileContent,
+          repository: REPOSITORY,
+          repositoryEntity: fileRepository,
+          superuser: true,
+          mayChunk: true,
+          waitForTask: wait,
+        });
+
+        expect(add?.kind).toBe('started');
+        expect(lab.modifies).toHaveLength(1);
+        expect(lab.creates.every(({ fields }) => !fields['repository'])).toBe(
+          true,
+        );
+      });
+    });
+
     describe('the content create of each plugin', () => {
       const REPO =
         '/pulp/api/v3/repositories/x/y/00000000-0000-4000-8000-0000000000b1/';

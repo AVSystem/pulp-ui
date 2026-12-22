@@ -206,6 +206,26 @@ describe(
       ).toBeVisible();
     });
 
+    it('opens the upload dialog with the distribution and component of a deb upload', async () => {
+      const repository = serveRepository();
+      server.use(
+        servePackages([row(1)], repository.latest_version_href as string)
+          .handler,
+      );
+      const { user } = render('/deb/repositories/baseos/content');
+
+      await within(await table()).findByText('pkg-001');
+      await user.click(screen.getByRole('button', { name: 'Upload' }));
+
+      const dialog = await screen.findByRole('dialog');
+      expect(
+        within(dialog).getByRole('textbox', { name: 'Distribution' }),
+      ).toHaveValue('stable');
+      expect(
+        within(dialog).getByRole('textbox', { name: 'Component' }),
+      ).toHaveValue('main');
+    });
+
     it('is a tab of the repository, at its own address', async () => {
       const repository = serveRepository();
       server.use(

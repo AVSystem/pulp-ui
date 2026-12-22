@@ -104,6 +104,8 @@ function render({ plugin = 'file', user = ADMIN, retain = null }: Setup = {}) {
       <PermissionsKnown>
         <WatchedTasksProvider>
           <UploadDialog
+            plugin={plugin}
+            descriptor={descriptor}
             repository={repository}
             entity={descriptor.repository.entity}
             types={types}
@@ -577,27 +579,24 @@ describe(
     });
 
     describe('the plugins that upload besides file', () => {
-      it.each(['deb', 'rpm'] as const)(
-        'asks for no path for %s and sends none, the server finds it in the package',
-        async (plugin) => {
-          const lab = uploadLab({ contentPath: CONTENT_PATH[plugin] });
-          server.use(...lab.handlers);
-          const { user, repository } = render({ plugin, user: EDITOR });
-          const dialog = await choose(user, fileOf('tool_1.0_all.pkg'));
+      it('asks for no path for rpm and sends none, the server finds it in the package', async () => {
+        const lab = uploadLab({ contentPath: CONTENT_PATH.rpm });
+        server.use(...lab.handlers);
+        const { user, repository } = render({ plugin: 'rpm', user: EDITOR });
+        const dialog = await choose(user, fileOf('tool_1.0_all.pkg'));
 
-          expect(within(dialog).queryByText('Relative path')).toBeNull();
-          expect(within(dialog).queryByRole('textbox')).toBeNull();
+        expect(within(dialog).queryByText('Relative path')).toBeNull();
+        expect(within(dialog).queryByRole('textbox')).toBeNull();
 
-          await user.click(upload(dialog));
+        await user.click(upload(dialog));
 
-          expect(
-            await within(rowOf(dialog, 'tool_1.0_all.pkg')).findByText('Added'),
-          ).toBeVisible();
-          expect(lab.creates.map(({ fields }) => fields)).toStrictEqual([
-            { repository: repository.pulp_href },
-          ]);
-        },
-      );
+        expect(
+          await within(rowOf(dialog, 'tool_1.0_all.pkg')).findByText('Added'),
+        ).toBeVisible();
+        expect(lab.creates.map(({ fields }) => fields)).toStrictEqual([
+          { repository: repository.pulp_href },
+        ]);
+      });
 
       it('shows the file name as the fixed path for python and sends it', async () => {
         const lab = uploadLab({ contentPath: CONTENT_PATH.python });
@@ -630,7 +629,7 @@ describe(
         ]);
       });
 
-      it.each(['deb', 'rpm', 'python'] as const)(
+      it.each(['rpm', 'python'] as const)(
         'says for %s that every file makes a version of its own when the user is no administrator',
         async (plugin) => {
           const { user } = render({ plugin, user: EDITOR });
@@ -657,6 +656,161 @@ describe(
         ).toBeVisible();
         expect(lab.modifies).toHaveLength(1);
         expect(lab.modifies[0]?.href).toBe(`${repository.pulp_href}modify/`);
+      });
+    });
+
+    describe('the distribution and component of a deb upload', () => {
+      const NOTE = 'Each file is added in a version of its own';
+      const distribution = (dialog: HTMLElement) =>
+        within(dialog).getByRole('textbox', { name: 'Distribution' });
+      const component = (dialog: HTMLElement) =>
+        within(dialog).getByRole('textbox', { name: 'Component' });
+
+      it('offers Distribution and Component, starting at stable and main, and asks for no path', async () => {
+        const { user } = render({ plugin: 'deb' });
+        const dialog = await choose(user, fileOf('tool_1.0_all.deb'));
+
+        expect(distribution(dialog)).toHaveValue('stable');
+        expect(component(dialog)).toHaveValue('main');
+        expect(within(dialog).queryByText('Relative path')).toBeNull();
+        expect(
+          within(dialog).getByText(/also called suite/),
+        ).toBeVisible();
+      });
+
+      it('shows the fields before a file is chosen', async () => {
+        render({ plugin: 'deb' });
+        const dialog = await screen.findByRole('dialog');
+
+        expect(distribution(dialog)).toHaveValue('stable');
+        expect(upload(dialog)).toBeDisabled();
+      });
+
+      it('creates every file of an administrator with the repository, distribution and component, one version each, and sends no modify request', async () => {
+        const lab = uploadLab({ contentPath: CONTENT_PATH.deb });
+        server.use(...lab.handlers);
+        const { user, repository } = render({ plugin: 'deb' });
+        const dialog = await choose(user, fileOf('a.deb'), fileOf('b.deb'));
+
+        expect(within(dialog).getByText(NOTE)).toBeVisible();
+        expect(
+          within(dialog).getByText(
+            /records the distribution and component only when a package is added to the repository as it is created/,
+          ),
+        ).toBeVisible();
+        expect(
+          within(dialog).queryByText(
+            'All files are added in one new repository version',
+          ),
+        ).toBeNull();
+
+        await user.click(upload(dialog));
+
+        expect(
+          await within(rowOf(dialog, 'a.deb')).findByText('Added'),
+        ).toBeVisible();
+        expect(within(rowOf(dialog, 'b.deb')).getByText('Added')).toBeVisible();
+        expect(lab.creates.map(({ fields }) => fields)).toStrictEqual([
+          {
+            repository: repository.pulp_href,
+            distribution: 'stable',
+            component: 'main',
+          },
+          {
+            repository: repository.pulp_href,
+            distribution: 'stable',
+            component: 'main',
+          },
+        ]);
+        expect(lab.modifies).toHaveLength(0);
+      });
+
+      it('sends the values the user typed with every file', async () => {
+        const lab = uploadLab({ contentPath: CONTENT_PATH.deb });
+        server.use(...lab.handlers);
+        const { user, repository } = render({ plugin: 'deb', user: EDITOR });
+        const dialog = await choose(user, fileOf('a.deb'), fileOf('b.deb'));
+
+        await user.clear(distribution(dialog));
+        await user.type(distribution(dialog), 'testing');
+        await user.clear(component(dialog));
+        await user.type(component(dialog), 'contrib');
+        await user.click(upload(dialog));
+
+        expect(
+          await within(rowOf(dialog, 'b.deb')).findByText('Added'),
+        ).toBeVisible();
+        expect(lab.creates.map(({ fields }) => fields)).toStrictEqual([
+          {
+            repository: repository.pulp_href,
+            distribution: 'testing',
+            component: 'contrib',
+          },
+          {
+            repository: repository.pulp_href,
+            distribution: 'testing',
+            component: 'contrib',
+          },
+        ]);
+      });
+
+      it.each([
+        ['Distribution', 'Distribution is required.'],
+        ['Component', 'Component is required.'],
+      ])(
+        'blocks the upload with a message when %s is emptied',
+        async (name, message) => {
+          const { user } = render({ plugin: 'deb' });
+          const dialog = await choose(user, fileOf('a.deb'));
+          expect(upload(dialog)).toBeEnabled();
+
+          await user.clear(within(dialog).getByRole('textbox', { name }));
+
+          expect(upload(dialog)).toBeDisabled();
+          expect(within(dialog).getByText(message)).toBeVisible();
+        },
+      );
+
+      it('blocks the upload for a value of spaces only', async () => {
+        const { user } = render({ plugin: 'deb' });
+        const dialog = await choose(user, fileOf('a.deb'));
+
+        await user.clear(distribution(dialog));
+        await user.type(distribution(dialog), '   ');
+
+        expect(upload(dialog)).toBeDisabled();
+      });
+
+      it('sends the trimmed value', async () => {
+        const lab = uploadLab({ contentPath: CONTENT_PATH.deb });
+        server.use(...lab.handlers);
+        const { user } = render({ plugin: 'deb' });
+        const dialog = await choose(user, fileOf('a.deb'));
+
+        await user.clear(component(dialog));
+        await user.type(component(dialog), '  non-free ');
+        await user.click(upload(dialog));
+
+        expect(
+          await within(rowOf(dialog, 'a.deb')).findByText('Added'),
+        ).toBeVisible();
+        expect(lab.creates[0]?.fields['component']).toBe('non-free');
+      });
+
+      it('warns that older versions are pushed out when the repository keeps a limited number, for an administrator too', async () => {
+        const { user } = render({ plugin: 'deb', retain: 3 });
+        const dialog = await choose(user, fileOf('a.deb'), fileOf('b.deb'));
+
+        expect(
+          within(dialog).getByText('Older versions may be removed'),
+        ).toBeVisible();
+      });
+
+      it('gives no field to the plugins that declare none', async () => {
+        const { user } = render({ plugin: 'rpm' });
+        const dialog = await choose(user, fileOf('a.rpm'));
+
+        expect(within(dialog).queryByText('Distribution')).toBeNull();
       });
     });
 
