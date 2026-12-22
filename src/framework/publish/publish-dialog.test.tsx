@@ -512,6 +512,173 @@ describe(
 );
 
 describe(
+  'Integration: the apt options of a deb publish dialog',
+  { tags: ['integration'] },
+  () => {
+    const layoutSelect = () => screen.getByLabelText('Layout');
+    const legacySwitch = () =>
+      screen.getByRole('switch', {
+        name: /Publish a Release file for each component and architecture/,
+      });
+    const upstreamSwitch = () =>
+      screen.getByRole('switch', {
+        name: /Publish the release fields of the upstream repository/,
+      });
+
+    beforeEach(() => {
+      serveServing('deb', [], []);
+      server.use(signingServiceListHandler([]).handler);
+    });
+
+    const aptLab = (overrides = {}) =>
+      servePublishLab({
+        repository: pluginRepository('deb', {
+          name: 'apt-tools',
+          signing_service: null,
+          publish_upstream_release_fields: true,
+          ...overrides,
+        }),
+        segment: 'deb/apt',
+        also: ['deb/verbatim'],
+      });
+
+    it('starts at the server defaults and sends the repository, the signing service and the upstream release fields', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      expect(layoutSelect()).toHaveValue('nested_alphabetically');
+      expect(
+        within(layoutSelect())
+          .getAllByRole('option')
+          .map((option) => option.textContent),
+      ).toEqual(['By name', 'By digest', 'By name and by digest']);
+      expect(legacySwitch()).not.toBeChecked();
+      expect(upstreamSwitch()).toBeChecked();
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: null,
+        publish_upstream_release_fields: true,
+      });
+    });
+
+    it('sends the layout only while it differs from by name', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await user.selectOptions(layoutSelect(), 'nested_by_digest');
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: null,
+        publish_upstream_release_fields: true,
+        layout: 'nested_by_digest',
+      });
+    });
+
+    it('leaves the layout out again when it is set back to by name', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await user.selectOptions(layoutSelect(), 'nested_by_both');
+      await user.selectOptions(layoutSelect(), 'nested_alphabetically');
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: null,
+        publish_upstream_release_fields: true,
+      });
+    });
+
+    it('sends the legacy release files only while they are on', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await user.click(legacySwitch());
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: null,
+        publish_upstream_release_fields: true,
+        publish_legacy_release_files: true,
+      });
+    });
+
+    it('sends nothing about legacy release files when the switch is turned on and off again', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await user.click(legacySwitch());
+      await user.click(legacySwitch());
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).not.toHaveProperty(
+        'publish_legacy_release_files',
+      );
+    });
+
+    it('starts the upstream release fields at the repository setting and sends false when the repository has them off', async () => {
+      const lab = aptLab({ publish_upstream_release_fields: false });
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      expect(upstreamSwitch()).not.toBeChecked();
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: null,
+        publish_upstream_release_fields: false,
+      });
+    });
+
+    it('sends the upstream release fields as chosen for this publication', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await user.click(upstreamSwitch());
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: null,
+        publish_upstream_release_fields: false,
+      });
+    });
+
+    it('treats a repository that states no upstream release fields as having them on', () => {
+      const lab = aptLab({ publish_upstream_release_fields: undefined });
+      renderDialog(lab, { descriptor: debDescriptor });
+
+      expect(upstreamSwitch()).toBeChecked();
+    });
+
+    it('offers none of the apt options for a verbatim publication', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await user.selectOptions(
+        screen.getByLabelText('Publication type'),
+        'verbatim',
+      );
+
+      expect(screen.queryByLabelText('Layout')).toBeNull();
+      expect(screen.queryByRole('switch')).toBeNull();
+    });
+  },
+);
+
+describe(
   'Integration: the signing service of a deb publication',
   { tags: ['integration'] },
   () => {

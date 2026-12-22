@@ -348,6 +348,66 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
   describe('the publication types', () => {
     const { publication } = descriptor;
 
+    describe('the apt options', () => {
+      const option = (name: string) =>
+        publication?.options?.find((each) => each.name === name);
+
+      it('lists the modes, then the layout, the legacy release files, the upstream release fields and the signing service', () => {
+        expect(publication?.options?.map(({ name }) => name)).toEqual([
+          'simple',
+          'structured',
+          'layout',
+          'publish_legacy_release_files',
+          'publish_upstream_release_fields',
+          'signing_service',
+        ]);
+      });
+
+      it('starts the layout at the server default and offers the three layouts the server knows', () => {
+        const layout = option('layout');
+
+        expect(layout?.kind).toBe('select');
+        expect(layout?.initial({} as never)).toBe('nested_alphabetically');
+        expect(
+          layout?.options?.map(({ value, label }) => [value, text(label)]),
+        ).toEqual([
+          ['nested_alphabetically', 'By name'],
+          ['nested_by_digest', 'By digest'],
+          ['nested_by_both', 'By name and by digest'],
+        ]);
+        expect(layout?.alwaysSend).toBeUndefined();
+      });
+
+      it('starts the legacy release files off, as the server does', () => {
+        const legacy = option('publish_legacy_release_files');
+
+        expect(legacy?.kind).toBe('boolean');
+        expect(legacy?.initial({} as never)).toBe(false);
+        expect(legacy?.alwaysSend).toBeUndefined();
+      });
+
+      it('starts the upstream release fields at the repository setting, on when it states none, and always sends them', () => {
+        const upstream = option('publish_upstream_release_fields');
+
+        expect(upstream?.kind).toBe('boolean');
+        expect(upstream?.alwaysSend).toBe(true);
+        expect(
+          upstream?.start?.({
+            ...DEB_REPOSITORY,
+            publish_upstream_release_fields: false,
+          } as never),
+        ).toBe(false);
+        expect(upstream?.start?.(DEB_REPOSITORY as never)).toBe(true);
+        expect(
+          upstream?.start?.({
+            ...DEB_REPOSITORY,
+            publish_upstream_release_fields: undefined,
+          } as never),
+        ).toBe(true);
+        expect(upstream?.initial({} as never)).toBe(true);
+      });
+    });
+
     it('declares apt first, which uses the options of the publication, and verbatim, which has none', () => {
       expect(publication?.variants?.map(({ id }) => id)).toEqual([
         'apt',
