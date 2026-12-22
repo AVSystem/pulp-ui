@@ -236,3 +236,82 @@ describe(
     });
   },
 );
+
+describe(
+  'Unit: values of the server that an apt snippet must not write',
+  { tags: ['unit'] },
+  () => {
+    const HOSTILE = [
+      'stable\nX-Evil: 1',
+      'a b',
+      '$(id)',
+      'ma"in',
+      "ma'in",
+      'main;id',
+      '',
+    ];
+
+    it('replaces a suite or component outside letters, digits and . _ + ~ / - and counts what it left out', async () => {
+      publishes({});
+      releaseComponentsOfVersion.mockResolvedValue({
+        count: 4,
+        next: null,
+        previous: null,
+        results: [
+          component('stable', 'main'),
+          component('stable', 'ma"in'),
+          component('a b', 'main'),
+          component('updates/main', 'c++'),
+        ],
+      });
+
+      const facts = await aptFacts(served(APT));
+
+      expect(facts.suites).toEqual([
+        { name: 'stable', components: ['main', null] },
+        { name: null, components: ['main'] },
+        { name: 'updates/main', components: ['c++'] },
+      ]);
+      expect(facts.dropped).toBe(2);
+    });
+
+    it('never keeps a hostile release name of a verbatim publication', async () => {
+      releaseFileDistributionsOfVersion.mockResolvedValue(HOSTILE);
+
+      const facts = await aptFacts(served(VERBATIM));
+
+      expect(JSON.stringify(facts)).not.toMatch(/X-Evil|\$\(|;id|a b/);
+      expect(facts.dropped).toBe(HOSTILE.length);
+      expect(facts.suites.every(({ name }) => name === null)).toBe(true);
+    });
+
+    const block = (body: string) =>
+      `-----BEGIN PGP PUBLIC KEY BLOCK-----\n\n${body}\n-----END PGP PUBLIC KEY BLOCK-----`;
+
+    it.each([
+      ['text before the block', `echo hi\n${block('AA')}`],
+      ['text after the block', `${block('AA')}\necho hi`],
+      ['a second block', `${block('AA')}\n${block('BB')}`],
+      ['a line that ends the heredoc', block('AA\nPULP_UI_KEY_END\nid')],
+      ['a control character', block('AA\u0007')],
+      ['a line that starts with a dash', block('AA\n-x')],
+    ])('leaves a key out that holds %s', async (_name, key) => {
+      publishes({ signing_service: SERVICE });
+      publicKeyOf.mockResolvedValue(key);
+
+      const facts = await aptFacts(served(APT));
+
+      expect(facts.signed).toBe(true);
+      expect(facts.keyText).toBeNull();
+    });
+
+    it('keeps one armored block as it is', async () => {
+      publishes({ signing_service: SERVICE });
+      publicKeyOf.mockResolvedValue(`${block('AA')}\n`);
+
+      const facts = await aptFacts(served(APT));
+
+      expect(facts.keyText).toBe(block('AA'));
+    });
+  },
+);

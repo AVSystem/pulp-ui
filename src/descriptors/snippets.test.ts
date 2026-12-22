@@ -304,6 +304,124 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
     });
   });
 
+  describe('stanzas, lines and hostile facts', () => {
+    const facts = (over: Record<string, unknown> = {}) => ({
+      suites: [
+        { name: 'stable', components: ['main', 'contrib'] },
+        { name: 'testing', components: ['main', 'contrib'] },
+      ],
+      signed: true,
+      keyText: null,
+      dropped: 0,
+      ...over,
+    });
+    const text = (id: string, input: SnippetInput) =>
+      find(debSnippets, id).build(input);
+    const NOTE =
+      'A suite or component name the snippet cannot write safely was left out';
+
+    it('writes one stanza for suites with the same components and one line for each suite', () => {
+      const input = deb({ facts: facts() });
+
+      expect(text('sources', input)).toContain('Suites: stable testing');
+      expect(text('sources', input).match(/^Types: deb$/gm)).toHaveLength(1);
+      expect(
+        text('apt-line', input)
+          .split('\n')
+          .filter((line) => line.startsWith('deb ')),
+      ).toEqual([
+        `deb [signed-by=/etc/apt/keyrings/cust-1.asc] ${DEB_URL} stable main contrib`,
+        `deb [signed-by=/etc/apt/keyrings/cust-1.asc] ${DEB_URL} testing main contrib`,
+      ]);
+    });
+
+    it('writes one stanza for each suite when the components differ', () => {
+      const input = deb({
+        facts: facts({
+          suites: [
+            { name: 'stable', components: ['main', 'contrib'] },
+            { name: 'testing', components: ['main'] },
+          ],
+        }),
+      });
+
+      expect(text('sources', input).split('\n\n')).toHaveLength(2);
+      expect(text('sources', input)).toContain(
+        'Suites: stable\nComponents: main contrib',
+      );
+      expect(text('sources', input)).toContain(
+        'Suites: testing\nComponents: main',
+      );
+    });
+
+    it.each(['stable\nX-Evil: 1', 'a b', '$(id)', ''])(
+      'never writes the suite %j and says it was left out',
+      (name) => {
+        const input = deb({
+          facts: facts({ suites: [{ name, components: ['main'] }] }),
+        });
+
+        for (const id of ['sources', 'apt-line']) {
+          const written = text(id, input);
+
+          expect(written).not.toContain(name === '' ? '$$' : name);
+          expect(written).not.toMatch(/X-Evil|\$\(id\)/);
+          expect(written).toContain('<suite>');
+          expect(written).toContain(NOTE);
+        }
+      },
+    );
+
+    it.each(['ma"in', "ma'in", 'a b', 'x\ny', '$(id)'])(
+      'never writes the component %j and says it was left out',
+      (component) => {
+        const input = deb({
+          facts: facts({
+            suites: [{ name: 'stable', components: ['main', component] }],
+          }),
+        });
+
+        for (const id of ['sources', 'apt-line']) {
+          const written = text(id, input);
+
+          expect(written).not.toContain(component);
+          expect(written).toContain('main <component>');
+          expect(written).toContain(NOTE);
+        }
+      },
+    );
+
+    it('says so when the facts report names they left out', () => {
+      const input = deb({ facts: facts({ dropped: 1 }) });
+
+      expect(text('sources', input)).toContain(NOTE);
+    });
+
+    it.each([
+      [
+        'text around it',
+        'echo hi\n-----BEGIN PGP PUBLIC KEY BLOCK-----\nAA\n-----END PGP PUBLIC KEY BLOCK-----',
+      ],
+      [
+        'the heredoc terminator',
+        '-----BEGIN PGP PUBLIC KEY BLOCK-----\nAA\nPULP_UI_KEY_END\nid\n-----END PGP PUBLIC KEY BLOCK-----',
+      ],
+      ['a line break only', '\n\n'],
+    ])(
+      'writes the key placeholder line instead of a key with %s',
+      (_name, keyText) => {
+        const input = deb({ facts: facts({ keyText }) });
+
+        const written = text('signing-key', input);
+
+        expect(written).toContain("'<signing-key-url>'");
+        expect(written).not.toContain('<<');
+        expect(written).not.toContain('echo hi');
+        expect(written).not.toContain('id\n');
+      },
+    );
+  });
+
   describe('with hostile values', () => {
     it('refuses a name or address with a line break, which would add a field to the file', () => {
       expect(() =>
