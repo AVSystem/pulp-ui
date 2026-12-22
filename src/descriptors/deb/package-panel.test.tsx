@@ -1,10 +1,23 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppContextProvider } from 'src/app-context';
 import { isDebPackageHref } from 'src/entities/deb/package';
-import { listOf, projectedBy, readOf } from 'src/test-utils/pulp';
+import type { RepositoryBase } from 'src/entities/plugin/model';
+import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
+import {
+  distribution,
+  distributionListHandler,
+  listOf,
+  pluginPublication,
+  pluginRepository,
+  projectedBy,
+  publicationListHandler,
+  readOf,
+} from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
+import descriptor from './descriptor';
 import { PackagePanel } from './package-panel';
 
 // The side panel of one deb package: the package read by its address and shown
@@ -130,6 +143,7 @@ describe(
         'Depends',
         'Description',
         'SHA256',
+        'Download',
       ]);
       const value = valueOf;
       expect(value('Package')).toHaveTextContent('zz-synth-tool');
@@ -224,6 +238,7 @@ describe(
         'Auto-Built-Package',
         'Description',
         'SHA256',
+        'Download',
       ]);
     });
 
@@ -392,6 +407,7 @@ describe(
         'SHA256',
         'Labels',
         'Release / component',
+        'Download',
       ]);
       expect(valueOf('SHA256')).toHaveTextContent('ab'.repeat(32));
       expect(valueOf('Labels')).toHaveTextContent('team: ops');
@@ -487,6 +503,325 @@ describe(
       await user.click(row);
 
       expect(await screen.findByText('stable/main')).toBeVisible();
+    });
+  },
+);
+
+describe(
+  'Integration: the paths and the download link of a deb package',
+  { tags: ['integration'] },
+  () => {
+    const API = '/pulp/api/v3';
+    const RELEASE_COMPONENTS = `${API}/content/deb/release_components/`;
+    const APT_PUBLICATIONS = `${API}/publications/deb/apt/`;
+    const FILE = 'zz-synth-tool_1.4.2-1_amd64.deb';
+    const REPOSITORY = pluginRepository('deb', { name: 'zz-synth-apt' });
+    const SERVED_VERSION = `${REPOSITORY.pulp_href}versions/2/`;
+    const OTHER_VERSION = `${REPOSITORY.pulp_href}versions/1/`;
+    const STABLE = `${RELEASE_COMPONENTS}00000000-0000-4000-8000-0000000000b1/`;
+    const TESTING = `${RELEASE_COMPONENTS}00000000-0000-4000-8000-0000000000b2/`;
+    const BASE_URL = 'https://pulp.example/pulp/content/zz-synth-tool-repo/';
+    const SHA = 'ab'.repeat(32);
+
+    let permissions: { stop: () => void };
+
+    beforeEach(() => {
+      permissions = servePermissions({ id: 7, isStaff: true });
+    });
+
+    afterEach(() => {
+      permissions.stop();
+    });
+
+    interface Setup {
+      // the repository version the served publication was made from
+      served?: string;
+      layout?: string | null;
+      simple?: boolean;
+      // the packages of each version
+      versions?: Record<string, string[]>;
+      // the packages of each release component of the served version
+      members?: Record<string, string[]>;
+      distributions?: Partial<ReturnType<typeof distribution>>[];
+    }
+
+    // A server with one repository, the distributions that serve it, the
+    // publication they serve and what that version holds. Answers the reads of
+    // the panel and records them.
+    function serve({
+      served = SERVED_VERSION,
+      layout = 'nested_alphabetically',
+      simple = false,
+      versions = { [SERVED_VERSION]: [hrefOf(1)] },
+      members = { [STABLE]: [hrefOf(1)] },
+      distributions = [{}],
+    }: Setup = {}) {
+      const publication = pluginPublication('deb', {
+        repository: REPOSITORY.pulp_href,
+        repository_version: served,
+      });
+      const aptReads: URLSearchParams[] = [];
+      const memberships: URLSearchParams[] = [];
+      const componentReads: URLSearchParams[] = [];
+
+      server.use(
+        distributionListHandler(
+          'deb',
+          distributions.map((overrides, position) =>
+            distribution({
+              name: `zz-synth-dist-${position}`,
+              base_path: `zz-synth-tool-repo${position === 0 ? '' : position}`,
+              repository: REPOSITORY.pulp_href,
+              ...overrides,
+            }),
+          ),
+        ).handler,
+        publicationListHandler('deb', [publication]).handler,
+        http.get(`*${APT_PUBLICATIONS}:id/`, ({ request }) => {
+          const url = new URL(request.url);
+          aptReads.push(new URLSearchParams(url.searchParams));
+
+          return url.pathname === publication.pulp_href
+            ? HttpResponse.json(
+                projectedBy(
+                  { ...publication, layout, simple, structured: !simple },
+                  url.searchParams,
+                ),
+              )
+            : HttpResponse.json({ detail: 'Not found.' }, { status: 404 });
+        }),
+        http.get(`*${RELEASE_COMPONENTS}`, ({ request }) => {
+          const { searchParams } = new URL(request.url);
+          componentReads.push(new URLSearchParams(searchParams));
+          const results =
+            searchParams.get('repository_version') === served
+              ? [
+                  {
+                    pulp_href: STABLE,
+                    distribution: 'stable',
+                    component: 'main',
+                  },
+                  {
+                    pulp_href: TESTING,
+                    distribution: 'testing',
+                    component: 'contrib',
+                  },
+                ]
+              : [];
+
+          return HttpResponse.json({
+            count: results.length,
+            next: null,
+            previous: null,
+            results,
+          });
+        }),
+        http.get(`*${PACKAGES}`, ({ request }) => {
+          const url = new URL(request.url);
+          const query = new URLSearchParams(url.searchParams);
+          const asked = (query.get('pulp_href__in') ?? '')
+            .split(',')
+            .filter(Boolean);
+          const component = query.get('release_component');
+          let found: string[];
+
+          if (component) {
+            found = (members[component.split(',')[0] as string] ?? []).filter(
+              (each) => asked.includes(each),
+            );
+          } else {
+            memberships.push(query);
+            found = (
+              versions[query.get('repository_version') ?? ''] ?? []
+            ).filter((each) => asked.includes(each));
+          }
+
+          return HttpResponse.json({
+            count: found.length,
+            next: null,
+            previous: null,
+            results: found.map((pulp_href) => ({ pulp_href })),
+          });
+        }),
+      );
+
+      return { publication, aptReads, memberships, componentReads };
+    }
+
+    function renderScoped(
+      overrides: Record<string, unknown> = {},
+      { version = OTHER_VERSION }: { version?: string } = {},
+    ) {
+      server.use(
+        readOf(PACKAGES, [
+          full({
+            relative_path: FILE,
+            sha256: SHA,
+            package: 'zz-synth-tool',
+            ...overrides,
+          }),
+        ]).handler,
+      );
+
+      return renderWithProviders(
+        <AppContextProvider>
+          <PermissionsKnown>
+            <PackagePanel
+              href={hrefOf(1)}
+              version={version}
+              section='present'
+              repository={
+                {
+                  ...REPOSITORY,
+                  latest_version_href: SERVED_VERSION,
+                } as unknown as RepositoryBase
+              }
+              plugin='deb'
+              descriptor={descriptor}
+              close={close}
+            />
+          </PermissionsKnown>
+        </AppContextProvider>,
+      );
+    }
+
+    const termsOf = () =>
+      screen.getAllByRole('term').map((term) => term.textContent?.trim());
+
+    it('shows the upstream path of the package after the release components, where it is', async () => {
+      server.use(readOf(PACKAGES, [full({ relative_path: FILE })]).handler);
+      renderPanel(hrefOf(1));
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+
+      expect(termsOf()).toContain('Upstream path');
+      expect(valueOf('Upstream path')).toHaveTextContent(FILE);
+      expect(termsOf().indexOf('Upstream path')).toBe(
+        termsOf().indexOf('SHA256') + 1,
+      );
+    });
+
+    it('leaves out the upstream path when the package has none', async () => {
+      server.use(readOf(PACKAGES, [full()]).handler);
+      renderPanel(hrefOf(1));
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+
+      expect(termsOf()).not.toContain('Upstream path');
+    });
+
+    it('asks to open the package from a repository when the list is not about one', async () => {
+      server.use(readOf(PACKAGES, [full({ relative_path: FILE })]).handler);
+      renderPanel(hrefOf(1));
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+
+      expect(valueOf('Download')).toHaveTextContent(
+        'Open the package from a repository to get a download link',
+      );
+      expect(termsOf()).not.toContain('Published path');
+      expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it('shows the published path of each release component and a download link of a public distribution', async () => {
+      serve({ members: { [STABLE]: [hrefOf(1)], [TESTING]: [hrefOf(1)] } });
+      renderScoped();
+
+      const link = await screen.findByRole('link', { name: FILE });
+
+      expect(valueOf('Published path').textContent).toBe(
+        `pool/contrib/z/zz-synth-tool/${FILE}\npool/main/z/zz-synth-tool/${FILE}`,
+      );
+      expect(link).toHaveAttribute(
+        'href',
+        `${BASE_URL}pool/contrib/z/zz-synth-tool/${FILE}`,
+      );
+      expect(link).toHaveAttribute('download');
+      expect(valueOf('Download')).toContainElement(link);
+      // after the upstream path, which the plan names first
+      expect(termsOf().slice(-3)).toEqual([
+        'Upstream path',
+        'Published path',
+        'Download',
+      ]);
+      expect(valueOf('Upstream path')).toHaveTextContent(FILE);
+    });
+
+    it('puts the file under by-digest for a layout by digest', async () => {
+      serve({ layout: 'nested_by_both' });
+      renderScoped();
+
+      const link = await screen.findByRole('link', { name: FILE });
+
+      expect(valueOf('Published path').textContent).toBe(
+        `pool/main/z/zz-synth-tool/by-digest/ababab-${FILE}`,
+      );
+      expect(link).toHaveAttribute(
+        'href',
+        `${BASE_URL}pool/main/z/zz-synth-tool/by-digest/ababab-${FILE}`,
+      );
+    });
+
+    it('uses the component all for a simple publication, without reading release components', async () => {
+      const { componentReads } = serve({ simple: true });
+      renderScoped();
+
+      const link = await screen.findByRole('link', { name: FILE });
+
+      expect(valueOf('Published path').textContent).toBe(
+        `pool/all/z/zz-synth-tool/${FILE}`,
+      );
+      expect(link).toHaveAttribute(
+        'href',
+        `${BASE_URL}pool/all/z/zz-synth-tool/${FILE}`,
+      );
+      expect(componentReads).toHaveLength(0);
+    });
+
+    it('reads each served apt publication once, narrowed, and the membership of the package once', async () => {
+      const { aptReads, memberships } = serve();
+      renderScoped();
+
+      await screen.findByRole('link', { name: FILE });
+
+      expect(aptReads).toHaveLength(1);
+      expect(
+        (aptReads[0] as URLSearchParams)
+          .getAll('fields')
+          .flatMap((field) => field.split(','))
+          .sort(),
+      ).toEqual(['layout', 'repository_version', 'simple']);
+      expect(memberships).toHaveLength(1);
+      const membership = memberships[0] as URLSearchParams;
+      expect(Object.fromEntries(membership.entries())).toEqual({
+        repository_version: SERVED_VERSION,
+        pulp_href__in: hrefOf(1),
+        fields: 'pulp_href',
+      });
+    });
+
+    it('offers no link for a version the distribution does not serve, whatever version the list shows', async () => {
+      serve({
+        versions: { [OTHER_VERSION]: [hrefOf(1)], [SERVED_VERSION]: [] },
+      });
+      renderScoped({}, { version: OTHER_VERSION });
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+      await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+
+      expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it('never builds the link from the upstream path alone', async () => {
+      serve({ versions: { [SERVED_VERSION]: [] } });
+      renderScoped({
+        relative_path: 'upstream/dir/zz-synth-tool_1.4.2-1_amd64.deb',
+      });
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(document.body.innerHTML).not.toContain(`${BASE_URL}upstream/dir`);
     });
   },
 );
