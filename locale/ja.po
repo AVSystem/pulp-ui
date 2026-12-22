@@ -93,7 +93,7 @@ msgstr "{0} (コンテンツガードで保護)"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "{absent, plural, one {# name is not in this version.} other {# names are not in this version.}}"
-msgstr ""
+msgstr "{absent, plural, one {# 個の名前がこのバージョンにありません。} other {# 個の名前がこのバージョンにありません。}}"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{added} of {total} files added"
@@ -133,7 +133,7 @@ msgstr "{count, plural, one {実行中のタスク: # 件} other {実行中の�
 
 #: src/framework/content/copy-dialog.tsx
 msgid "{count, plural, one {Copy # selected item from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.} other {Copy # selected items from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.}}"
-msgstr ""
+msgstr "{count, plural, one {「{sourceName}」から選択した # 個のアイテムを別のリポジトリーにコピーします。コピー先には、現在の内容とコピーする内容を含む新しい最新バージョンが作成されます。} other {「{sourceName}」から選択した # 個のアイテムを別のリポジトリーにコピーします。コピー先には、現在の内容とコピーする内容を含む新しい最新バージョンが作成されます。}}"
 
 #: src/components/numeric-label.tsx
 #~ msgid "{count, plural, one {Dependency} other {Dependencies}}"
@@ -229,7 +229,7 @@ msgstr "{label} が完了しました。"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{label} is required."
-msgstr ""
+msgstr "{label}は必須です。"
 
 #: src/framework/watched-tasks.tsx
 msgid "{label} was canceled."
@@ -309,7 +309,7 @@ msgstr "{retained, plural, one {このリポジトリーは最新のバージョ
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "{skipped, plural, one {# name was not checked: the hint looks for at most {MAX_NAMES} names.} other {# names were not checked: the hint looks for at most {MAX_NAMES} names.}}"
-msgstr ""
+msgstr "{skipped, plural, one {# 個の名前は確認されませんでした。ヒントが探す名前は最大 {MAX_NAMES} 個です。} other {# 個の名前は確認されませんでした。ヒントが探す名前は最大 {MAX_NAMES} 個です。}}"
 
 #: src/components/role-header.tsx
 #~ msgid "{subTitle}"
@@ -335,7 +335,7 @@ msgstr "{total, plural, one {# 件のファイルを追加しました} other {#
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "{total, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{total, plural, one {# 個のアイテムを追加} other {# 個のアイテムを追加}}"
 
 #: src/framework/detail/version-content.tsx
 msgid "{type} added"
@@ -538,7 +538,7 @@ msgstr "ラベルの値に括弧を含めることはできません。"
 
 #: src/framework/detail/content-tab.test.tsx
 msgid "A note."
-msgstr ""
+msgstr "メモ。"
 
 #: src/framework/form/remote-fields.ts
 msgid "A PEM encoded CA certificate used to check the certificate of the server."
@@ -578,7 +578,7 @@ msgstr "表示する権限のないリポジトリー"
 #: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "A structured publication does not publish this package."
-msgstr ""
+msgstr "構造化パブリケーションは、このパッケージをパブリッシュしません。"
 
 #: src/framework/bulk/sync-bulk-dialog.tsx
 msgid "A sync is started for every selected repository that has a remote, with the options below. Each sync runs as a task of its own."
@@ -612,7 +612,7 @@ msgstr "値に括弧を含めることはできません。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
-msgstr ""
+msgstr "逐語パブリケーションは、同期でリポジトリーが保持しているアップストリームの Release ファイルをそのままの状態で再パブリッシュします。ここでは何も署名されず、パブリッシュモードも適用されません。"
 
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
@@ -782,7 +782,7 @@ msgstr "コンテンツの追加または削除"
 #: src/framework/content/copy-dialog.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 msgid "Add packages from another repository"
-msgstr ""
+msgstr "別のリポジトリーからパッケージを追加"
 
 #: src/actions/ansible-remote-create.tsx
 #: src/framework/list/remote-list.tsx
@@ -969,7 +969,7 @@ msgstr "すでに現行バージョン"
 #. placeholder {0}: Array.from(added.values()).join(', ')
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Also copied: {0}"
-msgstr ""
+msgstr "あわせてコピーされたもの: {0}"
 
 #: src/components/render-plugin-doc.tsx
 #~ msgid "Alternative:"
@@ -1147,7 +1147,7 @@ msgstr "APT 認証情報"
 
 #: src/descriptors/deb/snippets.ts
 msgid "APT source line"
-msgstr ""
+msgstr "APT ソース行"
 
 #: src/descriptors/deb/snippets.ts
 msgid "APT sources"
@@ -1392,15 +1392,15 @@ msgstr "一括操作"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By digest"
-msgstr ""
+msgstr "ダイジェストで指定"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By name"
-msgstr ""
+msgstr "名前で指定"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By name and by digest"
-msgstr ""
+msgstr "名前とダイジェストで指定"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -2041,7 +2041,7 @@ msgstr "完了: {when}"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Component"
-msgstr ""
+msgstr "コンポーネント"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
@@ -2262,26 +2262,26 @@ msgstr "CLI 設定のコピー"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copy it too"
-msgstr ""
+msgstr "あわせてコピー"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copy it too: {label}"
-msgstr ""
+msgstr "あわせてコピー: {label}"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
 #: src/framework/content/copy-dialog.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 msgid "Copy of packages to {name}"
-msgstr ""
+msgstr "{name} へのパッケージのコピー"
 
 #: src/descriptors/deb/sha256-cell.tsx
 msgid "Copy the SHA256 checksum"
-msgstr ""
+msgstr "SHA256 チェックサムをコピー"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "Copy to another repository"
-msgstr ""
+msgstr "別のリポジトリーにコピー"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-copy-button.tsx
@@ -2290,7 +2290,7 @@ msgstr "クリップボードにコピーする"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Copy to..."
-msgstr ""
+msgstr "コピー先..."
 
 #: src/components/collection-dropdown.tsx
 #~ msgid "Copy version {version} to repositories"
@@ -2303,7 +2303,7 @@ msgstr "コピー可能な入力"
 #. placeholder {0}: requestErrorText(failure.error)
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copying does not depend on it. Select the packages the copy needs yourself. {0}"
-msgstr ""
+msgstr "コピーはこれに依存しません。コピーに必要なパッケージは自分で選択してください。{0}"
 
 #: src/components/import-console.tsx
 #~ msgid "could not be determined yet"
@@ -2909,7 +2909,7 @@ msgstr "リポジトリー \"{repositoryName}\" のバージョン {number} の�
 #: src/framework/content/add-content-dialog.test.tsx
 #: src/framework/content/copy-dialog.test.tsx
 msgid "Dependencies are not copied: select the packages they need yourself."
-msgstr ""
+msgstr "依存関係はコピーされません。必要なパッケージは自分で選択してください。"
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
@@ -2917,7 +2917,7 @@ msgstr ""
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Dependencies of the selected packages (advice only)"
-msgstr ""
+msgstr "選択したパッケージの依存関係 (参考情報のみ)"
 
 #: src/components/collection-header.tsx
 #~ msgid "Dependent collections"
@@ -3283,7 +3283,7 @@ msgstr "各ファイルがそれぞれ独自のリポジトリーバージョン
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Each file is added in a version of its own"
-msgstr ""
+msgstr "各ファイルはそれぞれ独自のバージョンで追加されます"
 
 #: src/framework/form/labels-field.tsx
 msgid "Each label key can be used once."
@@ -3724,7 +3724,7 @@ msgstr "サイドバーを展開"
 
 #: src/framework/detail/content-tab.test.tsx
 msgid "Extra"
-msgstr ""
+msgstr "追加"
 
 #: src/components/repository-form.tsx
 #: src/descriptors/python/descriptor.tsx
@@ -3781,11 +3781,11 @@ msgstr "リポジトリー \"{repositoryName}\" へのコンテンツの追加�
 #. placeholder {0}: target.name
 #: src/framework/content/copy-dialog.tsx
 msgid "Failed to copy to repository \"{0}\""
-msgstr ""
+msgstr "リポジトリー「{0}」へのコピーに失敗しました"
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Failed to copy to repository \"{repositoryName}\""
-msgstr ""
+msgstr "リポジトリー「{repositoryName}」へのコピーに失敗しました"
 
 #: src/components/role-import-form.tsx
 #: src/components/role-namespace-modal.tsx
@@ -4070,7 +4070,7 @@ msgstr "ファイルコンテンツの同期"
 
 #: src/framework/detail/content-tab.tsx
 msgid "File list"
-msgstr ""
+msgstr "ファイル一覧"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "File upload"
@@ -4090,7 +4090,7 @@ msgstr "ファイルを表示できませんでした。"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Files of {name}"
-msgstr ""
+msgstr "{name} のファイル"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Files that have not been sent will not be uploaded. Files that were already added stay in the repository."
@@ -4394,7 +4394,7 @@ msgstr "グループ名"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Grouped"
-msgstr ""
+msgstr "グループ化"
 
 #: src/components/access-tab.tsx
 #: src/components/user-form.tsx
@@ -4976,7 +4976,7 @@ msgstr "パッケージごとに保持する最新バージョン数"
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/detail/content-tab.tsx
 msgid "Layout"
-msgstr ""
+msgstr "レイアウト"
 
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
@@ -5017,7 +5017,7 @@ msgstr "空のままにすると、既定の 10 接続が使用されます。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Legacy release files"
-msgstr ""
+msgstr "旧形式の Release ファイル"
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -5107,11 +5107,11 @@ msgstr "ディストリビューションを読み込んでいます"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Loading files"
-msgstr ""
+msgstr "ファイルを読み込み中"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Loading package"
-msgstr ""
+msgstr "パッケージを読み込み中"
 
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
@@ -5123,7 +5123,7 @@ msgstr "リポジトリーを読み込み中"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Loading signing services..."
-msgstr ""
+msgstr "署名サービスを読み込み中..."
 
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Loading..."
@@ -5164,7 +5164,7 @@ msgstr "ログアウト"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Looking for dependencies of the selected packages."
-msgstr ""
+msgstr "選択したパッケージの依存関係を検索しています。"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Looking for distributions that serve an older publication."
@@ -5484,11 +5484,11 @@ msgstr "未同期"
 
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Newest"
-msgstr ""
+msgstr "最新"
 
 #: src/descriptors/deb/package-groups.ts
 msgid "Newest version"
-msgstr ""
+msgstr "最新バージョン"
 
 #: src/components/wizard-modal.tsx
 msgid "Next"
@@ -5570,7 +5570,7 @@ msgstr "表示するコンテンツがありません"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "No default service"
-msgstr ""
+msgstr "デフォルトのサービスなし"
 
 #: src/components/collection-dependencies-list.tsx
 #: src/containers/collection-detail/collection-dependencies.tsx
@@ -5601,7 +5601,7 @@ msgstr "ディストリビューションはまだありません"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "No download path can be worked out for this package"
-msgstr ""
+msgstr "このパッケージのダウンロードパスを特定できません"
 
 #: src/framework/detail/version-content.tsx
 msgid "No earlier version"
@@ -5816,7 +5816,7 @@ msgstr "まだタスクはありません"
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
-msgstr ""
+msgstr "なし"
 
 #: src/components/list-page.test.tsx
 msgid "No things yet"
@@ -5939,7 +5939,7 @@ msgstr "未読み込み"
 #: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Not loaded: more than {bound} release components in this version"
-msgstr ""
+msgstr "読み込まれていません: このバージョンにリリースコンポーネントが {bound} 個を超えています"
 
 #: src/framework/bulk/bulk-dialog.tsx
 msgid "Not permitted"
@@ -5947,7 +5947,7 @@ msgstr "許可されていません"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Not recorded"
-msgstr ""
+msgstr "記録なし"
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -5998,7 +5998,7 @@ msgstr "未使用"
 
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Note"
-msgstr ""
+msgstr "メモ"
 
 #: src/containers/token/token-insights.tsx
 #~ msgid "Note: this URL contains all collections in Hub. To connect to your"
@@ -6042,7 +6042,7 @@ msgstr "\"{text}\" に一致するものはありません。スペルを確認�
 
 #: src/framework/content/copy-result.tsx
 msgid "Nothing new was added: the target already holds these packages."
-msgstr ""
+msgstr "新しく追加されたものはありません。コピー先にはすでにこれらのパッケージがあります。"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Nothing was added to the repository"
@@ -6063,7 +6063,7 @@ msgstr "何も削除されませんでした。"
 
 #: src/framework/content/copy-result.tsx
 msgid "Nothing was replaced."
-msgstr ""
+msgstr "置き換えられたものはありません。"
 
 #: src/shell/notifications.tsx
 msgid "Notifications"
@@ -6159,7 +6159,7 @@ msgstr "リモートサーバーから変更が報告された場合にのみ同
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Only the first {offered} signing services are offered."
-msgstr ""
+msgstr "最初の {offered} 件の署名サービスのみが表示されます。"
 
 #. placeholder {0}: rows.length
 #: src/framework/distributions/serves-field.tsx
@@ -6176,7 +6176,7 @@ msgstr "ナビゲーションを開く"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Open the package from a repository to get a download link"
-msgstr ""
+msgstr "ダウンロードリンクを取得するには、リポジトリーからパッケージを開いてください"
 
 #: src/menu.tsx
 msgid "Operations"
@@ -6555,7 +6555,7 @@ msgstr "既存"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Press Publish now to try again, or skip and publish from the repository."
-msgstr ""
+msgstr "「今すぐパブリッシュ」を押して再試行するか、スキップしてリポジトリーからパブリッシュしてください。"
 
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
@@ -6697,7 +6697,7 @@ msgstr "バージョン {version} のパブリケーション"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publication type"
-msgstr ""
+msgstr "パブリケーションの種類"
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"
@@ -6737,7 +6737,7 @@ msgstr "すべてのパッケージを 1 つのリリースコンポーネント
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish a Release file for each component and architecture"
-msgstr ""
+msgstr "コンポーネントとアーキテクチャーごとに Release ファイルをパブリッシュ"
 
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
@@ -6768,7 +6768,7 @@ msgstr "新しいバージョンを自動的にパブリッシュ"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Publish now"
-msgstr ""
+msgstr "今すぐパブリッシュ"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
@@ -6792,7 +6792,7 @@ msgstr "パブリッシュを実行中"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
-msgstr ""
+msgstr "古い apt クライアントが読み取る、コンポーネントごと・アーキテクチャーごとの Release ファイルをパブリッシュします。現在のクライアントには不要です。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -6832,7 +6832,7 @@ msgstr "npm でパブリッシュ"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Published path"
-msgstr ""
+msgstr "パブリッシュされたパス"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "Publishing is not available."
@@ -7264,7 +7264,7 @@ msgstr "{name} の相対パス"
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-panel.tsx
 msgid "Release / component"
-msgstr ""
+msgstr "リリース / コンポーネント"
 
 #: src/components/headers/collection-header.tsx
 #~ msgid "released {0}"
@@ -7551,7 +7551,7 @@ msgstr "<user> と <token> を、このディストリビューションを読�
 
 #: src/framework/content/copy-result.tsx
 msgid "Replaced"
-msgstr ""
+msgstr "置き換え済み"
 
 #: src/components/collection-header.tsx
 #~ msgid "Repo"
@@ -7674,7 +7674,7 @@ msgstr "リポジトリーを表示できませんでした。"
 
 #: src/framework/sync/sync-dialog.tsx
 msgid "Repository default (name not readable)"
-msgstr ""
+msgstr "リポジトリーのデフォルト (名前を読み取れません)"
 
 #: src/descriptors/rpm/snippets.ts
 msgid "Repository file"
@@ -7701,7 +7701,7 @@ msgstr "リポジトリー名"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "Repository to copy to"
-msgstr ""
+msgstr "コピー先のリポジトリー"
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Repository to take content from"
@@ -8419,7 +8419,7 @@ msgstr "バージョン {served} を配信中、最新は {latest}"
 #: src/framework/form/signing-service-field.tsx
 #: src/framework/signing/signing-service-name.tsx
 msgid "Set (name not readable)"
-msgstr ""
+msgstr "設定済み (名前を読み取れません)"
 
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
@@ -8449,7 +8449,7 @@ msgstr "sha256"
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-panel.tsx
 msgid "SHA256"
-msgstr ""
+msgstr "SHA256"
 
 #: src/descriptors/file/descriptor.tsx
 msgid "SHA256SUMS files"
@@ -8507,7 +8507,7 @@ msgstr "コンテンツの表示"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Show files"
-msgstr ""
+msgstr "ファイルを表示"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-code-block.tsx
@@ -8556,7 +8556,7 @@ msgstr "パスワードを表示"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Showing the first {shown} of {total} files. Filter the list or use the file list to see the others."
-msgstr ""
+msgstr "{total} 件中、最初の {shown} 件のファイルを表示しています。残りを見るには、一覧を絞り込むか、ファイル一覧を使用してください。"
 
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
@@ -8564,11 +8564,11 @@ msgstr ""
 
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Shown for the content a version holds"
-msgstr ""
+msgstr "バージョンが保持するコンテンツに表示されます"
 
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Shown in a repository's Content tab"
-msgstr ""
+msgstr "リポジトリーの「コンテンツ」タブに表示されます"
 
 #: src/components/sign-single-certificate-modal.tsx
 #: src/containers/execution-environment-detail/base.tsx
@@ -8689,7 +8689,7 @@ msgstr "署名キー"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Signing service"
-msgstr ""
+msgstr "署名サービス"
 
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
@@ -8698,7 +8698,7 @@ msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Signing service per release"
-msgstr ""
+msgstr "リリースごとの署名サービス"
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Signing service selector:"
@@ -8710,11 +8710,11 @@ msgstr "署名サービス"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Signing services cannot be listed with this account"
-msgstr ""
+msgstr "このアカウントでは署名サービスを一覧表示できません"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Signing services could not be loaded: {reason}"
-msgstr ""
+msgstr "署名サービスを読み込めませんでした: {reason}"
 
 #. placeholder {0}: namespace.name
 #: src/containers/namespace-detail/namespace-detail.tsx
@@ -8765,7 +8765,7 @@ msgstr "サイズ"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Skip"
-msgstr ""
+msgstr "スキップ"
 
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
@@ -9445,15 +9445,15 @@ msgstr "設定をクリップボードにコピーできませんでした。"
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy failed"
-msgstr ""
+msgstr "コピーに失敗しました"
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy may still be running or may have finished. Its task is listed under Tasks."
-msgstr ""
+msgstr "コピーはまだ実行中か、すでに完了している可能性があります。そのタスクは「タスク」に表示されます。"
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy went through the repository's own change."
-msgstr ""
+msgstr "コピーはリポジトリー自身の変更を通じて行われました。"
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-repository-dialog.tsx
@@ -9470,7 +9470,7 @@ msgstr "削除が予期しないエラーで停止しました。リモートは
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "The dependency hint is not available"
-msgstr ""
+msgstr "依存関係のヒントは利用できません"
 
 #: src/framework/distributions/distribution-form.tsx
 msgid "The distribution \"{trimmedName}\" is still being created and is not served yet."
@@ -9482,23 +9482,23 @@ msgstr "ディストリビューション {name} はパブリケーションを�
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution publishes this package in no release component"
-msgstr ""
+msgstr "ディストリビューションは、このパッケージをどのリリースコンポーネントでもパブリッシュしていません"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves a verbatim publication"
-msgstr ""
+msgstr "ディストリビューションは逐語パブリケーションを提供しています"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves a version without this package"
-msgstr ""
+msgstr "ディストリビューションは、このパッケージを含まないバージョンを提供しています"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves by timestamp, which has no download link here"
-msgstr ""
+msgstr "ディストリビューションはタイムスタンプで提供しており、ここにはダウンロードリンクがありません"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves no publication"
-msgstr ""
+msgstr "ディストリビューションはパブリケーションを提供していません"
 
 #: src/framework/distributions/protection-choice.tsx
 msgid "The distribution will have no content guard: anyone who can reach this server can download its content without signing in."
@@ -9536,7 +9536,7 @@ msgstr "このリポジトリーのディストリビューションを読み取
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distributions of this repository could not be read."
-msgstr ""
+msgstr "このリポジトリーのディストリビューションを読み取れませんでした。"
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -9607,7 +9607,7 @@ msgstr "最終同期を読み取れませんでした。"
 
 #: src/framework/content/copy-result.tsx
 msgid "The list could not be read."
-msgstr ""
+msgstr "一覧を読み取れませんでした。"
 
 #: src/components/external-sign-in-incomplete.tsx
 msgid "The login page returned without a signed-in session."
@@ -9619,7 +9619,7 @@ msgstr "公開されているすべてのファイルを、チェックサムと
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "The names in Depends and Pre-Depends of the selected packages. Dependencies are not selected for you: tick the ones to copy too."
-msgstr ""
+msgstr "選択したパッケージの Depends と Pre-Depends にある名前です。依存関係は自動では選択されません。あわせてコピーするものにチェックを付けてください。"
 
 #: src/framework/content/delete-version-dialog.tsx
 msgid "The only version of the repository."
@@ -9652,7 +9652,7 @@ msgstr "タスクのステータスを読み取れなかったため、リポジ
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The package could not be displayed."
-msgstr ""
+msgstr "パッケージを表示できませんでした。"
 
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
@@ -9703,11 +9703,11 @@ msgstr "パブリッシュは受け付けられ、実行中です。選択した
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The release components of this version could not be read."
-msgstr ""
+msgstr "このバージョンのリリースコンポーネントを読み取れませんでした。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The release, also called suite, the package is published in."
-msgstr ""
+msgstr "パッケージがパブリッシュされているリリース (スイートとも呼ばれます)。"
 
 #: src/actions/ansible-remote-delete.tsx
 msgid "The removal of remote {name} is still running."
@@ -9740,7 +9740,7 @@ msgstr "リポジトリーのコンテンツを読み取れませんでした"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "The repository could not be read"
-msgstr ""
+msgstr "リポジトリーを読み取れませんでした"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "The repository could not be read, so it cannot be published from here."
@@ -9832,7 +9832,7 @@ msgstr "個々のオブジェクトに対して保持しているロールを読
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The section of the release the package belongs to."
-msgstr ""
+msgstr "パッケージが属するリリースのセクション。"
 
 #: src/framework/bulk/remote-bulk.tsx
 msgid "The selected remotes are deleted. The repositories that use them are kept and are left without a remote."
@@ -9893,11 +9893,11 @@ msgstr "サーバーはディストリビューションを {guard} で保護し
 #. placeholder {0}: listOf(fieldDefs.map(({ label }) => i18n._(label)))
 #: src/framework/content/upload-dialog.tsx
 msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
-msgstr ""
+msgstr "サーバーは、リポジトリーの作成時にファイルが追加された場合にのみ {0} を記録するため、すべてのファイルがリポジトリーとともに送信されます。"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The server reports no address to download from for this distribution"
-msgstr ""
+msgstr "サーバーは、このディストリビューションのダウンロード元アドレスを報告していません"
 
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."
@@ -9909,11 +9909,11 @@ msgstr "待機が終了したとき、サーバーはまだこのファイルを
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
-msgstr ""
+msgstr "パブリッシュダイアログで別のサービスが選択されない限り、パブリケーションの Release ファイルに署名するサービスです。apt の Release ファイル用に登録されたサービスのみ受け付けられます。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The service that signs the Release files of this publication."
-msgstr ""
+msgstr "このパブリケーションの Release ファイルに署名するサービスです。"
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"
@@ -9952,23 +9952,23 @@ msgstr "これの送信中にセッションが終了しました。"
 
 #: src/framework/publish/publish-now.tsx
 msgid "The settings of the last publication could not be read"
-msgstr ""
+msgstr "前回のパブリケーションの設定を読み取れませんでした"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
-msgstr ""
+msgstr "別のサービスを選択しない限り、リポジトリーの署名サービスがこのパブリケーションに署名します。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing services of individual releases sign this publication unless you pick another service."
-msgstr ""
+msgstr "別のサービスを選択しない限り、各リリースの署名サービスがこのパブリケーションに署名します。"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The size could not be read."
-msgstr ""
+msgstr "サイズを読み取れませんでした。"
 
 #: src/framework/content/copy-result.tsx
 msgid "The state of the copy is not known"
-msgstr ""
+msgstr "コピーの状態が不明です"
 
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
@@ -10032,7 +10032,7 @@ msgstr "バージョンを読み取れませんでした: {0}"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The version the distribution serves has more release components than are read"
-msgstr ""
+msgstr "ディストリビューションが提供するバージョンには、読み取られた数を超えるリリースコンポーネントがあります"
 
 #: src/shell/theme-menu.tsx
 msgid "Theme"
@@ -10091,7 +10091,7 @@ msgstr "このリポジトリーに関連付けられたリモートはありま
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
-msgstr ""
+msgstr "ありません。"
 
 #: src/components/import-list.tsx
 #~ msgid "There have not been any imports on this namespace."
@@ -10177,7 +10177,7 @@ msgstr "項目を表示できませんでした。"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "This account may not add content outside a repository, so each file was added in a version of its own."
-msgstr ""
+msgstr "このアカウントはリポジトリーの外にコンテンツを追加できないため、各ファイルはそれぞれ独自のバージョンで追加されました。"
 
 #: src/components/signing/sign-all-certificates-modal.tsx
 #~ msgid "This action will affect <0>{numberOfAffected}</0> version(s)."
@@ -10249,7 +10249,7 @@ msgstr "これは公開済みの最新バージョンで、リポジトリーに
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "This package no longer exists"
-msgstr ""
+msgstr "このパッケージはもう存在しません"
 
 #: src/app-routes.tsx
 #~ msgid "This page is under construction and some features may be broken. You can contribute at"
@@ -10265,15 +10265,15 @@ msgstr "このプロジェクトは、Ansible Galaxy UI のコードベースを
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
-msgstr ""
+msgstr "このパブリケーションは署名されません。クライアントがソースを信頼済みとしてマークしない限り、apt は署名のないリポジトリーを拒否します。信頼済みにすると、パッケージがこのリポジトリーから提供されたものかどうかの確認が無効になります。"
 
 #: src/framework/publish/publish-now.tsx
 msgid "This repository has a new version that no distribution serves until it is published."
-msgstr ""
+msgstr "このリポジトリーには、パブリッシュされるまでどのディストリビューションも提供しない新しいバージョンがあります。"
 
 #: src/framework/publish/publish-now.tsx
 msgid "This repository has no earlier publication, so the default settings are offered."
-msgstr ""
+msgstr "このリポジトリーには以前のパブリケーションがないため、デフォルト設定が表示されます。"
 
 #: src/framework/distributions/serves-field.tsx
 msgid "This repository has no publication"
@@ -10380,7 +10380,7 @@ msgstr "サーバー URL に対する認証に使用するトークンです。"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Too many packages to group here ({listed}); filter the list or use the file list"
-msgstr ""
+msgstr "ここでグループ化するにはパッケージが多すぎます ({listed})。一覧を絞り込むか、ファイル一覧を使用してください"
 
 #: src/framework/serving/served-label.tsx
 msgid "Too many publications to check here."
@@ -10648,11 +10648,11 @@ msgstr "アップロード中"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Upstream path"
-msgstr ""
+msgstr "アップストリームのパス"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Upstream release fields"
-msgstr ""
+msgstr "アップストリームの Release フィールド"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
@@ -10966,7 +10966,7 @@ msgstr "ユーザーは作成後に表示されます"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Uses the settings of the last publication"
-msgstr ""
+msgstr "前回のパブリケーションの設定を使用します"
 
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
@@ -11172,7 +11172,7 @@ msgstr "ワーカーがタスクを取得するのを待機しています。"
 
 #: src/framework/content/copy-result.tsx
 msgid "Waiting for the copy to finish."
-msgstr ""
+msgstr "コピーの完了を待っています。"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Waiting for the other files"
@@ -11216,11 +11216,11 @@ msgstr "配信内容は保持されます。クライアントは、アクセス
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "What the distribution serves cannot be checked with your permissions"
-msgstr ""
+msgstr "ディストリビューションが提供している内容は、お使いの権限では確認できません"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "What this distribution serves could not be read."
-msgstr ""
+msgstr "このディストリビューションが提供している内容を読み取れませんでした。"
 
 #: src/session/reauth-dialog.tsx
 msgid "What you have entered on this page is kept."
@@ -11237,7 +11237,7 @@ msgstr "パッケージが拒否された場合"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
-msgstr ""
+msgstr "パッケージファイルが pool/ の下に置かれる場所: パッケージ名のディレクトリー、チェックサムの先頭部分のディレクトリー、またはその両方。"
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."
