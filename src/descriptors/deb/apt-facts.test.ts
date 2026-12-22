@@ -225,6 +225,49 @@ describe(
       expect(facts.signed).toBeNull();
     });
 
+    it('takes the repository from the publication when the distribution is bound to one publication', async () => {
+      publishes({ repository: REPOSITORY });
+      readRepositorySigning.mockResolvedValue([SERVICE]);
+      publicKeyOf.mockResolvedValue(KEY);
+
+      const facts = await aptFacts({ ...served(APT), repository: null });
+
+      expect(readPublication).toHaveBeenCalledWith(
+        APT,
+        expect.arrayContaining(['repository']),
+        undefined,
+      );
+      expect(readRepositorySigning).toHaveBeenCalledWith(REPOSITORY, undefined);
+      expect(facts.signed).toBe(true);
+      expect(facts.keyText).toBe(KEY.trimEnd());
+    });
+
+    it('counts such a publication unsigned when its own repository names no service', async () => {
+      publishes({ repository: REPOSITORY });
+
+      const facts = await aptFacts({ ...served(APT), repository: null });
+
+      expect(facts.signed).toBe(false);
+    });
+
+    it('prefers the repository the distribution names over the publication one', async () => {
+      const OTHER = '/pulp/api/v3/repositories/deb/apt/0009/';
+      publishes({ repository: OTHER });
+
+      await aptFacts(served(APT));
+
+      expect(readRepositorySigning).toHaveBeenCalledWith(REPOSITORY, undefined);
+    });
+
+    it('does not tell signing when neither the distribution nor the publication names a repository', async () => {
+      publishes({ repository: null });
+
+      const facts = await aptFacts({ ...served(APT), repository: null });
+
+      expect(facts.signed).toBeNull();
+      expect(readRepositorySigning).not.toHaveBeenCalled();
+    });
+
     it('leaves the key out when the service key cannot be read', async () => {
       publishes({ signing_service: SERVICE });
       publicKeyOf.mockResolvedValue(null);

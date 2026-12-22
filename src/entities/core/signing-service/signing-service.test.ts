@@ -203,3 +203,51 @@ describe(
     });
   },
 );
+
+describe(
+  'Integration: reading the public key of one signing service',
+  { tags: ['integration'] },
+  () => {
+    const KEY =
+      '-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQINBF\n-----END PGP PUBLIC KEY BLOCK-----\n';
+
+    it.each([
+      ['hyphen', '/pulp/api/v3/signing-services/0000-1/'],
+      ['underscore', '/pulp/api/v3/signing_services/0000-1/'],
+    ])(
+      'reads the key through an address with the %s spelling',
+      async (_name, href) => {
+        server.use(
+          http.get(`*${href}`, () =>
+            HttpResponse.json({ pulp_href: href, public_key: KEY }),
+          ),
+        );
+
+        await expect(SigningServiceClient.publicKeyOf(href)).resolves.toBe(
+          KEY,
+        );
+      },
+    );
+
+    it('answers null when the user may not read the service', async () => {
+      const href = '/pulp/api/v3/signing-services/0000-2/';
+      server.use(
+        http.get(`*${href}`, () =>
+          HttpResponse.json({ detail: 'no' }, { status: 403 }),
+        ),
+      );
+
+      await expect(SigningServiceClient.publicKeyOf(href)).resolves.toBeNull();
+    });
+
+    it.each([
+      '/pulp/api/v3/repositories/deb/apt/0000-1/',
+      '/pulp/api/v3/signing-services/../users/1/',
+      'https://elsewhere.example.org/pulp/api/v3/signing-services/0000-1/',
+    ])('refuses %s before any request', async (href) => {
+      await expect(SigningServiceClient.publicKeyOf(href)).rejects.toThrow(
+        'not the address of a signing service',
+      );
+    });
+  },
+);
