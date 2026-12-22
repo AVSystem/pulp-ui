@@ -66,6 +66,9 @@ export interface PackageReleaseComponents {
   // A package that is in none has an entry with no release component.
   byHref: ReadonlyMap<string, readonly ReleaseComponent[]>;
   unavailable?: ReleaseComponentsUnavailable;
+  // Reads again what failed: the version's release components when they could
+  // not be read, the packages' otherwise. Of no use in any other state.
+  retry: () => void;
 }
 
 const NOTHING: ReadonlyMap<string, readonly ReleaseComponent[]> = new Map();
@@ -118,26 +121,44 @@ export function usePackageReleaseComponents(
     staleTime: STRUCTURE_STALE_MS,
   });
 
+  const retry = () => {
+    if (components.isError) {
+      void components.refetch();
+    } else {
+      void found.refetch();
+    }
+  };
+
   if (!version) {
-    return { state: 'unsupported', byHref: NOTHING, unavailable: 'no-version' };
+    return {
+      state: 'unsupported',
+      byHref: NOTHING,
+      unavailable: 'no-version',
+      retry,
+    };
   }
   if (components.isError) {
-    return { state: 'error', byHref: NOTHING };
+    return { state: 'error', byHref: NOTHING, retry };
   }
   if (components.data === undefined) {
-    return { state: 'loading', byHref: NOTHING };
+    return { state: 'loading', byHref: NOTHING, retry };
   }
   if (tooMany) {
-    return { state: 'unsupported', byHref: NOTHING, unavailable: 'too-many' };
+    return {
+      state: 'unsupported',
+      byHref: NOTHING,
+      unavailable: 'too-many',
+      retry,
+    };
   }
   if (hrefs.length === 0) {
-    return { state: 'ready', byHref: NOTHING };
+    return { state: 'ready', byHref: NOTHING, retry };
   }
   if (found.isError) {
-    return { state: 'error', byHref: NOTHING };
+    return { state: 'error', byHref: NOTHING, retry };
   }
 
   return found.data
-    ? { state: 'ready', byHref: found.data }
-    : { state: 'loading', byHref: NOTHING };
+    ? { state: 'ready', byHref: found.data, retry }
+    : { state: 'loading', byHref: NOTHING, retry };
 }

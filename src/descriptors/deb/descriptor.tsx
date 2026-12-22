@@ -38,6 +38,7 @@ import {
 import { SigningServiceName } from 'src/framework/signing/signing-service-name';
 import { useDebFilterChoices } from './filter-choices';
 import { debPackageGroups } from './package-groups';
+import { PackagePanel } from './package-panel';
 import {
   ReleaseComponentCell,
   useReleaseComponentExtras,
@@ -369,6 +370,7 @@ const descriptor: PluginDescriptor<DebRepository> = {
       useRowExtras: useReleaseComponentExtras,
       useFilterChoices: useDebFilterChoices,
       groupBy: debPackageGroups,
+      detail: PackagePanel,
       nameOf: ({ package: name, version, architecture }) =>
         `${name} ${version} ${architecture || ''}`.trim(),
       errorTitle: msg`Packages could not be displayed.`,

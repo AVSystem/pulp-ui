@@ -14,6 +14,7 @@ import {
   pluginRepository,
   projectedBy,
   publicationListHandler,
+  readOf,
   taskListHandler,
   versionSummaryHandler,
 } from 'src/test-utils/pulp';
@@ -45,13 +46,18 @@ afterEach(() => {
   server.events.removeAllListeners();
 });
 
+// The routes are built once: a table that is built again on every change of
+// the address would be drawn from scratch, and a panel opened beside it would
+// find its list reset.
+const ROUTES = guardRoutes(frameworkRoutes([DEB]));
+
 function Routed() {
   const { pathname, search } = useLocation();
 
   return (
     <>
       <p data-testid='location'>{`${pathname}${search}`}</p>
-      {useRoutes(guardRoutes(frameworkRoutes([DEB])))}
+      {useRoutes(ROUTES)}
     </>
   );
 }
@@ -822,6 +828,106 @@ describe(
         '1.9',
       ]);
       expect(within(files).getAllByText(sha(7).slice(0, 12))).toHaveLength(1);
+    });
+  },
+);
+
+describe(
+  'Integration: the side panel of a deb package opened from the lists',
+  { tags: ['integration'] },
+  () => {
+    const open = (n: number) => row(n).pulp_href;
+    // what a read of one package answers: every control field it has
+    const whole = (n: number, overrides: Partial<Row> = {}) => ({
+      ...row(n, overrides),
+      maintainer: 'Pat Doe <pat@example.com>',
+      installed_size: '842',
+      depends: 'libc6 (>= 2.34)',
+    });
+    const unitIn = () =>
+      new URLSearchParams(
+        (screen.getByTestId('location').textContent ?? '').split('?')[1],
+      ).get('unit');
+
+    it('opens from a file row, holds the package in the address, and survives a reload', async () => {
+      const repository = serveRepository();
+      server.use(
+        servePackages(
+          [row(1), row(2)],
+          repository.latest_version_href as string,
+        ).handler,
+        readOf(PACKAGES, [whole(1), whole(2)]).handler,
+      );
+      const { user, unmount } = render(
+        '/deb/repositories/baseos/content?view=flat',
+      );
+
+      const grid = await table();
+      await user.click(
+        await within(grid).findByRole('button', { name: 'pkg-002' }),
+      );
+
+      expect(
+        await screen.findByRole('heading', { name: 'pkg-002 1.0-2 (amd64)' }),
+      ).toBeVisible();
+      expect(
+        screen
+          .getAllByRole('term')
+          .find((term) => term.textContent === 'Maintainer')
+          ?.nextElementSibling,
+      ).toHaveTextContent('Pat Doe <pat@example.com>');
+      expect(unitIn()).toBe(open(2));
+      const address = screen.getByTestId('location').textContent ?? '';
+      unmount();
+
+      // the same address in a fresh page opens the same panel
+      render(address);
+      expect(
+        await screen.findByRole('heading', { name: 'pkg-002 1.0-2 (amd64)' }),
+      ).toBeVisible();
+    });
+
+    it('opens from the expanded files of a package in the grouped layout, and closes back to the row', async () => {
+      const repository = serveRepository();
+      server.use(
+        servePackages(
+          [row(1), row(2, { package: 'pkg-001', version: '2.0' })],
+          repository.latest_version_href as string,
+        ).handler,
+        readOf(PACKAGES, [
+          whole(1),
+          whole(2, { package: 'pkg-001', version: '2.0' }),
+        ]).handler,
+      );
+      const { user } = render('/deb/repositories/baseos/content');
+
+      const grid = await table();
+      const group = (await within(grid).findByText('pkg-001')).closest(
+        'tr',
+      ) as HTMLElement;
+      await user.click(within(group).getByRole('button'));
+      const files = await screen.findByRole('grid', {
+        name: 'Files of pkg-001',
+      });
+      await user.click(
+        (
+          await within(files).findAllByRole('button', { name: 'pkg-001' })
+        )[0] as HTMLElement,
+      );
+
+      expect(
+        await screen.findByRole('heading', { name: /^pkg-001 / }),
+      ).toBeVisible();
+      expect(unitIn()).not.toBeNull();
+
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+
+      await waitFor(() => expect(unitIn()).toBeNull());
+      await waitFor(() =>
+        expect(
+          within(files).getAllByRole('button', { name: 'pkg-001' })[0],
+        ).toHaveFocus(),
+      );
     });
   },
 );

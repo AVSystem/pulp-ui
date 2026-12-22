@@ -42,6 +42,41 @@ const debPackageSchema = z.looseObject({
   sha256: z.string().nullish(),
 });
 
+// One deb package as a read of it by its address answers: the fields of the
+// list row, every field of the package's control file and the labels. A control
+// field is text, which the server leaves empty for a field the package does not
+// carry. Fields not named here are kept as they came.
+const controlText = z.string().nullish();
+
+const debPackageDetailSchema = debPackageSchema.extend({
+  maintainer: controlText,
+  original_maintainer: controlText,
+  installed_size: controlText,
+  depends: controlText,
+  pre_depends: controlText,
+  recommends: controlText,
+  suggests: controlText,
+  enhances: controlText,
+  breaks: controlText,
+  conflicts: controlText,
+  provides: controlText,
+  replaces: controlText,
+  section: controlText,
+  priority: controlText,
+  essential: controlText,
+  build_essential: controlText,
+  multi_arch: controlText,
+  source: controlText,
+  built_using: controlText,
+  origin: controlText,
+  bugs: controlText,
+  homepage: controlText,
+  tag: controlText,
+  auto_built_package: controlText,
+  description: controlText,
+  pulp_labels: z.record(z.string(), z.string().nullable()).nullish(),
+});
+
 // A release component of a repository version: the release (distribution) and
 // the component packages are published in. The version's packages are in them
 // through units of their own, so a package row never carries either.
@@ -68,10 +103,12 @@ const packageHrefPageSchema = pageSchemaOf(packageHrefSchema);
 type DebRepository = z.infer<typeof debRepositorySchema>;
 type DebRemote = z.infer<typeof debRemoteSchema>;
 type DebPackage = z.infer<typeof debPackageSchema>;
+type DebPackageDetail = z.infer<typeof debPackageDetailSchema>;
 type ReleaseComponent = z.infer<typeof releaseComponentSchema>;
 type ReleaseArchitecture = z.infer<typeof releaseArchitectureSchema>;
 
 export {
+  debPackageDetailSchema,
   debPackageSchema,
   debRemoteSchema,
   debRepositorySchema,
@@ -79,5 +116,5 @@ export {
   releaseArchitecturePageSchema,
   releaseComponentPageSchema,
 };
-export type { DebPackage, DebRemote, DebRepository };
+export type { DebPackage, DebPackageDetail, DebRemote, DebRepository };
 export type { ReleaseArchitecture, ReleaseComponent };

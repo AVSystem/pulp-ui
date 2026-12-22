@@ -1,13 +1,20 @@
 import {
   contentDebPackagesCreate,
   contentDebPackagesList,
+  contentDebPackagesRead,
   contentDebPackagesSetLabel,
   contentDebPackagesUnsetLabel,
   getContentDebPackagesListUrl,
 } from '@pulp-ui/sdk/deb/content-packages';
 import type { DebPackage } from '@pulp-ui/sdk/deb/models/content-packages/deb-package.zod';
 import { makeContentEntity } from 'src/entities/plugin/content';
-import { debPackageSchema } from './model';
+import type { Options } from 'src/entities/plugin/request';
+import { parseResponse } from 'src/entities/response-shape';
+import {
+  type DebPackageDetail,
+  debPackageDetailSchema,
+  debPackageSchema,
+} from './model';
 
 // The deb packages of a repository version, which the version page lists: the
 // generated list function and the schema are all that differs from any other
@@ -38,3 +45,40 @@ export const debPackage = makeContentEntity({
     relativePath: 'given',
   },
 });
+
+// The address of one deb package: the content path of the package type, with
+// whatever the server's root and a domain put before `api/v3`, and one id. The
+// id and the segments before it are plain names, so an address that reaches
+// another object through `..`, a query or a host cannot match.
+const PACKAGE_HREF =
+  /^(?:\/[A-Za-z0-9_-]+)+\/api\/v3\/content\/deb\/packages\/[A-Za-z0-9-]+\/$/;
+
+export function isDebPackageHref(href: string): boolean {
+  return PACKAGE_HREF.test(href);
+}
+
+// The address given to a read of a package is not that of a deb package. No
+// request is sent for it.
+export class NotADebPackageError extends Error {
+  constructor() {
+    super('The address is not the address of a deb package.');
+    this.name = 'NotADebPackageError';
+  }
+}
+
+// One package read by its address, with every field the server returns for it.
+// An address that is not a deb package's is refused before any request, so a
+// crafted link cannot point the read at another object.
+export async function readPackage(
+  href: string,
+  options?: Options,
+): Promise<DebPackageDetail> {
+  if (!isDebPackageHref(href)) {
+    throw new NotADebPackageError();
+  }
+
+  return parseResponse(
+    debPackageDetailSchema,
+    await contentDebPackagesRead(href, undefined, options),
+  );
+}

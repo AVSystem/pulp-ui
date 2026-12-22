@@ -12,7 +12,7 @@ import {
   ToolbarItem,
 } from '@patternfly/react-core';
 import { Tbody, Td, Tr } from '@patternfly/react-table';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
@@ -44,6 +44,7 @@ import { usePageSelection } from '../bulk/selection';
 import { ContentLabels } from '../content/content-labels';
 import { RemoveContentDialog } from '../content/remove-content-dialog';
 import {
+  type ContentDetailProps,
   type ContentGroupBy,
   type ContentTypeDef,
   type PluginDescriptor,
@@ -58,6 +59,12 @@ import {
   searchOf,
 } from '../list/list-params';
 import type { FrameworkPlugin } from '../manifest';
+import {
+  ContentDetailDrawer,
+  UnitName,
+  unitOfAddress,
+  withUnit,
+} from './content-detail-drawer';
 import {
   GroupedContent,
   groupRows,
@@ -190,6 +197,10 @@ export interface ContentListConfig<Row extends { pulp_href: string }> {
   useFilterChoices?: UseFilterChoices;
   // How the units can be shown grouped. A list that has it opens grouped.
   groupBy?: ContentGroupBy<Row>;
+  // The view of one unit that opens in a side panel when the name of a unit,
+  // the first column, is chosen. A list without it has rows that cannot be
+  // opened.
+  detail?: ComponentType<ContentDetailProps>;
 }
 
 // What a list that declares no extras has: every column settled at once.
@@ -221,16 +232,20 @@ const FILTER_OF_SECTION = {
 const VIEW_PARAMETER = 'view';
 const FLAT = 'flat';
 
-// The address of a list with its layout: the page, order and filters as the
-// list writes them, then the layout.
-function withView(search: string, flat: boolean): string {
-  if (!flat) {
-    return search;
-  }
+// The address of a list with its layout and its open unit: the page, order and
+// filters as the list writes them, then the layout, then the unit.
+function withView(
+  search: string,
+  flat: boolean,
+  unit: string | null = null,
+): string {
+  const withLayout = flat
+    ? search
+      ? `${search}&${VIEW_PARAMETER}=${FLAT}`
+      : `?${VIEW_PARAMETER}=${FLAT}`
+    : search;
 
-  return search
-    ? `${search}&${VIEW_PARAMETER}=${FLAT}`
-    : `?${VIEW_PARAMETER}=${FLAT}`;
+  return unit === null ? withLayout : withUnit(withLayout, unit);
 }
 
 // Where a list keeps its page, order and filters when the address is not its
@@ -264,6 +279,9 @@ interface Props<Row extends { pulp_href: string }> {
   // them, and filters the list by labels. The list reads the labels with the
   // rows.
   labelled?: boolean;
+  // What the list is shown in, which the view of a unit is told: the
+  // repository, the plugin and its descriptor, as far as the screen has them.
+  detailHost?: Pick<ContentDetailProps, 'repository' | 'plugin' | 'descriptor'>;
 }
 
 // The content of one repository version as a page of a table. The page, its
@@ -278,6 +296,7 @@ export function ContentList<Row extends { pulp_href: string }>({
   address,
   selecting,
   labelled = false,
+  detailHost,
 }: Props<Row>) {
   const { entity, defaultPageSize, defaultSort, fixed } = config;
   // A labelled list adds the labels to what the config declares: the field the
@@ -339,14 +358,18 @@ export function ContentList<Row extends { pulp_href: string }>({
   );
   const groupBy = config.groupBy;
   const flat = new URLSearchParams(search).get(VIEW_PARAMETER) === FLAT;
-  const updateParams = (next: object) => {
-    const to = withView(searchOf(next as ListParams, options), flat);
+  const detail = config.detail;
+  // The open unit only means something to a list whose type has a view of it.
+  const unit = detail ? unitOfAddress(search) : null;
+  const writeAddress = (to: string) => {
     if (address) {
       address.onChange(to);
     } else {
       navigate({ search: to });
     }
   };
+  const updateParams = (next: object) =>
+    writeAddress(withView(searchOf(next as ListParams, options), flat, unit));
 
   // What a filter sends for the version, where it sends something other than
   // the text of the address.
@@ -494,17 +517,17 @@ export function ContentList<Row extends { pulp_href: string }>({
   const tooManyNote = t`Too many packages to group here (${listed}); filter the list or use the file list`;
   // The switch between the groups and the plain list keeps the filters and
   // starts at the first page, which means something else in the other layout.
-  const chooseLayout = (toFlat: boolean) => {
-    const to = withView(
-      searchOf({ ...params, page: 1 } as ListParams, options),
-      toFlat,
+  const chooseLayout = (toFlat: boolean) =>
+    writeAddress(
+      withView(
+        searchOf({ ...params, page: 1 } as ListParams, options),
+        toFlat,
+        unit,
+      ),
     );
-    if (address) {
-      address.onChange(to);
-    } else {
-      navigate({ search: to });
-    }
-  };
+  // Opens a unit's panel, or closes it with none, on the page the list is on.
+  const chooseUnit = (href: string | null) =>
+    writeAddress(withView(searchOf(params as ListParams, options), flat, href));
   const clearFilters = () => {
     setInputText('');
     updateParams({
@@ -523,7 +546,7 @@ export function ContentList<Row extends { pulp_href: string }>({
     );
   }
 
-  return (
+  const body = (
     <>
       <div className='pulp-toolbar' data-cy='ContentTab'>
         <Toolbar>
@@ -616,6 +639,7 @@ export function ContentList<Row extends { pulp_href: string }>({
           useRowExtras={useRowExtras}
           version={unscoped ? undefined : version}
           section={unscoped ? undefined : section}
+          hasDetail={detail !== undefined}
         />
       ) : (
         <Table
@@ -657,15 +681,23 @@ export function ContentList<Row extends { pulp_href: string }>({
                     }
                   />
                 ) : null}
-                {columns.map(({ id, render }) => (
-                  <Td key={id}>
-                    {render(row, {
-                      state: extras.state,
-                      reason: extras.reason,
-                      value: extras.byHref.get(row.pulp_href),
-                    })}
-                  </Td>
-                ))}
+                {columns.map(({ id, render }, position) => {
+                  const cell = render(row, {
+                    state: extras.state,
+                    reason: extras.reason,
+                    value: extras.byHref.get(row.pulp_href),
+                  });
+
+                  return (
+                    <Td key={id}>
+                      {detail && position === 0 ? (
+                        <UnitName href={row.pulp_href}>{cell}</UnitName>
+                      ) : (
+                        cell
+                      )}
+                    </Td>
+                  );
+                })}
               </Tr>
             ))}
           </Tbody>
@@ -680,6 +712,23 @@ export function ContentList<Row extends { pulp_href: string }>({
         />
       ) : null}
     </>
+  );
+
+  return detail ? (
+    <ContentDetailDrawer
+      detail={detail}
+      unit={unit}
+      onUnitChange={chooseUnit}
+      view={{
+        ...detailHost,
+        version: unscoped ? undefined : version,
+        section: unscoped ? undefined : section,
+      }}
+    >
+      {body}
+    </ContentDetailDrawer>
+  ) : (
+    body
   );
 }
 
@@ -704,6 +753,7 @@ export function tabConfig(
     useRowExtras: type.useRowExtras,
     useFilterChoices: type.useFilterChoices,
     groupBy: type.groupBy,
+    detail: type.detail,
   };
 }
 
@@ -845,6 +895,7 @@ export const ContentTab = ({
         version={repository.latest_version_href}
         address={listAddress}
         labelled={type.entity.setLabel !== undefined}
+        detailHost={{ repository, plugin, descriptor }}
         selecting={
           canRemove
             ? {
