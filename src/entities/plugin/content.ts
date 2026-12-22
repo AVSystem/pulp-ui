@@ -102,6 +102,9 @@ export interface ContentCreateBody {
 // its repository.
 export interface ContentFields {
   relative_path?: string;
+  // The fields a plugin asks the user for besides the path (a deb package's
+  // distribution and component), each one text value.
+  [name: string]: string | undefined;
 }
 
 // How a plugin takes the path of a unit that is uploaded: a python package is

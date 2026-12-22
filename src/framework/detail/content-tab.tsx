@@ -638,6 +638,8 @@ export const ContentTab = ({
       {uploading && upload ? (
         <Suspense fallback={null}>
           <UploadDialog
+            plugin={plugin}
+            descriptor={descriptor}
             repository={repository}
             entity={entity}
             types={types}

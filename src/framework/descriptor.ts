@@ -355,6 +355,27 @@ export interface UploadDef {
   // not changeable; `none` nothing, because the server finds the path in the
   // file.
   relativePath: 'required-default-name' | 'fixed-name' | 'none';
+  // The inputs the dialog adds above the file list: one text value each, sent
+  // with every file. They start at the deployment's value for the plugin
+  // (`UPLOAD_DEFAULTS` in the deployment configuration), else at the
+  // field's fallback, and may not be left empty.
+  fields?: UploadFieldDef[];
+  // True when the plugin's fields take effect only if each file is created
+  // together with its repository: every file then makes a repository version
+  // of its own, for an administrator too, instead of all the files being
+  // added in one version.
+  oneVersionPerFile?: boolean;
+}
+
+// One text input of an upload dialog.
+export interface UploadFieldDef {
+  // The name of the field in the content create.
+  name: string;
+  label: MessageDescriptor;
+  // A sentence under the input that says what the value means.
+  help?: MessageDescriptor;
+  // The value the input starts at when the deployment names none.
+  fallback: string;
 }
 
 export interface RepositoryKind<Row> {

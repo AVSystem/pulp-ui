@@ -219,6 +219,10 @@ msgstr "{label} is mislukt."
 msgid "{label} finished."
 msgstr "{label} is voltooid."
 
+#: src/framework/content/upload-dialog.tsx
+msgid "{label} is required."
+msgstr ""
+
 #: src/framework/watched-tasks.tsx
 msgid "{label} was canceled."
 msgstr "{label} is geannuleerd."
@@ -1986,6 +1990,10 @@ msgstr "Voltooid"
 msgid "Completed {when}"
 msgstr "Voltooid: {when}"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Component"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
@@ -2924,9 +2932,9 @@ msgstr "Meer informatie"
 msgid "Disabled"
 msgstr "Uitgeschakeld"
 
-#: src/containers/ansible-repository/tab-details.tsx
-#~ msgid "Distribution"
-#~ msgstr "Distributie"
+#: src/descriptors/deb/descriptor.tsx
+msgid "Distribution"
+msgstr "Distributie"
 
 #: src/framework/distributions/distribution-edit.tsx
 msgid "Distribution \"{distributionName}\" could not be updated"
@@ -3182,6 +3190,10 @@ msgstr "Dropdown"
 #: src/framework/content/upload-dialog.tsx
 msgid "Each file creates its own repository version"
 msgstr "Elk bestand maakt een eigen repositoryversie"
+
+#: src/framework/content/upload-dialog.tsx
+msgid "Each file is added in a version of its own"
+msgstr ""
 
 #: src/framework/form/labels-field.tsx
 msgid "Each label key can be used once."
@@ -9417,6 +9429,10 @@ msgstr "De publicatie is voltooid, maar de nieuwe publicatie kon niet worden gev
 msgid "The publish was accepted and is running. The distributions you chose are moved to the new publication when it exists. If you close this window now, they stay where they are."
 msgstr "De publicatie is geaccepteerd en wordt uitgevoerd. De distributies die u hebt gekozen, worden naar de nieuwe publicatie verplaatst zodra die bestaat. Als u dit venster nu sluit, blijven ze waar ze zijn."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The release, also called suite, the package is published in."
+msgstr ""
+
 #: src/actions/ansible-remote-delete.tsx
 msgid "The removal of remote {name} is still running."
 msgstr "Het verwijderen van remote {name} is nog bezig."
@@ -9534,6 +9550,10 @@ msgstr "Het terugzetten van repository \"{repositoryName}\" wordt nog uitgevoerd
 msgid "The roles you hold on single objects could not be read."
 msgstr "De rollen die u op afzonderlijke objecten hebt, konden niet worden gelezen."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The section of the release the package belongs to."
+msgstr ""
+
 #: src/framework/bulk/remote-bulk.tsx
 msgid "The selected remotes are deleted. The repositories that use them are kept and are left without a remote."
 msgstr "De geselecteerde remotes worden verwijderd. De repository's die ze gebruiken, blijven behouden en houden geen remote over."
@@ -9589,6 +9609,11 @@ msgstr "De server beheert de contentguard van deze distributie. Die wordt ingest
 #: src/framework/form/create-flow.ts
 msgid "The server protected the distribution with {guard}."
 msgstr "De server heeft de distributie beschermd met {guard}."
+
+#. placeholder {0}: listOf(fieldDefs.map(({ label }) => i18n._(label)))
+#: src/framework/content/upload-dialog.tsx
+msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
+msgstr ""
 
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."
