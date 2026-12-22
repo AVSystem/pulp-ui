@@ -6360,6 +6360,10 @@ msgstr "Preversiones"
 msgid "Present"
 msgstr "Presente"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Press Publish now to try again, or skip and publish from the repository."
+msgstr ""
+
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
 msgid "Preview"
@@ -6568,6 +6572,10 @@ msgstr "Publicar la última versión"
 #: src/descriptors/rpm/descriptor.tsx
 msgid "Publish new versions automatically"
 msgstr "Publicar las versiones nuevas automáticamente"
+
+#: src/framework/publish/publish-now.tsx
+msgid "Publish now"
+msgstr ""
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
@@ -8521,6 +8529,10 @@ msgstr "Tamaño"
 #~ msgid "Size: {size}"
 #~ msgstr "Tamaño: {size}"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Skip"
+msgstr ""
+
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
 msgstr "Omitirlos"
@@ -9629,6 +9641,10 @@ msgstr "La sesión terminó mientras se enviaba."
 msgid "The session ended while this one was on its way."
 msgstr "La sesión finalizó mientras se enviaba este."
 
+#: src/framework/publish/publish-now.tsx
+msgid "The settings of the last publication could not be read"
+msgstr ""
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
 msgstr ""
@@ -9908,6 +9924,14 @@ msgstr "Este proyecto es un intento de reciclar el código de la interfaz de Ans
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has a new version that no distribution serves until it is published."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has no earlier publication, so the default settings are offered."
 msgstr ""
 
 #: src/framework/distributions/serves-field.tsx
@@ -10590,6 +10614,10 @@ msgstr "Los usuarios aparecerán una vez añadidos a este grupo"
 #: src/containers/user-management/user-list.tsx
 msgid "Users will appear once created"
 msgstr "Los usuarios aparecerán una vez creados"
+
+#: src/framework/publish/publish-now.tsx
+msgid "Uses the settings of the last publication"
+msgstr ""
 
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"

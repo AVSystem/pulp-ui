@@ -6360,6 +6360,10 @@ msgstr "Pré-versions"
 msgid "Present"
 msgstr "Présent"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Press Publish now to try again, or skip and publish from the repository."
+msgstr ""
+
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
 msgid "Preview"
@@ -6568,6 +6572,10 @@ msgstr "Publier la dernière version"
 #: src/descriptors/rpm/descriptor.tsx
 msgid "Publish new versions automatically"
 msgstr "Publier automatiquement les nouvelles versions"
+
+#: src/framework/publish/publish-now.tsx
+msgid "Publish now"
+msgstr ""
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
@@ -8521,6 +8529,10 @@ msgstr "Taille"
 #~ msgid "Size: {size}"
 #~ msgstr "Taille : {size}"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Skip"
+msgstr ""
+
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
 msgstr "Les ignorer"
@@ -9629,6 +9641,10 @@ msgstr "La session s'est terminée pendant l'envoi."
 msgid "The session ended while this one was on its way."
 msgstr "La session s'est terminée pendant l'envoi de celui-ci."
 
+#: src/framework/publish/publish-now.tsx
+msgid "The settings of the last publication could not be read"
+msgstr ""
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
 msgstr ""
@@ -9908,6 +9924,14 @@ msgstr "Ce projet est une tentative de recyclage par le haut du code de l'interf
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has a new version that no distribution serves until it is published."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has no earlier publication, so the default settings are offered."
 msgstr ""
 
 #: src/framework/distributions/serves-field.tsx
@@ -10590,6 +10614,10 @@ msgstr "Les utilisateurs apparaîtront une fois ajoutés à ce groupe"
 #: src/containers/user-management/user-list.tsx
 msgid "Users will appear once created"
 msgstr "Les utilisateurs apparaîtront une fois créés"
+
+#: src/framework/publish/publish-now.tsx
+msgid "Uses the settings of the last publication"
+msgstr ""
 
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"

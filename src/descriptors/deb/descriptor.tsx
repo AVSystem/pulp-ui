@@ -10,6 +10,7 @@ import { debPackage } from 'src/entities/deb/package';
 import {
   createVerbatimPublication,
   debPublication,
+  lastPublicationSettings,
 } from 'src/entities/deb/publication';
 import { debRemote } from 'src/entities/deb/remote';
 import { debRepository } from 'src/entities/deb/repository';
@@ -379,6 +380,7 @@ const descriptor: PluginDescriptor<DebRepository> = {
     // options below. A verbatim publication republishes the release files as a
     // sync stored them, so it takes no option: nothing is signed and no mode
     // applies.
+    lastSettings: lastPublicationSettings,
     variants: [
       { id: 'apt', label: msg`Apt` },
       {

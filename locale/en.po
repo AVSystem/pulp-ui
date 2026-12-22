@@ -6361,6 +6361,10 @@ msgstr "Pre-releases"
 msgid "Present"
 msgstr "Present"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Press Publish now to try again, or skip and publish from the repository."
+msgstr "Press Publish now to try again, or skip and publish from the repository."
+
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
 msgid "Preview"
@@ -6569,6 +6573,10 @@ msgstr "Publish latest version"
 #: src/descriptors/rpm/descriptor.tsx
 msgid "Publish new versions automatically"
 msgstr "Publish new versions automatically"
+
+#: src/framework/publish/publish-now.tsx
+msgid "Publish now"
+msgstr "Publish now"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
@@ -8522,6 +8530,10 @@ msgstr "Size"
 #~ msgid "Size: {size}"
 #~ msgstr "Size: {size}"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Skip"
+msgstr "Skip"
+
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
 msgstr "Skip them"
@@ -9630,6 +9642,10 @@ msgstr "The session ended while it was on its way."
 msgid "The session ended while this one was on its way."
 msgstr "The session ended while this one was on its way."
 
+#: src/framework/publish/publish-now.tsx
+msgid "The settings of the last publication could not be read"
+msgstr "The settings of the last publication could not be read"
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
 msgstr "The signing service of the repository signs this publication unless you pick another."
@@ -9910,6 +9926,14 @@ msgstr "This project is an attempt to up-cycle the Ansible Galaxy UI codebase. T
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
 msgstr "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has a new version that no distribution serves until it is published."
+msgstr "This repository has a new version that no distribution serves until it is published."
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has no earlier publication, so the default settings are offered."
+msgstr "This repository has no earlier publication, so the default settings are offered."
 
 #: src/framework/distributions/serves-field.tsx
 msgid "This repository has no publication"
@@ -10591,6 +10615,10 @@ msgstr "Users will appear once added to this group"
 #: src/containers/user-management/user-list.tsx
 msgid "Users will appear once created"
 msgstr "Users will appear once created"
+
+#: src/framework/publish/publish-now.tsx
+msgid "Uses the settings of the last publication"
+msgstr "Uses the settings of the last publication"
 
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
