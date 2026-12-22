@@ -224,6 +224,8 @@ const NO_ROWS: readonly unknown[] = [];
 // the selection, for an action that has been accepted.
 export interface ContentSelecting<Row> {
   actions: (picked: readonly Row[], clear: () => void) => ReactNode;
+  // What is drawn between the toolbar and the table about the rows ticked.
+  notice?: (picked: readonly Row[]) => ReactNode;
 }
 
 // Which part of a repository version a list shows: the content the version
@@ -618,6 +620,7 @@ export function ContentList<Row extends { pulp_href: string }>({
           isTop
         />
       </div>
+      {selecting?.notice && !showGrouped ? selecting.notice(picked) : null}
       {tooMany ? <Alert variant='info' isInline title={tooManyNote} /> : null}
       <div>
         <AppliedFilters

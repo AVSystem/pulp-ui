@@ -36,6 +36,7 @@ import type {
   ContentTypeDef,
   CopyDef,
   CopyStarted,
+  CopyUnit,
   PluginDescriptor,
   repositoryOf,
 } from '../descriptor';
@@ -43,6 +44,7 @@ import { ContentList, tabConfig } from '../detail/content-tab';
 import type { FrameworkPlugin } from '../manifest';
 import { useWatchTask } from '../watched-tasks';
 import { CopyResult } from './copy-result';
+import { withExtra } from './copy-units';
 import { type RepositoryChoice, RepositoryPicker } from './repository-picker';
 import { useStartCopy } from './use-start-copy';
 
@@ -248,6 +250,7 @@ export const AddContentDialog = ({
                     number={wanted}
                     type={type}
                     isAdding={modify.isPending || copier.isPending}
+                    hint={copy?.hint}
                     onAdd={add}
                   />
                 )}
@@ -266,6 +269,7 @@ export const AddContentDialog = ({
 };
 
 interface BrowserProps {
+  hint?: CopyDef['hint'];
   entity: Entity;
   source: Source;
   number: number;
@@ -281,6 +285,7 @@ interface BrowserProps {
 // The content of one version of the source, found by its number, with the
 // check boxes of the page and the one action that adds what is ticked.
 const Browser = ({
+  hint: Hint,
   entity,
   source,
   number,
@@ -290,6 +295,8 @@ const Browser = ({
 }: BrowserProps) => {
   const query = useRepositoryVersion(entity, source.pulp_href, number);
   const [search, setSearch] = useState('');
+  // The units the plugin's hint added to the ticked ones.
+  const [extra, setExtra] = useState<CopyUnit[]>([]);
   const version = query.data;
   const name = source.name;
 
@@ -314,25 +321,59 @@ const Browser = ({
     );
   }
 
+  const units = (picked: readonly { pulp_href: string }[]) =>
+    withExtra(
+      picked.map((row) => ({
+        href: row.pulp_href,
+        row: row as Record<string, unknown>,
+      })),
+      extra,
+    );
+
   return (
     <ContentList
       config={tabConfig(type)}
       version={version.pulp_href}
       address={{ search, onChange: setSearch }}
       selecting={{
-        actions: (picked, clear) => (
-          <Button
-            variant='primary'
-            isDisabled={picked.length === 0 || isAdding}
-            onClick={() => onAdd(picked, clear, version.pulp_href)}
-          >
-            {plural(picked.length, {
-              one: 'Add # item',
-              other: 'Add # items',
-            })}
-            {isAdding && <Spinner size='sm' />}
-          </Button>
-        ),
+        actions: (picked, clear) => {
+          const total = units(picked).length;
+
+          return (
+            <Button
+              variant='primary'
+              isDisabled={total === 0 || isAdding}
+              onClick={() =>
+                onAdd(
+                  units(picked).map(({ href, row }) => ({
+                    ...row,
+                    pulp_href: href,
+                  })),
+                  () => {
+                    clear();
+                    setExtra([]);
+                  },
+                  version.pulp_href,
+                )
+              }
+            >
+              {plural(total, {
+                one: 'Add # item',
+                other: 'Add # items',
+              })}
+              {isAdding && <Spinner size='sm' />}
+            </Button>
+          );
+        },
+        notice: Hint
+          ? (picked) => (
+              <Hint
+                sourceVersion={version.pulp_href}
+                selected={units(picked)}
+                onAdd={(unit) => setExtra((now) => withExtra(now, [unit]))}
+              />
+            )
+          : undefined,
       }}
     />
   );

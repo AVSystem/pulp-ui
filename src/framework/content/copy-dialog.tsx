@@ -25,6 +25,7 @@ import type {
 } from '../descriptor';
 import type { FrameworkPlugin } from '../manifest';
 import { CopyResult } from './copy-result';
+import { withExtra } from './copy-units';
 import { type RepositoryChoice, RepositoryPicker } from './repository-picker';
 import { useStartCopy } from './use-start-copy';
 
@@ -74,8 +75,12 @@ export const CopyToDialog = ({
   const [started, setStarted] = useState<
     (CopyStarted & { target: RepositoryChoice }) | null
   >(null);
+  // The units the plugin's hint added to the ticked ones.
+  const [extra, setExtra] = useState<CopyUnit[]>([]);
+  const units = withExtra(picked, extra);
+  const Hint = copy.hint;
   const sourceVersion = source.latest_version_href;
-  const count = picked.length;
+  const count = units.length;
   const sourceName = source.name;
 
   async function send() {
@@ -87,7 +92,7 @@ export const CopyToDialog = ({
       const result = await copier.start({
         sourceVersion,
         target,
-        content: picked,
+        content: units,
         signal: abort.current.signal,
       });
       onStarted();
@@ -134,6 +139,13 @@ export const CopyToDialog = ({
               selected={target}
               onChoose={setTarget}
             />
+            {Hint && sourceVersion ? (
+              <Hint
+                sourceVersion={sourceVersion}
+                selected={units}
+                onAdd={(unit) => setExtra((now) => withExtra(now, [unit]))}
+              />
+            ) : null}
           </>
         )}
       </ModalBody>
