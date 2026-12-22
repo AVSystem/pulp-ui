@@ -105,6 +105,7 @@ function listConfig(type: ContentTypeDef): ContentListConfig<{
     useRowExtras: type.useRowExtras,
     useFilterChoices: type.useFilterChoices,
     groupBy: type.groupBy,
+    detail: type.detail,
   };
 }
 
@@ -143,11 +144,17 @@ interface SectionListProps {
   summaryType: SummaryType;
   section: VersionSection;
   version: string;
+  descriptor: PluginDescriptor;
 }
 
 // One part of one kind of content as a server-paged list. Its page, order and
 // filters are its own, so paging one list leaves the others where they are.
-const SectionList = ({ summaryType, section, version }: SectionListProps) => {
+const SectionList = ({
+  summaryType,
+  section,
+  version,
+  descriptor,
+}: SectionListProps) => {
   const [search, setSearch] = useState('');
   const { declared, pulpType } = summaryType;
   const config = useMemo(
@@ -162,6 +169,7 @@ const SectionList = ({ summaryType, section, version }: SectionListProps) => {
       section={section}
       label={tableLabel(labelOf(summaryType), section)}
       address={{ search, onChange: setSearch }}
+      detailHost={{ descriptor }}
     />
   );
 };
@@ -246,6 +254,7 @@ export const VersionContent = ({ descriptor, version }: Props) => {
                     summaryType={type}
                     section={section}
                     version={version.pulp_href}
+                    descriptor={descriptor}
                   />
                 )}
               </div>

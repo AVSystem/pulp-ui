@@ -8,7 +8,7 @@ import { guardRoutes } from 'src/app-routes';
 import fileDescriptor from 'src/descriptors/file/descriptor';
 import rpmDescriptor from 'src/descriptors/rpm/descriptor';
 import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
-import { listOf, projectedBy } from 'src/test-utils/pulp';
+import { listOf, projectedBy, readOf } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
 import type { PluginDescriptor } from '../descriptor';
@@ -178,6 +178,8 @@ describe(
 
       const grid = await table();
       await within(grid).findByText('pkg-001');
+      // rpm packages have no panel, so a name is text and not a button
+      expect(document.querySelector('[data-unit-href]')).toBeNull();
 
       const headers = within(grid)
         .getAllByRole('columnheader')
@@ -585,6 +587,29 @@ describe(
       expect(
         await within(flat).findByRole('columnheader', { name: 'SHA256' }),
       ).toBeVisible();
+    });
+
+    it('opens the panel of a package from the file list, held in the address', async () => {
+      serveDeb();
+      server.use(
+        readOf(DEB_PACKAGES, [
+          { ...debRow(2), maintainer: 'Pat Doe <pat@example.com>' },
+        ]).handler,
+      );
+      const { user } = renderDeb('/deb/content?view=flat');
+
+      const grid = await table();
+      await user.click(
+        await within(grid).findByRole('button', { name: 'pkg-2' }),
+      );
+
+      expect(
+        await screen.findByRole('heading', { name: 'pkg-2 1.2 (amd64)' }),
+      ).toBeVisible();
+      expect(new URLSearchParams(location()?.split('?')[1]).get('unit')).toBe(
+        debRow(2).pulp_href,
+      );
+      expect(location()).toContain('view=flat');
     });
 
     it('offers no release / component filter and ignores one in the address', async () => {

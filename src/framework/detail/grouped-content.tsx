@@ -19,6 +19,7 @@ import { useEntityList } from 'src/entities/plugin/queries';
 import { useSessionQuery } from 'src/query/use-session-query';
 import { requestErrorDescription } from 'src/utilities/request-error';
 import type { ContentGroupBy } from '../descriptor';
+import { UnitName } from './content-detail-drawer';
 import type {
   ContentColumn,
   UseRowExtras,
@@ -162,6 +163,8 @@ interface Shared<Row extends { pulp_href: string }> {
   // not cut to a version.
   version: string | null | undefined;
   section: VersionSection | undefined;
+  // Whether the name of a unit, the first column, opens the unit's panel.
+  hasDetail: boolean;
 }
 
 // The units of one expanded group, read with every field of the plain list and
@@ -177,6 +180,7 @@ function GroupFiles<Row extends { pulp_href: string }>({
   useRowExtras,
   version,
   section,
+  hasDetail,
 }: Shared<Row> & { group: ContentGroup<Row> }) {
   const query = useEntityList(entity, {
     ...scope,
@@ -235,15 +239,23 @@ function GroupFiles<Row extends { pulp_href: string }>({
         <Tbody>
           {rows.map((row) => (
             <Tr key={row.pulp_href}>
-              {columns.map(({ id, render }) => (
-                <Td key={id}>
-                  {render(row, {
-                    state: extras.state,
-                    reason: extras.reason,
-                    value: extras.byHref.get(row.pulp_href),
-                  })}
-                </Td>
-              ))}
+              {columns.map(({ id, render }, position) => {
+                const cell = render(row, {
+                  state: extras.state,
+                  reason: extras.reason,
+                  value: extras.byHref.get(row.pulp_href),
+                });
+
+                return (
+                  <Td key={id}>
+                    {hasDetail && position === 0 ? (
+                      <UnitName href={row.pulp_href}>{cell}</UnitName>
+                    ) : (
+                      cell
+                    )}
+                  </Td>
+                );
+              })}
             </Tr>
           ))}
         </Tbody>

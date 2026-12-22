@@ -55,11 +55,22 @@ function recordRequests() {
   const seen: string[] = [];
   server.events.on('request:start', ({ request }) => {
     const url = new URL(request.url);
-    seen.push(`${url.pathname}${url.search}`);
+    // the session check is not about the panel
+    if (
+      url.pathname.includes('/content/') ||
+      url.pathname.includes('/users/')
+    ) {
+      seen.push(`${url.pathname}${url.search}`);
+    }
   });
 
   return seen;
 }
+
+// The text beside a term of the panel, by the term.
+const valueOf = (term: string) =>
+  screen.getAllByRole('term').find((each) => each.textContent?.trim() === term)
+    ?.nextElementSibling as HTMLElement;
 
 afterEach(() => {
   server.events.removeAllListeners();
@@ -119,8 +130,7 @@ describe(
         'Depends',
         'Description',
       ]);
-      const value = (term: string) =>
-        screen.getByRole('term', { name: term }).nextElementSibling;
+      const value = valueOf;
       expect(value('Package')).toHaveTextContent('zz-synth-tool');
       expect(value('Version')).toHaveTextContent('2:1.4.2-1');
       expect(value('Architecture')).toHaveTextContent('amd64');
@@ -137,9 +147,13 @@ describe(
 
       await screen.findByRole('heading', { name: /zz-synth-tool/ });
 
-      expect(screen.queryByRole('term', { name: 'Section' })).toBeNull();
-      expect(screen.queryByRole('term', { name: 'Homepage' })).toBeNull();
-      expect(screen.queryByRole('term', { name: 'Priority' })).toBeNull();
+      const terms = screen
+        .getAllByRole('term')
+        .map((term) => term.textContent?.trim());
+      expect(terms).toContain('Maintainer');
+      expect(terms).not.toContain('Section');
+      expect(terms).not.toContain('Homepage');
+      expect(terms).not.toContain('Priority');
     });
 
     it('orders every control field as the control file names them', async () => {
@@ -232,13 +246,9 @@ describe(
 
       await screen.findByRole('heading', { name: /zz-synth-tool/ });
 
-      const description = screen.getByRole('term', {
-        name: 'Description',
-      }).nextElementSibling as HTMLElement;
+      const description = valueOf('Description');
       expect(description).toHaveTextContent(markup);
-      expect(
-        screen.getByRole('term', { name: 'Maintainer' }).nextElementSibling,
-      ).toHaveTextContent('<b>bold</b>');
+      expect(valueOf('Maintainer')).toHaveTextContent('<b>bold</b>');
       expect(container.querySelector('script')).toBeNull();
       expect(container.querySelector('img')).toBeNull();
       expect(container.querySelector('b')).toBeNull();
@@ -251,8 +261,7 @@ describe(
 
       await screen.findByRole('heading', { name: /zz-synth-tool/ });
 
-      const description = screen.getByRole('term', { name: 'Description' })
-        .nextElementSibling as HTMLElement;
+      const description = valueOf('Description');
       expect(description.textContent).toBe(
         'A fast tool\n It does one thing\n and does it well.',
       );

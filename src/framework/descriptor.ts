@@ -1,5 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { AlertType } from 'src/components';
 import type { ContentEntity } from 'src/entities/plugin/content';
 import type {
@@ -31,6 +31,7 @@ import type {
   ContentFilter,
   UseFilterChoices,
   UseRowExtras,
+  VersionSection,
 } from './detail/content-tab';
 import type { FrameworkPlugin } from './manifest';
 import type { RepositoryTab } from './route-patterns';
@@ -336,6 +337,22 @@ export interface ContentGroupBy<Row extends { pulp_href: string }> {
   compare?: (first: Row, second: Row) => number;
 }
 
+// What a view of one unit of content is given when a list opens it beside the
+// table. The unit is named by its address; `version` and `section` say which
+// repository version, and which part of it, the list the unit was chosen from
+// is cut to (both none for a list of every unit the user may see). The host
+// that is known to the list comes with it. `close` closes the view and hands
+// the focus back to the unit's row.
+export interface ContentDetailProps {
+  href: string;
+  version: string | null | undefined;
+  section: VersionSection | undefined;
+  repository?: RepositoryBase;
+  plugin?: FrameworkPlugin;
+  descriptor?: PluginDescriptor;
+  close: () => void;
+}
+
 // A kind of content a repository of the plugin holds, with what it takes to
 // list it: where it is read from, what is shown and what can be filtered. A
 // repository version's page lists each kind of content the version has through
@@ -370,6 +387,11 @@ export interface ContentTypeDef<
   // How the type's units are shown grouped, when they can be. A list of the
   // type then opens grouped and offers the plain list of units beside it.
   groupBy?: ContentGroupBy<Row>;
+  // The view of one unit that opens beside the list when the name of a unit is
+  // chosen, held in the address of the list so that it survives a reload. A
+  // type without it has rows that cannot be opened. The view draws its own
+  // heading and its Close button.
+  detail?: ComponentType<ContentDetailProps>;
   // What the Content tab says when it cannot list the type and when the latest
   // version holds none, in place of a plain wording.
   errorTitle?: MessageDescriptor;

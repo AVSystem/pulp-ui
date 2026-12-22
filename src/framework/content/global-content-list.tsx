@@ -68,6 +68,7 @@ export const GlobalContentList = ({ plugin, descriptor }: Props) => {
           unscoped
           address={listAddress}
           labelled={type.entity.setLabel !== undefined}
+          detailHost={{ plugin, descriptor }}
         />
       </Main>
     </>

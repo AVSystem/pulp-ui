@@ -46,13 +46,18 @@ afterEach(() => {
   server.events.removeAllListeners();
 });
 
+// The routes are built once: a table that is built again on every change of
+// the address would be drawn from scratch, and a panel opened beside it would
+// find its list reset.
+const ROUTES = guardRoutes(frameworkRoutes([DEB]));
+
 function Routed() {
   const { pathname, search } = useLocation();
 
   return (
     <>
       <p data-testid='location'>{`${pathname}${search}`}</p>
-      {useRoutes(guardRoutes(frameworkRoutes([DEB])))}
+      {useRoutes(ROUTES)}
     </>
   );
 }
@@ -866,7 +871,10 @@ describe(
         await screen.findByRole('heading', { name: 'pkg-002 1.0-2 (amd64)' }),
       ).toBeVisible();
       expect(
-        screen.getByRole('term', { name: 'Maintainer' }).nextElementSibling,
+        screen
+          .getAllByRole('term')
+          .find((term) => term.textContent === 'Maintainer')
+          ?.nextElementSibling,
       ).toHaveTextContent('Pat Doe <pat@example.com>');
       expect(unitIn()).toBe(open(2));
       const address = screen.getByTestId('location').textContent ?? '';
@@ -886,7 +894,10 @@ describe(
           [row(1), row(2, { package: 'pkg-001', version: '2.0' })],
           repository.latest_version_href as string,
         ).handler,
-        readOf(PACKAGES, [whole(1), whole(2)]).handler,
+        readOf(PACKAGES, [
+          whole(1),
+          whole(2, { package: 'pkg-001', version: '2.0' }),
+        ]).handler,
       );
       const { user } = render('/deb/repositories/baseos/content');
 
