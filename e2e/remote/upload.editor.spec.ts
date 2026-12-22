@@ -223,10 +223,10 @@ test('the editor deletes the newest published version of a repository a distribu
 
 // The interface takes the staff flag of a user's record for the superuser flag,
 // which the server does not expose to a signed-in user. An account that is staff
-// without being a superuser is therefore offered the one-version flow, and the
-// server refuses each file because it may not make content that belongs to no
-// repository. The refusal is shown per file and nothing is added.
-test('an account that is staff but not a superuser is offered the one-version flow and the server refuses each file', async ({
+// without being a superuser is therefore offered the one-version flow. The
+// upload falls back when the server refuses content that belongs to no
+// repository: every file is added in a version of its own and the dialog says so.
+test('an account that is staff but not a superuser uploads several files as one version each', async ({
   browser,
 }) => {
   test.setTimeout(240_000);
@@ -267,20 +267,21 @@ test('an account that is staff but not a superuser is offered the one-version fl
       dialog.getByText('All files are added in one new repository version'),
     ).toBeVisible();
     await dialog.getByRole('button', { name: 'Upload', exact: true }).click();
-    await expect(dialog.getByText('0 of 2 files added')).toBeVisible({
+    await expect(dialog.getByText('2 files added')).toBeVisible({
       timeout: 120_000,
     });
+    await expect(
+      dialog.getByText(
+        'This account may not add content outside a repository, so each file was added in a version of its own.',
+      ),
+    ).toBeVisible();
     for (const name of ['s1.txt', 's2.txt']) {
-      const row = fileRow(dialog, name);
-      await expect(row).toContainText('Failed');
-      await expect(row).toContainText(
-        'Destination upload repository was not provided.',
-      );
+      await expect(fileRow(dialog, name)).toContainText('Added');
     }
   } finally {
     await context.close();
   }
-  expect(await objects.versionNumbers(repository.pulp_href)).toEqual([0]);
+  expect(await objects.versionNumbers(repository.pulp_href)).toEqual([2, 1, 0]);
 });
 
 // The distribution list reads its rows' columns in batches, never one object at

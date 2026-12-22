@@ -9867,6 +9867,10 @@ msgstr "항목을 표시할 수 없습니다."
 #~ msgid "This account is not set up to manage any namespaces"
 #~ msgstr "이 계정은 네임스페이스를 관리하도록 설정되지 않았습니다"
 
+#: src/framework/content/upload-dialog.tsx
+msgid "This account may not add content outside a repository, so each file was added in a version of its own."
+msgstr ""
+
 #: src/components/signing/sign-all-certificates-modal.tsx
 #~ msgid "This action will affect <0>{numberOfAffected}</0> version(s)."
 #~ msgstr "This action will affect <0>{numberOfAffected}</0> version(s)."

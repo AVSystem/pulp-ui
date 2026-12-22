@@ -9868,6 +9868,10 @@ msgstr "Things could not be displayed."
 #~ msgid "This account is not set up to manage any namespaces"
 #~ msgstr "This account is not set up to manage any namespaces"
 
+#: src/framework/content/upload-dialog.tsx
+msgid "This account may not add content outside a repository, so each file was added in a version of its own."
+msgstr "This account may not add content outside a repository, so each file was added in a version of its own."
+
 #: src/components/signing/sign-all-certificates-modal.tsx
 #~ msgid "This action will affect <0>{numberOfAffected}</0> version(s)."
 #~ msgstr "This action will affect <0>{numberOfAffected}</0> version(s)."

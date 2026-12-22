@@ -8,6 +8,7 @@ import type { ModifyBody } from 'src/entities/plugin/repository';
 import {
   isSessionEnd,
   requestErrorReason,
+  requestErrorStatus,
   requestErrorText,
 } from 'src/utilities/request-error';
 import { UPLOAD_LIMITS, type UploadProgress, uploadFile } from './upload-file';
@@ -71,6 +72,10 @@ export interface UploadFilesResult {
   // Only in the one-version flow, and only when every file was made: the task
   // that adds all the content to the repository.
   add?: AddOutcome;
+  // True when the server refused to create content outside a repository, so
+  // every file was added in a version of its own after all. It happens to an
+  // account that was taken for a superuser and is not one.
+  switchedToPerFile: boolean;
 }
 
 export interface UploadFilesParams {
@@ -130,6 +135,19 @@ function contentOf(created: readonly string[]): string[] {
 // version of its own and one that fails does not stop the others. So does a
 // superuser when `oneVersionPerFile` is set.
 //
+// Whether the account is a superuser is only assumed: the caller cannot read
+// it from the server. While the assumption is unproven the first file is sent
+// alone and the others wait for its outcome, so that a wrong assumption leaves
+// no content outside a repository. A server that refuses a create without a
+// repository answers it with status 400, whatever the wording of its text, so
+// the refusal is recognised by that status on the create. The same file is
+// then sent again with the repository (a chunked file sends its chunks again,
+// the upload of the refused create having been deleted), every other file is
+// created with the repository too, and the result says so in
+// `switchedToPerFile`. A file that is invalid for another reason fails its
+// retry with the server's own reason. Any other failure of the first file is
+// that file's failure and leaves the flow as it was.
+//
 // The function never rejects for the failure of a file or of the final
 // request; each is reported in the result. At most two files are on their way
 // at once.
@@ -147,12 +165,31 @@ export async function uploadFiles({
   onProgress,
   onSettled,
 }: UploadFilesParams): Promise<UploadFilesResult> {
-  // Whether the files are made first and added together afterwards.
-  const oneVersion = superuser && !oneVersionPerFile;
+  // Whether the files are made first and added together afterwards. It turns
+  // false when the server refuses a create without a repository.
+  let oneVersion = superuser && !oneVersionPerFile;
   if (oneVersion && !repositoryEntity.modify) {
     throw new Error('This kind of repository has no modify request.');
   }
+  let switchedToPerFile = false;
   let sessionEnded = false;
+
+  // The create without a repository that the server refused with a 400, if
+  // the last send of the first file met one.
+  let refusedWithoutRepository = false;
+  const entity: UploadableContent<unknown> = {
+    ...contentEntity,
+    create: async (body, options) => {
+      try {
+        return await contentEntity.create(body, options);
+      } catch (error) {
+        if (!body.repository && requestErrorStatus(error) === 400) {
+          refusedWithoutRepository = true;
+        }
+        throw error;
+      }
+    },
+  };
 
   const send = async (
     { file, relativePath }: UploadItem,
@@ -160,7 +197,7 @@ export async function uploadFiles({
   ): Promise<UploadOutcome> => {
     const task = await uploadFile({
       file,
-      contentEntity,
+      contentEntity: entity,
       fields: {
         ...contentEntity.fieldsOf(file.name, relativePath),
         ...fields,
@@ -190,6 +227,15 @@ export async function uploadFiles({
     return { kind: 'unfinished', task, why: ended.state };
   };
 
+  const failureOf = (error: unknown): UploadOutcome => {
+    if (isSessionEnd(error)) {
+      return { kind: 'unconfirmed' };
+    }
+    return signal?.aborted
+      ? { kind: 'canceled' }
+      : { kind: 'failed', reason: reasonOf(error) };
+  };
+
   // Never rejects: what went wrong with a file is the file's outcome.
   const settle = async (
     item: UploadItem,
@@ -201,57 +247,92 @@ export async function uploadFiles({
     try {
       return await send(item, index);
     } catch (error) {
-      if (isSessionEnd(error)) {
-        return { kind: 'unconfirmed' };
-      }
-      return signal?.aborted
-        ? { kind: 'canceled' }
-        : { kind: 'failed', reason: reasonOf(error) };
+      return failureOf(error);
     }
   };
 
-  const results = await runBounded(
-    items.map((item, index) => ({ item, index })),
-    UPLOAD_LIMITS.filesInFlight,
-    async ({ item, index }): Promise<UploadResult> => {
-      const outcome = await settle(item, index);
-      if (outcome.kind === 'unconfirmed') {
-        sessionEnded = true;
+  // The first file while the one-version flow is unproven: when its create
+  // without a repository is refused with a 400, it is sent again as a file of
+  // the per-file flow, and so is every file after it.
+  const settleFirst = async (
+    item: UploadItem,
+    index: number,
+  ): Promise<UploadOutcome> => {
+    if (sessionEnded || signal?.aborted) {
+      return { kind: 'not-sent' };
+    }
+    refusedWithoutRepository = false;
+    try {
+      return await send(item, index);
+    } catch (error) {
+      if (
+        refusedWithoutRepository &&
+        !isSessionEnd(error) &&
+        !signal?.aborted
+      ) {
+        oneVersion = false;
+        switchedToPerFile = true;
+        return settle(item, index);
       }
-      onSettled?.(index, outcome);
-      return { file: item.file, outcome };
-    },
+      return failureOf(error);
+    }
+  };
+
+  const settleAndReport = async (
+    item: UploadItem,
+    index: number,
+    first: boolean,
+  ): Promise<UploadResult> => {
+    const outcome = await (first ? settleFirst : settle)(item, index);
+    if (outcome.kind === 'unconfirmed') {
+      sessionEnded = true;
+    }
+    onSettled?.(index, outcome);
+    return { file: item.file, outcome };
+  };
+
+  const results: UploadResult[] = [];
+  if (oneVersion && items.length > 0) {
+    results.push(await settleAndReport(items[0], 0, true));
+  }
+  results.push(
+    ...(await runBounded(
+      items.map((item, index) => ({ item, index })).slice(results.length),
+      UPLOAD_LIMITS.filesInFlight,
+      ({ item, index }) => settleAndReport(item, index, false),
+    )),
   );
 
   if (!oneVersion) {
-    return { results };
+    return { results, switchedToPerFile };
   }
 
   // One version for all of them, and only when every file was made.
-  const content = new Set<string>();
+  const added = new Set<string>();
   for (const { outcome } of results) {
     if (outcome.kind !== 'created') {
-      return { results };
+      return { results, switchedToPerFile };
     }
-    outcome.content.forEach((href) => content.add(href));
+    outcome.content.forEach((href) => added.add(href));
   }
   if (results.length === 0) {
-    return { results };
+    return { results, switchedToPerFile };
   }
 
   try {
     const task = await repositoryEntity.modify(
       repository,
-      { add_content_units: Array.from(content) },
+      { add_content_units: Array.from(added) },
       { signal },
     );
-    return { results, add: { kind: 'started', task } };
+    return { results, add: { kind: 'started', task }, switchedToPerFile };
   } catch (error) {
     return {
       results,
       add: isSessionEnd(error)
         ? { kind: 'unconfirmed' }
         : { kind: 'failed', reason: reasonOf(error) },
+      switchedToPerFile,
     };
   }
 }

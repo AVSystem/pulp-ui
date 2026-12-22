@@ -305,6 +305,10 @@ export const UploadDialog = ({
     () => new Map(),
   );
   const [adding, setAdding] = useState<Adding>({});
+  // Whether the server refused content outside a repository, so every file was
+  // added in a version of its own although the account was taken for an
+  // administrator.
+  const [switched, setSwitched] = useState(false);
   const fieldDefs = upload.fields ?? [];
   // Each field starts at the deployment's value for the plugin, else at its own
   // fallback. Names the plugin does not declare are never read.
@@ -416,6 +420,10 @@ export const UploadDialog = ({
 
     await Promise.all(waits);
 
+    if (mounted.current) {
+      setSwitched(finished.switchedToPerFile);
+    }
+
     let addEnd: TaskEnd | undefined;
     if (finished.add) {
       if (mounted.current) {
@@ -485,6 +493,22 @@ export const UploadDialog = ({
       counts.failed += 1;
     }
   }
+  // Said before an upload that makes a version per file, and after one that
+  // turned out to.
+  const retainedWarning =
+    typeof retained === 'number' && retained >= 1 ? (
+      <Alert
+        isInline
+        variant='warning'
+        title={t`Older versions may be removed`}
+      >
+        {plural(retained, {
+          one: 'This repository keeps only its latest version, so every uploaded file pushes the version before it out.',
+          other:
+            'This repository keeps only its latest # versions, so every uploaded file pushes the oldest version out.',
+        })}
+      </Alert>
+    ) : null;
   const notAdded =
     finishedRun && shown.some(({ kind }) => kind === 'not-added');
   const total = entries.length;
@@ -571,6 +595,16 @@ export const UploadDialog = ({
               }
             />
           )
+        ) : null}
+        {finishedRun && switched ? (
+          <>
+            <Alert
+              isInline
+              variant='info'
+              title={t`This account may not add content outside a repository, so each file was added in a version of its own.`}
+            />
+            {retainedWarning}
+          </>
         ) : null}
         {entries.length > 0 ? (
           <Table aria-label={t`Files to upload`}>
@@ -693,19 +727,7 @@ export const UploadDialog = ({
                 {t`Your account may not create uploads, so a file above ${chunkLimit} is not split into parts. A very large file may take longer than the server waits.`}
               </Alert>
             ) : null}
-            {versionPerFile && typeof retained === 'number' && retained >= 1 ? (
-              <Alert
-                isInline
-                variant='warning'
-                title={t`Older versions may be removed`}
-              >
-                {plural(retained, {
-                  one: 'This repository keeps only its latest version, so every uploaded file pushes the version before it out.',
-                  other:
-                    'This repository keeps only its latest # versions, so every uploaded file pushes the oldest version out.',
-                })}
-              </Alert>
-            ) : null}
+            {versionPerFile ? retainedWarning : null}
           </>
         ) : null}
         {asking ? (
