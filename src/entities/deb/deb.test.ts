@@ -10,7 +10,7 @@ import {
 } from 'src/test-utils/pulp';
 import { server } from 'src/test-utils/server';
 import { debDistribution } from './distribution';
-import { debPublication } from './publication';
+import { createVerbatimPublication, debPublication } from './publication';
 import { debRemote } from './remote';
 import { debRepository } from './repository';
 
@@ -251,6 +251,29 @@ describe('Unit: the deb entities', { tags: ['unit'] }, () => {
       expect(published.results).toHaveLength(1);
       expect(distributions.queries).toHaveLength(1);
       expect(publications.queries).toHaveLength(1);
+    });
+
+    it('starts a verbatim publication with one POST to the verbatim address and answers the task', async () => {
+      const calls = recorder();
+      server.use(
+        http.post(`*${API}/publications/deb/verbatim/`, async ({ request }) => {
+          await calls.record(request);
+          return HttpResponse.json({ task: TASK }, { status: 202 });
+        }),
+      );
+
+      const task = await createVerbatimPublication({
+        repository: `${API}/repositories/deb/apt/0001/`,
+      });
+
+      expect(task).toBe(TASK);
+      expect(calls.seen).toEqual([
+        {
+          method: 'POST',
+          pathname: `${API}/publications/deb/verbatim/`,
+          body: { repository: `${API}/repositories/deb/apt/0001/` },
+        },
+      ]);
     });
   });
 });

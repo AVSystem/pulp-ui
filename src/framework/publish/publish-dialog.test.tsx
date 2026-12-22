@@ -402,6 +402,116 @@ describe(
 );
 
 describe(
+  'Integration: the publication type of a deb publish dialog',
+  { tags: ['integration'] },
+  () => {
+    const aptRepository = () =>
+      pluginRepository('deb', { name: 'apt-tools', signing_service: null });
+    const typeSelect = () => screen.getByLabelText('Publication type');
+
+    beforeEach(() => {
+      serveServing('deb', [], []);
+      serveServing('file', [], []);
+      serveServing('rpm', [], []);
+      server.use(signingServiceListHandler([]).handler);
+    });
+
+    const aptLab = () =>
+      servePublishLab({
+        repository: aptRepository(),
+        segment: 'deb/apt',
+        also: ['deb/verbatim'],
+      });
+
+    it('offers apt, selected, and verbatim', () => {
+      renderDialog(aptLab(), { descriptor: debDescriptor });
+
+      expect(typeSelect()).toHaveValue('apt');
+      expect(
+        within(typeSelect())
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['Apt', 'Verbatim']);
+      expect(screen.getByLabelText('Signing service')).toBeVisible();
+      expect(
+        screen.getByRole('switch', { name: /one release component/ }),
+      ).toBeVisible();
+    });
+
+    it('sends the repository alone to the verbatim publications, with no signing and no modes', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await user.selectOptions(typeSelect(), 'verbatim');
+
+      expect(screen.queryByLabelText('Signing service')).toBeNull();
+      expect(screen.queryByRole('switch')).toBeNull();
+      expect(
+        screen.getByText(/republishes the upstream release files/),
+      ).toBeVisible();
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+      });
+      expect(lab.publishedTo).toEqual([`${API}/publications/deb/verbatim/`]);
+    });
+
+    it('sends one version to the verbatim publications', async () => {
+      const lab = aptLab();
+      const version = {
+        number: 2,
+        pulp_href: `${lab.repository.pulp_href}versions/2/`,
+      };
+      const { user } = renderDialog(lab, {
+        descriptor: debDescriptor,
+        version,
+      });
+
+      await user.selectOptions(typeSelect(), 'verbatim');
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository_version: version.pulp_href,
+      });
+      expect(lab.publishedTo).toEqual([`${API}/publications/deb/verbatim/`]);
+    });
+
+    it('goes back to the apt options and the apt publications when apt is chosen again', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await user.selectOptions(typeSelect(), 'verbatim');
+      await user.selectOptions(typeSelect(), 'apt');
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishedTo).toEqual([`${API}/publications/deb/apt/`]);
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: null,
+      });
+    });
+
+    it('draws no type choice for a plugin with one kind of publication', () => {
+      const file = servePublishLab({ repository: pluginRepository('file') });
+      const { unmount } = renderDialog(file);
+      expect(screen.queryByLabelText('Publication type')).toBeNull();
+      unmount();
+
+      const rpm = servePublishLab({
+        repository: pluginRepository('rpm'),
+        segment: 'rpm/rpm',
+      });
+      renderDialog(rpm, { descriptor: rpmDescriptor });
+      expect(screen.queryByLabelText('Publication type')).toBeNull();
+    });
+  },
+);
+
+describe(
   'Integration: the signing service of a deb publication',
   { tags: ['integration'] },
   () => {
