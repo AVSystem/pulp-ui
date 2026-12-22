@@ -457,6 +457,77 @@ describe(
         );
       });
 
+      describe('when the server refuses content outside a repository', () => {
+        const SWITCHED =
+          'This account may not add content outside a repository, so each file was added in a version of its own.';
+
+        it('adds every file with the repository, one version each, and says so with the reason in the done step', async () => {
+          const lab = uploadLab({ refuseWithoutRepository: {} });
+          server.use(...lab.handlers);
+          const { user, repository } = render({ retain: 3 });
+          const dialog = await choose(user, fileOf('a.txt'), fileOf('b.txt'));
+          expect(
+            within(dialog).getByText(
+              'All files are added in one new repository version',
+            ),
+          ).toBeVisible();
+
+          await user.click(upload(dialog));
+
+          expect(
+            await within(dialog).findByText('2 files added'),
+          ).toBeVisible();
+          expect(
+            within(rowOf(dialog, 'a.txt')).getByText('Added'),
+          ).toBeVisible();
+          expect(
+            within(rowOf(dialog, 'b.txt')).getByText('Added'),
+          ).toBeVisible();
+          expect(within(dialog).getByText(SWITCHED)).toBeVisible();
+          expect(
+            within(dialog).getByText('Older versions may be removed'),
+          ).toBeVisible();
+          expect(lab.modifies).toHaveLength(0);
+          expect(lab.creates.map(({ fields }) => fields['repository'])).toEqual(
+            [undefined, repository.pulp_href, repository.pulp_href],
+          );
+        });
+
+        it('shows no retention warning when the repository keeps every version', async () => {
+          const lab = uploadLab({ refuseWithoutRepository: {} });
+          server.use(...lab.handlers);
+          const { user } = render();
+          const dialog = await choose(user, fileOf('a.txt'), fileOf('b.txt'));
+
+          await user.click(upload(dialog));
+
+          expect(
+            await within(dialog).findByText('2 files added'),
+          ).toBeVisible();
+          expect(within(dialog).getByText(SWITCHED)).toBeVisible();
+          expect(
+            within(dialog).queryByText('Older versions may be removed'),
+          ).toBeNull();
+        });
+
+        it('says nothing of it when the server took the files outside a repository', async () => {
+          const lab = uploadLab();
+          server.use(...lab.handlers);
+          const { user } = render({ retain: 3 });
+          const dialog = await choose(user, fileOf('a.txt'), fileOf('b.txt'));
+
+          await user.click(upload(dialog));
+
+          expect(
+            await within(dialog).findByText('2 files added'),
+          ).toBeVisible();
+          expect(within(dialog).queryByText(SWITCHED)).toBeNull();
+          expect(
+            within(dialog).queryByText('Older versions may be removed'),
+          ).toBeNull();
+        });
+      });
+
       it('shows the failing file with its reason and says that nothing was added', async () => {
         const lab = uploadLab({
           refuseCreate: ({ fields }) =>
