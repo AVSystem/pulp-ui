@@ -47,6 +47,7 @@ import {
   type ContentDetailProps,
   type ContentGroupBy,
   type ContentTypeDef,
+  type CopyUnit,
   type PluginDescriptor,
   type TabDef,
   repositoryOf,
@@ -71,7 +72,10 @@ import {
   useGroupedRows,
   withoutPaging,
 } from './grouped-content';
-import { useRepositoryPermission } from './use-repository-permission';
+import {
+  useRepositoryPermission,
+  useRepositoryPermissionEverywhere,
+} from './use-repository-permission';
 
 // The upload dialog is loaded when it is first opened.
 const UploadDialog = lazy(() =>
@@ -83,6 +87,11 @@ const UploadDialog = lazy(() =>
 // The dialog browses another repository's content through the list below, so it
 // is loaded when it is first opened and the two modules never need each other
 // at load time.
+const CopyToDialog = lazy(() =>
+  import('../content/copy-dialog').then((module) => ({
+    default: module.CopyToDialog,
+  })),
+);
 const AddContentDialog = lazy(() =>
   import('../content/add-content-dialog').then((module) => ({
     default: module.AddContentDialog,
@@ -215,6 +224,8 @@ const NO_ROWS: readonly unknown[] = [];
 // the selection, for an action that has been accepted.
 export interface ContentSelecting<Row> {
   actions: (picked: readonly Row[], clear: () => void) => ReactNode;
+  // What is drawn between the toolbar and the table about the rows ticked.
+  notice?: (picked: readonly Row[]) => ReactNode;
 }
 
 // Which part of a repository version a list shows: the content the version
@@ -609,6 +620,7 @@ export function ContentList<Row extends { pulp_href: string }>({
           isTop
         />
       </div>
+      {selecting?.notice && !showGrouped ? selecting.notice(picked) : null}
       {tooMany ? <Alert variant='info' isInline title={tooManyNote} /> : null}
       <div>
         <AppliedFilters
@@ -850,6 +862,10 @@ export const ContentTab = ({
   const mayModify = useRepositoryPermission(plugin, repository, 'modify');
   const [adding, setAdding] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [copying, setCopying] = useState<{
+    rows: CopyUnit[];
+    clear: () => void;
+  } | null>(null);
   const [removing, setRemoving] = useState<{
     rows: { href: string; name: string }[];
     clear: () => void;
@@ -862,6 +878,12 @@ export const ContentTab = ({
   const upload = descriptor.repository?.upload;
   const copy = descriptor.repository?.copy;
   const canUpload = canRemove && upload !== undefined;
+  const holdsModify = useRepositoryPermissionEverywhere(plugin, 'modify');
+  // A plugin that copies content lets the user copy what is ticked into
+  // another repository of the plugin. Where the content is only read the user
+  // may still hold the permission to change another repository; the server
+  // decides each request.
+  const canCopy = copy !== undefined && (mayModify || holdsModify);
 
   return (
     <>
@@ -898,25 +920,46 @@ export const ContentTab = ({
         labelled={type.entity.setLabel !== undefined}
         detailHost={{ repository, plugin, descriptor }}
         selecting={
-          canRemove
+          canRemove || canCopy
             ? {
                 actions: (picked, clear) => (
-                  <Button
-                    variant='secondary'
-                    isDanger
-                    isDisabled={picked.length === 0}
-                    onClick={() =>
-                      setRemoving({
-                        rows: picked.map((row) => ({
-                          href: row.pulp_href,
-                          name: config.nameOf?.(row) ?? row.pulp_href,
-                        })),
-                        clear,
-                      })
-                    }
-                  >
-                    {t`Remove from repository`}
-                  </Button>
+                  <>
+                    {canCopy ? (
+                      <Button
+                        variant='secondary'
+                        isDisabled={picked.length === 0}
+                        onClick={() =>
+                          setCopying({
+                            rows: picked.map((row) => ({
+                              href: row.pulp_href,
+                              row: row as Record<string, unknown>,
+                            })),
+                            clear,
+                          })
+                        }
+                      >
+                        {t`Copy to...`}
+                      </Button>
+                    ) : null}
+                    {canRemove ? (
+                      <Button
+                        variant='secondary'
+                        isDanger
+                        isDisabled={picked.length === 0}
+                        onClick={() =>
+                          setRemoving({
+                            rows: picked.map((row) => ({
+                              href: row.pulp_href,
+                              name: config.nameOf?.(row) ?? row.pulp_href,
+                            })),
+                            clear,
+                          })
+                        }
+                      >
+                        {t`Remove from repository`}
+                      </Button>
+                    ) : null}
+                  </>
                 ),
               }
             : undefined
@@ -925,12 +968,30 @@ export const ContentTab = ({
       {adding ? (
         <Suspense fallback={null}>
           <AddContentDialog
+            plugin={plugin}
+            descriptor={descriptor}
             repository={repository}
             entity={entity}
             types={types}
             copy={copy}
             addAlert={addAlert}
             onClose={() => setAdding(false)}
+          />
+        </Suspense>
+      ) : null}
+      {copying && copy ? (
+        <Suspense fallback={null}>
+          <CopyToDialog
+            plugin={plugin}
+            descriptor={descriptor}
+            source={repository}
+            entity={entity}
+            type={type}
+            copy={copy}
+            picked={copying.rows}
+            addAlert={addAlert}
+            onStarted={copying.clear}
+            onClose={() => setCopying(null)}
           />
         </Suspense>
       ) : null}

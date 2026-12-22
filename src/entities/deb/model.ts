@@ -128,6 +128,7 @@ const releasePageSchema = pageSchemaOf(releaseSchema);
 const releaseComponentPageSchema = pageSchemaOf(releaseComponentSchema);
 const releaseArchitecturePageSchema = pageSchemaOf(releaseArchitectureSchema);
 const packageHrefPageSchema = pageSchemaOf(packageHrefSchema);
+const debPackagePageSchema = pageSchemaOf(debPackageSchema);
 
 type DebRepository = z.infer<typeof debRepositorySchema>;
 type DebRemote = z.infer<typeof debRemoteSchema>;
@@ -140,6 +141,7 @@ type ReleaseArchitecture = z.infer<typeof releaseArchitectureSchema>;
 export {
   aptPublicationFactsSchema,
   debPackageDetailSchema,
+  debPackagePageSchema,
   debPackageSchema,
   debRemoteSchema,
   debRepositorySchema,

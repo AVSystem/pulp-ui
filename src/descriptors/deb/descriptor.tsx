@@ -37,6 +37,7 @@ import {
   repositoryColumns,
 } from 'src/framework/repository-columns';
 import { SigningServiceName } from 'src/framework/signing/signing-service-name';
+import { DependencyHint } from './dependency-hint';
 import { useDebFilterChoices } from './filter-choices';
 import { debPackageGroups } from './package-groups';
 import { PackagePanel } from './package-panel';
@@ -264,6 +265,7 @@ const descriptor: PluginDescriptor<DebRepository> = {
       actionLabel: msg`Add packages from another repository`,
       note: msg`Dependencies are not copied: select the packages they need yourself.`,
       taskLabel: (name) => msg`Copy of packages to ${name}`,
+      hint: DependencyHint,
       copy: ({ content, ...rest }) =>
         copyDebPackages({
           ...rest,

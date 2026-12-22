@@ -24,7 +24,7 @@ import {
 } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
-import type { CopyDef } from '../descriptor';
+import type { CopyDef, CopyHintProps } from '../descriptor';
 import { PLUGIN_MANIFESTS, type PluginManifest } from '../manifest';
 import { frameworkRoutes } from '../routes';
 import { WATCH_POLL_MS, WatchedTasksProvider } from '../watched-tasks';
@@ -102,7 +102,14 @@ const row = (n: number): Row => ({
 // which holds it: version 0 of "mirror" holds file 1 and 2, version 1 holds
 // files 1 to 4. "tools" holds file 9 in its latest version. A third repository
 // is there to search among.
-function serveLab() {
+function serveLab(
+  ending: {
+    state?: string;
+    // Whether the task made the version "made" below.
+    version?: boolean;
+    error?: { description: string };
+  } = {},
+) {
   const tools = pluginRepository('file', { name: 'tools' });
   const mirror = pluginRepository('file', { name: 'mirror' });
   const archive = pluginRepository('file', { name: 'archive' });
@@ -124,15 +131,31 @@ function serveLab() {
       rows.slice(0, 4).map((each) => each.pulp_href),
     ],
   ]);
+  // What the newest version of "tools" took in and let go of, as the server
+  // answers the filters repository_version_added and _removed.
+  const made = `${tools.pulp_href}versions/5/`;
+  const added = new Map([[made, [rows[2].pulp_href]]]);
+  const removed = new Map([[made, [rows[4].pulp_href]]]);
   const modifies: { path: string; body: unknown }[] = [];
-  const taskState = { state: 'running', reads: 0 };
+  const taskState = { state: ending.state ?? 'running', reads: 0 };
 
   const files = listOf(FILES, rows, {
     pageSize: 1000,
-    matching: (each, query) =>
-      holds
-        .get(query.get('repository_version') ?? '')
-        ?.includes(each.pulp_href) === true,
+    matching: (each, query) => {
+      const addedIn = query.get('repository_version_added');
+      const removedIn = query.get('repository_version_removed');
+      if (addedIn !== null) {
+        return added.get(addedIn)?.includes(each.pulp_href) === true;
+      }
+      if (removedIn !== null) {
+        return removed.get(removedIn)?.includes(each.pulp_href) === true;
+      }
+      return (
+        holds
+          .get(query.get('repository_version') ?? '')
+          ?.includes(each.pulp_href) === true
+      );
+    },
     projected: projectedBy,
   });
   const repositories = pluginListHandler(
@@ -163,7 +186,12 @@ function serveLab() {
     http.get(`*${TASK_HREF}`, () => {
       taskState.reads += 1;
       return HttpResponse.json(
-        taskRow({ pulp_href: TASK_HREF, state: taskState.state }),
+        taskRow({
+          pulp_href: TASK_HREF,
+          state: taskState.state,
+          created_resources: ending.version ? [made] : [],
+          error: ending.error ?? null,
+        }),
       );
     }),
   );
@@ -172,6 +200,7 @@ function serveLab() {
     tools,
     mirror,
     rows,
+    made,
     modifies,
     repositoryQueries: repositories.queries,
     versionQueries: versions.queries,
@@ -423,7 +452,28 @@ describe(
         delete (kind() as { copy?: CopyDef }).copy;
       });
 
-      function declareCopy(started: { refused: boolean }) {
+      // A hint that shows how many units are selected and adds one on request.
+      const Hint = ({ selected, onAdd }: CopyHintProps) => (
+        <div data-cy='hint'>
+          <p>{`Hint for ${selected.length} selected`}</p>
+          <button
+            type='button'
+            onClick={() =>
+              onAdd({
+                href: `${FILES}00000000-0000-4000-8000-000000000004/`,
+                row: { relative_path: 'docs/file-004.txt' },
+              })
+            }
+          >
+            Add the extra one
+          </button>
+        </div>
+      );
+
+      function declareCopy(
+        started: { refused: boolean },
+        hint?: CopyDef['hint'],
+      ) {
         const copy = vi.fn(async () => ({
           task: TASK_HREF,
           path: 'copy' as const,
@@ -434,6 +484,7 @@ describe(
           actionLabel: msg`Add packages from another repository`,
           note: msg`Dependencies are not copied: select the packages they need yourself.`,
           taskLabel: (name) => msg`Copy of packages to ${name}`,
+          ...(hint ? { hint } : {}),
         };
         return copy;
       }
@@ -465,8 +516,7 @@ describe(
           within(dialog).getByRole('button', { name: 'Add 1 item' }),
         );
 
-        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-        expect(copy).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
         const call = copy.mock.calls[0] as unknown as [
           {
             sourceVersion: string;
@@ -485,7 +535,6 @@ describe(
         ]);
         expect(call[0].content[0]?.row.relative_path).toBe('docs/file-003.txt');
         expect(lab.modifies).toEqual([]);
-        expect(await screen.findByText(/Addition started/)).toBeVisible();
         await lab.finish();
       });
 
@@ -511,8 +560,136 @@ describe(
         );
 
         expect(
-          await screen.findByText(/because the server refused/),
+          await within(dialog).findByText(
+            "The copy went through the repository's own change.",
+          ),
         ).toBeVisible();
+      });
+
+      async function copyOne(
+        user: ReturnType<typeof render>['user'],
+        file: string,
+      ) {
+        await user.click(
+          await screen.findByRole('button', {
+            name: 'Add packages from another repository',
+          }),
+        );
+        const dialog = await screen.findByRole('dialog');
+        await choose(user, dialog, 'mirror');
+        await within(dialog).findByText('docs/file-001.txt');
+        await user.click(
+          within(dialog).getByRole('checkbox', { name: `Select ${file}` }),
+        );
+        await user.click(
+          within(dialog).getByRole('button', { name: 'Add 1 item' }),
+        );
+        return dialog;
+      }
+
+      it('shows the hint of the plugin with the ticked units and copies the units it adds too', async () => {
+        const copy = declareCopy({ refused: false }, Hint);
+        const lab = serveLab();
+        const { user } = render();
+        await user.click(
+          await screen.findByRole('button', {
+            name: 'Add packages from another repository',
+          }),
+        );
+        const dialog = await screen.findByRole('dialog');
+        await choose(user, dialog, 'mirror');
+        await within(dialog).findByText('docs/file-001.txt');
+        await user.click(
+          within(dialog).getByRole('checkbox', {
+            name: 'Select docs/file-001.txt',
+          }),
+        );
+
+        expect(within(dialog).getByText('Hint for 1 selected')).toBeVisible();
+        await user.click(
+          within(dialog).getByRole('button', { name: 'Add the extra one' }),
+        );
+        expect(within(dialog).getByText('Hint for 2 selected')).toBeVisible();
+        await user.click(
+          within(dialog).getByRole('button', { name: 'Add 2 items' }),
+        );
+
+        await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
+        const sent = copy.mock.calls[0] as unknown as [
+          { content: { href: string }[] },
+        ];
+        expect(sent[0].content.map(({ href }) => href)).toEqual([
+          lab.rows[0].pulp_href,
+          lab.rows[3].pulp_href,
+        ]);
+      });
+
+      it('shows what the new version added and what it replaced, and offers to publish it', async () => {
+        declareCopy({ refused: false });
+        const lab = serveLab({ state: 'completed', version: true });
+        const { user } = render();
+        const dialog = await copyOne(user, 'docs/file-003.txt');
+
+        expect(await within(dialog).findByText('Added')).toBeVisible();
+        expect(await within(dialog).findByText('Replaced')).toBeVisible();
+        expect(
+          await within(dialog).findByText('docs/file-003.txt'),
+        ).toBeVisible();
+        expect(
+          await within(dialog).findByText('docs/file-009.txt'),
+        ).toBeVisible();
+        expect(
+          lab.contentQueries.some(
+            (query) => query.get('repository_version_added') === lab.made,
+          ),
+        ).toBe(true);
+        expect(
+          lab.contentQueries.some(
+            (query) => query.get('repository_version_removed') === lab.made,
+          ),
+        ).toBe(true);
+        expect(
+          await within(dialog).findByRole('button', { name: 'Publish now' }),
+        ).toBeVisible();
+        expect(
+          within(dialog).queryByRole('button', { name: 'Cancel' }),
+        ).toBeNull();
+        expect(
+          within(dialog).queryByText(
+            "The copy went through the repository's own change.",
+          ),
+        ).toBeNull();
+      });
+
+      it('says that nothing new was added when the task made no version', async () => {
+        declareCopy({ refused: false });
+        serveLab({ state: 'completed', version: false });
+        const { user } = render();
+        const dialog = await copyOne(user, 'docs/file-003.txt');
+
+        expect(
+          await within(dialog).findByText(
+            'Nothing new was added: the target already holds these packages.',
+          ),
+        ).toBeVisible();
+        expect(
+          within(dialog).queryByRole('button', { name: 'Publish now' }),
+        ).toBeNull();
+      });
+
+      it('shows the reason a failed copy gives and offers Close', async () => {
+        declareCopy({ refused: false });
+        serveLab({ state: 'failed', error: { description: 'No space left' } });
+        const { user } = render();
+        const dialog = await copyOne(user, 'docs/file-003.txt');
+
+        expect(await within(dialog).findByText('No space left')).toBeVisible();
+        expect(
+          within(dialog).queryByRole('button', { name: 'Cancel' }),
+        ).toBeNull();
+        expect(
+          within(dialog).queryByRole('button', { name: 'Publish now' }),
+        ).toBeNull();
       });
 
       it('passes the missing staff flag on: a user without it never asks the server', async () => {

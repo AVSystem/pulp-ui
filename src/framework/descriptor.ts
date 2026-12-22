@@ -470,6 +470,14 @@ export interface CopyStarted {
   refused: boolean;
 }
 
+// What a plugin's hint about a copy is given: the version the content is taken
+// from, the units that are going to be copied, and the way to add one more.
+export interface CopyHintProps {
+  sourceVersion: string;
+  selected: readonly CopyUnit[];
+  onAdd: (unit: CopyUnit) => void;
+}
+
 // A plugin's way to copy content into one of its repositories from another.
 export interface CopyDef {
   copy: (params: CopyParams) => Promise<CopyStarted>;
@@ -479,6 +487,9 @@ export interface CopyDef {
   note: MessageDescriptor;
   // What the task is called while it is followed, by the repository's name.
   taskLabel: (repositoryName: string) => MessageDescriptor;
+  // Advice drawn before the copy is started, from the units that are going to
+  // be copied. It never blocks the copy.
+  hint?: ComponentType<CopyHintProps>;
 }
 
 export interface RepositoryKind<Row> {

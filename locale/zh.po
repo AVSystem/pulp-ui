@@ -56,8 +56,8 @@ msgstr "{0, plural, =0 {无结果} one {# 个结果} other {# 个结果}}"
 
 #. placeholder {0}: picked.length
 #: src/framework/content/add-content-dialog.tsx
-msgid "{0, plural, one {Add # item} other {Add # items}}"
-msgstr "{0, plural, one {添加 # 项} other {添加 # 项}}"
+#~ msgid "{0, plural, one {Add # item} other {Add # items}}"
+#~ msgstr "{0, plural, one {添加 # 项} other {添加 # 项}}"
 
 #. placeholder {0}: collections.length
 #: src/actions/ansible-repository-collection-version-add.tsx
@@ -90,6 +90,10 @@ msgstr "{0}（受内容保护）"
 #: src/containers/execution-environment/registry-list.tsx
 #~ msgid "{0} will be deleted."
 #~ msgstr "{0} will be deleted."
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "{absent, plural, one {# name is not in this version.} other {# names are not in this version.}}"
+msgstr ""
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{added} of {total} files added"
@@ -126,6 +130,10 @@ msgstr "{count, plural, one {已选择 # 行} other {已选择 # 行}}"
 #: src/shell/task-counts.tsx
 msgid "{count, plural, one {# running task} other {# running tasks}}"
 msgstr "{count, plural, one {# 个正在运行的任务} other {# 个正在运行的任务}}"
+
+#: src/framework/content/copy-dialog.tsx
+msgid "{count, plural, one {Copy # selected item from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.} other {Copy # selected items from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.}}"
+msgstr ""
 
 #: src/components/numeric-label.tsx
 #~ msgid "{count, plural, one {Dependency} other {Dependencies}}"
@@ -299,6 +307,10 @@ msgstr "{namespace}.{name} v{version}，已在仓库中"
 msgid "{retained, plural, one {This repository keeps only its latest version, so every uploaded file pushes the version before it out.} other {This repository keeps only its latest # versions, so every uploaded file pushes the oldest version out.}}"
 msgstr "{retained, plural, one {此仓库只保留其最新版本，因此每上传一个文件都会挤掉前一个版本。} other {此仓库只保留其最新的 # 个版本，因此每上传一个文件都会挤掉最旧的版本。}}"
 
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "{skipped, plural, one {# name was not checked: the hint looks for at most {MAX_NAMES} names.} other {# names were not checked: the hint looks for at most {MAX_NAMES} names.}}"
+msgstr ""
+
 #: src/components/role-header.tsx
 #~ msgid "{subTitle}"
 #~ msgstr "{subTitle}"
@@ -320,6 +332,10 @@ msgstr "{title} 步骤"
 #: src/framework/content/upload-dialog.tsx
 msgid "{total, plural, one {# file added} other {# files added}}"
 msgstr "{total, plural, one {已添加 # 个文件} other {已添加 # 个文件}}"
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "{total, plural, one {Add # item} other {Add # items}}"
+msgstr ""
 
 #: src/framework/detail/version-content.tsx
 msgid "{type} added"
@@ -519,6 +535,10 @@ msgstr "标签键只能包含字母、数字、下划线、空格、点和连字
 #: src/framework/form/labels-field.tsx
 msgid "A label value cannot contain parentheses."
 msgstr "标签值不能包含括号。"
+
+#: src/framework/detail/content-tab.test.tsx
+msgid "A note."
+msgstr ""
 
 #: src/framework/form/remote-fields.ts
 msgid "A PEM encoded CA certificate used to check the certificate of the server."
@@ -759,6 +779,8 @@ msgstr "添加或删除内容"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
+#: src/framework/content/copy-dialog.test.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Add packages from another repository"
 msgstr ""
 
@@ -811,6 +833,7 @@ msgstr "添加项目"
 #~ msgid "add-user-modal"
 #~ msgstr "add-user-modal"
 
+#: src/framework/content/copy-result.tsx
 #: src/framework/content/upload-dialog.tsx
 #: src/framework/detail/version-content.tsx
 msgid "Added"
@@ -847,8 +870,8 @@ msgid "Addition of uploaded files to {repositoryName}"
 msgstr "向 {repositoryName} 添加已上传的文件"
 
 #: src/framework/content/add-content-dialog.tsx
-msgid "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
-msgstr ""
+#~ msgid "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
+#~ msgstr ""
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Addition started for repository \"{repositoryName}\"."
@@ -942,6 +965,11 @@ msgstr "允许"
 #: src/framework/detail/versions-tab.tsx
 msgid "Already the current version"
 msgstr "已经是当前版本"
+
+#. placeholder {0}: Array.from(added.values()).join(', ')
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Also copied: {0}"
+msgstr ""
 
 #: src/components/render-plugin-doc.tsx
 #~ msgid "Alternative:"
@@ -1399,6 +1427,7 @@ msgstr "CA 证书"
 #: src/containers/group-management/group-detail.tsx
 #: src/framework/bulk/bulk-dialog.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/copy-dialog.tsx
 #: src/framework/content/remove-content-dialog.tsx
 #: src/framework/content/upload-dialog.tsx
 #: src/framework/detail/revert-version.tsx
@@ -1718,6 +1747,8 @@ msgstr "关闭"
 #: src/components/wizard-modal.tsx
 #: src/descriptors/deb/package-panel.tsx
 #: src/framework/bulk/bulk-dialog.tsx
+#: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/copy-dialog.tsx
 #: src/framework/publish/publish-dialog.tsx
 #: src/framework/publish/serving-fix.tsx
 #: src/framework/sync/sync-dialog.tsx
@@ -2212,9 +2243,9 @@ msgstr "内容类型"
 #~ msgid "Copied"
 #~ msgstr "复制"
 
-#: src/components/patternfly-wrappers/copy-url.tsx
-#~ msgid "Copy"
-#~ msgstr "复制"
+#: src/framework/content/copy-dialog.tsx
+msgid "Copy"
+msgstr "复制"
 
 #: src/actions/ansible-repository-copy.tsx
 msgid "Copy CLI configuration"
@@ -2228,8 +2259,18 @@ msgstr "复制 CLI 配置"
 #~ msgid "Copy content"
 #~ msgstr ""
 
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Copy it too"
+msgstr ""
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Copy it too: {label}"
+msgstr ""
+
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
+#: src/framework/content/copy-dialog.test.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Copy of packages to {name}"
 msgstr ""
 
@@ -2237,10 +2278,18 @@ msgstr ""
 msgid "Copy the SHA256 checksum"
 msgstr ""
 
+#: src/framework/content/copy-dialog.tsx
+msgid "Copy to another repository"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-copy-button.tsx
 msgid "Copy to clipboard"
 msgstr "复制到剪贴板"
+
+#: src/framework/detail/content-tab.tsx
+msgid "Copy to..."
+msgstr ""
 
 #: src/components/collection-dropdown.tsx
 #~ msgid "Copy version {version} to repositories"
@@ -2249,6 +2298,11 @@ msgstr "复制到剪贴板"
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Copyable input"
 msgstr "可复制输入"
+
+#. placeholder {0}: requestErrorText(failure.error)
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Copying does not depend on it. Select the packages the copy needs yourself. {0}"
+msgstr ""
 
 #: src/components/import-console.tsx
 #~ msgid "could not be determined yet"
@@ -2852,12 +2906,17 @@ msgstr "已开始删除仓库 \"{repositoryName}\" 的版本 {number}。"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
+#: src/framework/content/copy-dialog.test.tsx
 msgid "Dependencies are not copied: select the packages they need yourself."
 msgstr ""
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
 #~ msgstr "无法显示集合 \"{name}\" 的依赖项。"
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Dependencies of the selected packages (advice only)"
+msgstr ""
 
 #: src/components/collection-header.tsx
 #~ msgid "Dependent collections"
@@ -3719,6 +3778,11 @@ msgstr "向仓库 \"{repositoryName}\" 添加内容失败"
 #~ msgid "Failed to copy collection version."
 #~ msgstr ""
 
+#. placeholder {0}: target.name
+#: src/framework/content/copy-dialog.tsx
+msgid "Failed to copy to repository \"{0}\""
+msgstr ""
+
 #: src/framework/content/add-content-dialog.tsx
 msgid "Failed to copy to repository \"{repositoryName}\""
 msgstr ""
@@ -3814,7 +3878,7 @@ msgid "Failed to load remotes: {remotesError}"
 msgstr "加载远程失败：{remotesError}"
 
 #. placeholder {0}: requestErrorText(found.error)
-#: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/repository-picker.tsx
 #: src/framework/distributions/serves-field.tsx
 msgid "Failed to load repositories: {0}"
 msgstr "加载仓库失败：{0}"
@@ -5101,6 +5165,10 @@ msgstr "登录"
 msgid "Logout"
 msgstr "退出"
 
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Looking for dependencies of the selected packages."
+msgstr ""
+
 #: src/framework/publish/publish-dialog.tsx
 msgid "Looking for distributions that serve an older publication."
 msgstr "正在查找提供较旧发布的分发。"
@@ -5975,10 +6043,15 @@ msgstr "仓库 {repositoryName} 没有任何更改。"
 msgid "Nothing matches \"{text}\". Check the spelling or try part of a repository name."
 msgstr "没有与 \"{text}\" 匹配的内容。请检查拼写，或尝试输入仓库名称的一部分。"
 
+#: src/framework/content/copy-result.tsx
+msgid "Nothing new was added: the target already holds these packages."
+msgstr ""
+
 #: src/framework/content/upload-dialog.tsx
 msgid "Nothing was added to the repository"
 msgstr "没有向仓库添加任何内容"
 
+#: src/framework/content/copy-result.tsx
 #: src/framework/detail/version-content.tsx
 msgid "Nothing was added."
 msgstr "没有添加任何内容。"
@@ -5990,6 +6063,10 @@ msgstr "没有移动任何内容"
 #: src/framework/detail/version-content.tsx
 msgid "Nothing was removed."
 msgstr "没有移除任何内容。"
+
+#: src/framework/content/copy-result.tsx
+msgid "Nothing was replaced."
+msgstr ""
 
 #: src/shell/notifications.tsx
 msgid "Notifications"
@@ -7475,6 +7552,10 @@ msgstr "修复任务"
 msgid "Replace <user> and <token> with an account that may read this distribution."
 msgstr "请将 <user> 和 <token> 替换为可以读取此分发的账户。"
 
+#: src/framework/content/copy-result.tsx
+msgid "Replaced"
+msgstr ""
+
 #: src/components/collection-header.tsx
 #~ msgid "Repo"
 #~ msgstr "仓库"
@@ -7621,6 +7702,10 @@ msgstr "仓库名称"
 #~ msgid "Repository name {originRepoName} not found."
 #~ msgstr "仓库名称 {originRepoName} 未找到。"
 
+#: src/framework/content/copy-dialog.tsx
+msgid "Repository to copy to"
+msgstr ""
+
 #: src/framework/content/add-content-dialog.tsx
 msgid "Repository to take content from"
 msgstr "要从中获取内容的仓库"
@@ -7742,6 +7827,7 @@ msgstr "重试次数"
 #: src/descriptors/deb/package-panel.tsx
 #: src/framework/bulk/repository-bulk.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/repository-picker.tsx
 #: src/framework/delete/delete-remote-dialog.tsx
 #: src/framework/delete/delete-repository-dialog.tsx
 #: src/framework/detail/details-tab.tsx
@@ -8159,7 +8245,7 @@ msgstr "选择一个组"
 msgid "Select a remote"
 msgstr "选择一个远程"
 
-#: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/repository-picker.tsx
 #: src/framework/distributions/serves-field.tsx
 msgid "Select a repository"
 msgstr "选择仓库"
@@ -9362,6 +9448,18 @@ msgstr "分发存在后，客户端 URL 会显示在仓库页面上。"
 msgid "The configuration could not be copied to the clipboard."
 msgstr "配置无法复制到剪贴板。"
 
+#: src/framework/content/copy-result.tsx
+msgid "The copy failed"
+msgstr ""
+
+#: src/framework/content/copy-result.tsx
+msgid "The copy may still be running or may have finished. Its task is listed under Tasks."
+msgstr ""
+
+#: src/framework/content/copy-result.tsx
+msgid "The copy went through the repository's own change."
+msgstr ""
+
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-repository-dialog.tsx
 msgid "The delete stopped with an unexpected error. Some distributions or the repository may already have been removed: check the lists before trying again."
@@ -9374,6 +9472,10 @@ msgstr "删除因意外错误而停止。该分发可能已被删除：请在重
 #: src/framework/delete/delete-remote-dialog.tsx
 msgid "The delete stopped with an unexpected error. The remote may already have been removed: check the list before trying again."
 msgstr "删除因意外错误而停止。该远程可能已被删除：重试前请检查列表。"
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "The dependency hint is not available"
+msgstr ""
 
 #: src/framework/distributions/distribution-form.tsx
 msgid "The distribution \"{trimmedName}\" is still being created and is not served yet."
@@ -9508,6 +9610,10 @@ msgstr "上一个操作未完成。请在登录后重复该操作。"
 msgid "The last sync could not be read."
 msgstr "无法读取上次同步。"
 
+#: src/framework/content/copy-result.tsx
+msgid "The list could not be read."
+msgstr ""
+
 #: src/components/external-sign-in-incomplete.tsx
 msgid "The login page returned without a signed-in session."
 msgstr "登录页面返回时没有已登录的会话。"
@@ -9515,6 +9621,10 @@ msgstr "登录页面返回时没有已登录的会话。"
 #: src/descriptors/file/descriptor.tsx
 msgid "The name of the file that lists every published file with its checksum and size."
 msgstr "列出每个已发布文件及其校验和与大小的文件的名称。"
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "The names in Depends and Pre-Depends of the selected packages. Dependencies are not selected for you: tick the ones to copy too."
+msgstr ""
 
 #: src/framework/content/delete-version-dialog.tsx
 msgid "The only version of the repository."
@@ -9632,6 +9742,10 @@ msgstr "仓库（提供其最新的发布）"
 #: src/actions/ansible-repository-collection-version-add.tsx
 msgid "The repository content could not be read"
 msgstr "无法读取仓库内容"
+
+#: src/framework/content/copy-dialog.tsx
+msgid "The repository could not be read"
+msgstr ""
 
 #: src/framework/publish/serving-fix.tsx
 msgid "The repository could not be read, so it cannot be published from here."
@@ -9855,6 +9969,10 @@ msgstr ""
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The size could not be read."
+msgstr ""
+
+#: src/framework/content/copy-result.tsx
+msgid "The state of the copy is not known"
 msgstr ""
 
 #: src/utilities/plugin-version.ts
@@ -11056,6 +11174,10 @@ msgstr "正在等待 worker 接手任务。"
 #: src/components/import-console.tsx
 #~ msgid "waiting for import to finish"
 #~ msgstr "等待导入结束"
+
+#: src/framework/content/copy-result.tsx
+msgid "Waiting for the copy to finish."
+msgstr ""
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Waiting for the other files"
