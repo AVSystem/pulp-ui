@@ -660,4 +660,20 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
       expect(manifest?.permissions.remote.change).toBe('deb.change_aptremote');
     });
   });
+
+  describe('the copy of packages', () => {
+    const copy = descriptor.repository?.copy;
+
+    it('names the action and says that dependencies are not copied', () => {
+      expect(i18n._(copy?.actionLabel as MessageDescriptor)).toBe(
+        'Add packages from another repository',
+      );
+      expect(i18n._(copy?.note as MessageDescriptor)).toBe(
+        'Dependencies are not copied: select the packages they need yourself.',
+      );
+      expect(i18n._(copy?.taskLabel('tools') as MessageDescriptor)).toBe(
+        'Copy of packages to tools',
+      );
+    });
+  });
 });

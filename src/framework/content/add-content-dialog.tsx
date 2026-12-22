@@ -12,7 +12,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@patternfly/react-core';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   type AlertType,
   EmptyStateNoData,
@@ -34,10 +34,11 @@ import {
 import { handleDialogWriteError } from 'src/utilities/fail-alerts';
 import { isSessionEnd, requestErrorText } from 'src/utilities/request-error';
 import { taskAlert } from 'src/utilities/task-alert';
-import type { ContentTypeDef, repositoryOf } from '../descriptor';
+import type { ContentTypeDef, CopyDef, repositoryOf } from '../descriptor';
 import { ContentList, tabConfig } from '../detail/content-tab';
 import { useSettled } from '../use-settled';
 import { useWatchTask } from '../watched-tasks';
+import { useCopyContent } from './use-copy-content';
 
 // How many repositories the field offers at a time; the text typed narrows them
 // on the server.
@@ -66,6 +67,8 @@ interface Props {
   entity: Entity;
   // The kinds of content the plugin's repositories hold.
   types: readonly ContentTypeDef[];
+  // Set when the plugin adds content by copying it from the other repository.
+  copy?: CopyDef;
   addAlert: (alert: AlertType) => void;
   onClose: () => void;
 }
@@ -79,10 +82,18 @@ export const AddContentDialog = ({
   repository,
   entity,
   types,
+  copy,
   addAlert,
   onClose,
 }: Props) => {
   const modify = useModifyRepository<ModifyBody>(entity);
+  const copier = useCopyContent(copy);
+  // A request still on its way is dropped when the dialog goes away.
+  const abort = useRef(new AbortController());
+  useEffect(() => {
+    const controller = abort.current;
+    return () => controller.abort();
+  }, []);
   const { watch } = useWatchTask();
   const labelId = useId();
   const sending = useRef(false);
@@ -118,21 +129,40 @@ export const AddContentDialog = ({
     setNumber(latest === null ? '' : String(latest));
   };
 
-  async function add(hrefs: readonly string[], clear: () => void) {
+  async function add(
+    rows: readonly { pulp_href: string }[],
+    clear: () => void,
+    sourceVersion: string,
+  ) {
     if (sending.current) {
       return;
     }
     sending.current = true;
     try {
-      const task = await modify.mutateAsync({
-        href: repository.pulp_href,
-        body: addContentBody(hrefs),
-      });
+      const started = copy
+        ? await copier.mutateAsync({
+            sourceVersion,
+            repository: repository.pulp_href,
+            content: rows.map((row) => ({
+              href: row.pulp_href,
+              row: row as Record<string, unknown>,
+            })),
+            signal: abort.current.signal,
+          })
+        : null;
+      const task =
+        started?.task ??
+        (await modify.mutateAsync({
+          href: repository.pulp_href,
+          body: addContentBody(rows.map((row) => row.pulp_href)),
+        }));
       // The root follows the task to its end wherever the user is by then; the
       // repository and its content are read again then.
       watch({
         href: task,
-        label: t`Addition of content to ${repositoryName}`,
+        label: copy
+          ? i18n._(copy.taskLabel(repositoryName))
+          : t`Addition of content to ${repositoryName}`,
         resource: {
           app: entity.app,
           object: entity.object,
@@ -142,14 +172,18 @@ export const AddContentDialog = ({
       addAlert(
         taskAlert(
           task,
-          t`Addition started for repository "${repositoryName}".`,
+          started?.refused
+            ? t`Addition started for repository "${repositoryName}" through the repository's own change, because the server refused to copy.`
+            : t`Addition started for repository "${repositoryName}".`,
         ),
       );
       clear();
       onClose();
     } catch (error) {
       handleDialogWriteError(
-        t`Failed to add content to repository "${repositoryName}"`,
+        copy
+          ? t`Failed to copy to repository "${repositoryName}"`
+          : t`Failed to add content to repository "${repositoryName}"`,
         onClose,
         addAlert,
       )(error);
@@ -163,11 +197,19 @@ export const AddContentDialog = ({
 
   return (
     <Modal aria-labelledby={labelId} isOpen onClose={onClose} variant='large'>
-      <ModalHeader labelId={labelId} title={t`Add content`} />
+      <ModalHeader
+        labelId={labelId}
+        title={copy ? i18n._(copy.actionLabel) : t`Add content`}
+      />
       <ModalBody>
         <Content component='p'>
           {t`Choose a repository and a version of it, then tick the content to copy into "${repositoryName}". The repository gets a new latest version that holds the content it has now and the content you add.`}
         </Content>
+        {copy ? (
+          <Content component='p' data-cy='copy-note'>
+            {i18n._(copy.note)}
+          </Content>
+        ) : null}
         <FormGroup label={t`Repository to take content from`} fieldId='source'>
           <div data-cy='source'>
             <Typeahead
@@ -243,7 +285,7 @@ export const AddContentDialog = ({
                 source={source}
                 number={wanted}
                 type={type}
-                isAdding={modify.isPending}
+                isAdding={modify.isPending || copier.isPending}
                 onAdd={add}
               />
             )}
@@ -265,7 +307,11 @@ interface BrowserProps {
   number: number;
   type: ContentTypeDef;
   isAdding: boolean;
-  onAdd: (hrefs: readonly string[], clear: () => void) => void;
+  onAdd: (
+    rows: readonly { pulp_href: string }[],
+    clear: () => void,
+    sourceVersion: string,
+  ) => void;
 }
 
 // The content of one version of the source, found by its number, with the
@@ -314,12 +360,7 @@ const Browser = ({
           <Button
             variant='primary'
             isDisabled={picked.length === 0 || isAdding}
-            onClick={() =>
-              onAdd(
-                picked.map((row) => row.pulp_href),
-                clear,
-              )
-            }
+            onClick={() => onAdd(picked, clear, version.pulp_href)}
           >
             {plural(picked.length, {
               one: 'Add # item',

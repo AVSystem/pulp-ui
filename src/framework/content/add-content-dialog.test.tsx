@@ -1,9 +1,11 @@
+import { msg } from '@lingui/core/macro';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { useLocation, useRoutes } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppContextProvider } from 'src/app-context';
 import { guardRoutes } from 'src/app-routes';
+import fileDescriptor from 'src/descriptors/file/descriptor';
 import { resetSessionEvents } from 'src/session/session-events';
 import { type IIntervals, trackIntervals } from 'src/test-utils/intervals';
 import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
@@ -22,6 +24,7 @@ import {
 } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
+import type { CopyDef } from '../descriptor';
 import { PLUGIN_MANIFESTS, type PluginManifest } from '../manifest';
 import { frameworkRoutes } from '../routes';
 import { WATCH_POLL_MS, WatchedTasksProvider } from '../watched-tasks';
@@ -410,6 +413,141 @@ describe(
         within(dialog).queryByRole('checkbox', { checked: true }),
       ).toBeNull();
       expect(within(dialog).getByText('No rows selected')).toBeVisible();
+    });
+
+    describe('a plugin that adds content by copying it', () => {
+      const kind = () =>
+        (fileDescriptor.repository as { copy?: CopyDef } | undefined) ?? {};
+
+      afterEach(() => {
+        delete (kind() as { copy?: CopyDef }).copy;
+      });
+
+      function declareCopy(started: { refused: boolean }) {
+        const copy = vi.fn(async () => ({
+          task: TASK_HREF,
+          path: 'copy' as const,
+          ...started,
+        }));
+        (kind() as { copy?: CopyDef }).copy = {
+          copy,
+          actionLabel: msg`Add packages from another repository`,
+          note: msg`Dependencies are not copied: select the packages they need yourself.`,
+          taskLabel: (name) => msg`Copy of packages to ${name}`,
+        };
+        return copy;
+      }
+
+      it('names the action by the plugin, says before Copy what is left out, and sends no change of content', async () => {
+        const copy = declareCopy({ refused: false });
+        const lab = serveLab();
+        const { user } = render();
+        await user.click(
+          await screen.findByRole('button', {
+            name: 'Add packages from another repository',
+          }),
+        );
+        const dialog = await screen.findByRole('dialog');
+
+        expect(
+          within(dialog).getByText(
+            'Dependencies are not copied: select the packages they need yourself.',
+          ),
+        ).toBeVisible();
+        await choose(user, dialog, 'mirror');
+        await within(dialog).findByText('docs/file-001.txt');
+        await user.click(
+          within(dialog).getByRole('checkbox', {
+            name: 'Select docs/file-003.txt',
+          }),
+        );
+        await user.click(
+          within(dialog).getByRole('button', { name: 'Add 1 item' }),
+        );
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        expect(copy).toHaveBeenCalledTimes(1);
+        const call = copy.mock.calls[0] as unknown as [
+          {
+            sourceVersion: string;
+            repository: string;
+            serverCopy: boolean;
+            content: { href: string; row: { relative_path: string } }[];
+          },
+        ];
+        expect(call[0].sourceVersion).toBe(
+          `${lab.mirror.pulp_href}versions/1/`,
+        );
+        expect(call[0].repository).toBe(lab.tools.pulp_href);
+        expect(call[0].serverCopy).toBe(true);
+        expect(call[0].content.map(({ href }) => href)).toEqual([
+          lab.rows[2].pulp_href,
+        ]);
+        expect(call[0].content[0]?.row.relative_path).toBe('docs/file-003.txt');
+        expect(lab.modifies).toEqual([]);
+        expect(await screen.findByText(/Addition started/)).toBeVisible();
+        await lab.finish();
+      });
+
+      it('says that the copy went through the repository own change when the server refused', async () => {
+        declareCopy({ refused: true });
+        serveLab();
+        const { user } = render();
+        await user.click(
+          await screen.findByRole('button', {
+            name: 'Add packages from another repository',
+          }),
+        );
+        const dialog = await screen.findByRole('dialog');
+        await choose(user, dialog, 'mirror');
+        await within(dialog).findByText('docs/file-001.txt');
+        await user.click(
+          within(dialog).getByRole('checkbox', {
+            name: 'Select docs/file-001.txt',
+          }),
+        );
+        await user.click(
+          within(dialog).getByRole('button', { name: 'Add 1 item' }),
+        );
+
+        expect(
+          await screen.findByText(/because the server refused/),
+        ).toBeVisible();
+      });
+
+      it('passes the missing staff flag on: a user without it never asks the server', async () => {
+        permissions.stop();
+        permissions = servePermissions({
+          id: 7,
+          isStaff: false,
+          own: [['file.modify_filerepository'], ['file.view_filerepository']],
+        });
+        const copy = declareCopy({ refused: false });
+        serveLab();
+        const { user } = render();
+        await user.click(
+          await screen.findByRole('button', {
+            name: 'Add packages from another repository',
+          }),
+        );
+        const dialog = await screen.findByRole('dialog');
+        await choose(user, dialog, 'mirror');
+        await within(dialog).findByText('docs/file-001.txt');
+        await user.click(
+          within(dialog).getByRole('checkbox', {
+            name: 'Select docs/file-001.txt',
+          }),
+        );
+        await user.click(
+          within(dialog).getByRole('button', { name: 'Add 1 item' }),
+        );
+
+        await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
+        expect(
+          (copy.mock.calls[0] as unknown as [{ serverCopy: boolean }])[0]
+            .serverCopy,
+        ).toBe(false);
+      });
     });
   },
 );

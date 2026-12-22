@@ -109,6 +109,22 @@ const releaseArchitectureSchema = z.looseObject({
 // What a read of the packages answers when only their addresses are asked for.
 const packageHrefSchema = z.looseObject({ pulp_href: pulpHrefSchema });
 
+// The unit that puts one package in one release component.
+const packageReleaseComponentSchema = z.looseObject({
+  pulp_href: pulpHrefSchema,
+  release_component: pulpHrefSchema,
+});
+
+// A release of a version, by the distribution name it is published under.
+const releaseSchema = z.looseObject({
+  pulp_href: pulpHrefSchema,
+  distribution: z.string(),
+});
+
+const packageReleaseComponentPageSchema = pageSchemaOf(
+  packageReleaseComponentSchema,
+);
+const releasePageSchema = pageSchemaOf(releaseSchema);
 const releaseComponentPageSchema = pageSchemaOf(releaseComponentSchema);
 const releaseArchitecturePageSchema = pageSchemaOf(releaseArchitectureSchema);
 const packageHrefPageSchema = pageSchemaOf(packageHrefSchema);
@@ -128,8 +144,10 @@ export {
   debRemoteSchema,
   debRepositorySchema,
   packageHrefPageSchema,
+  packageReleaseComponentPageSchema,
   releaseArchitecturePageSchema,
   releaseComponentPageSchema,
+  releasePageSchema,
 };
 export type {
   AptPublicationFacts,
