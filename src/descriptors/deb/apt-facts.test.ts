@@ -163,3 +163,76 @@ describe(
     });
   },
 );
+
+describe(
+  'Unit: the signing facts of a served publication',
+  { tags: ['unit'] },
+  () => {
+    const KEY =
+      '-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQINBF\n=abcd\n-----END PGP PUBLIC KEY BLOCK-----\n';
+
+    it('counts a publication that names a signing service as signed and reads that service key', async () => {
+      publishes({ signing_service: SERVICE });
+      publicKeyOf.mockResolvedValue(KEY);
+
+      const facts = await aptFacts(served(APT));
+
+      expect(facts.signed).toBe(true);
+      expect(facts.keyText).toBe(KEY);
+      expect(publicKeyOf).toHaveBeenCalledWith(SERVICE, undefined);
+      expect(readRepositorySigning).not.toHaveBeenCalled();
+    });
+
+    it('counts a publication without a service as signed when its repository names one', async () => {
+      publishes({});
+      readRepositorySigning.mockResolvedValue([SERVICE]);
+      publicKeyOf.mockResolvedValue(KEY);
+
+      const facts = await aptFacts(served(APT));
+
+      expect(readRepositorySigning).toHaveBeenCalledWith(REPOSITORY, undefined);
+      expect(facts.signed).toBe(true);
+      expect(publicKeyOf).toHaveBeenCalledWith(SERVICE, undefined);
+    });
+
+    it('counts a repository that signs only some releases as signed', async () => {
+      publishes({});
+      readRepositorySigning.mockResolvedValue([SERVICE]);
+      publicKeyOf.mockResolvedValue(null);
+
+      const facts = await aptFacts(served(APT));
+
+      expect(facts.signed).toBe(true);
+      expect(facts.keyText).toBeNull();
+    });
+
+    it('counts a publication whose repository names no service and no override as unsigned', async () => {
+      publishes({});
+
+      const facts = await aptFacts(served(APT));
+
+      expect(facts.signed).toBe(false);
+      expect(facts.keyText).toBeNull();
+      expect(publicKeyOf).not.toHaveBeenCalled();
+    });
+
+    it('does not tell a publication unsigned when its repository cannot be read', async () => {
+      publishes({});
+      readRepositorySigning.mockRejectedValue(new Error('refused'));
+
+      const facts = await aptFacts(served(APT));
+
+      expect(facts.signed).toBeNull();
+    });
+
+    it('leaves the key out when the service key cannot be read', async () => {
+      publishes({ signing_service: SERVICE });
+      publicKeyOf.mockResolvedValue(null);
+
+      const facts = await aptFacts(served(APT));
+
+      expect(facts.signed).toBe(true);
+      expect(facts.keyText).toBeNull();
+    });
+  },
+);

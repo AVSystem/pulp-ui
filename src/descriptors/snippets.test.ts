@@ -201,6 +201,97 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
     });
   });
 
+  describe('signed and unsigned publications', () => {
+    const KEY =
+      '-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQINBF\n=abcd\n-----END PGP PUBLIC KEY BLOCK-----';
+    const facts = (over: Record<string, unknown> = {}) => ({
+      suites: [{ name: 'stable', components: ['main'] }],
+      signed: true,
+      keyText: null,
+      dropped: 0,
+      ...over,
+    });
+    const text = (id: string, input: SnippetInput) =>
+      find(debSnippets, id).build(input);
+
+    it('points Signed-By at the keyring and fetches the key from the entry point when it names one', () => {
+      const input = deb({
+        entry: entry({ signingKey: 'https://keys.example.org/key.asc' }),
+        facts: facts({ keyText: KEY }),
+      });
+
+      expect(text('sources', input)).toContain(
+        'Signed-By: /etc/apt/keyrings/cust-1.asc',
+      );
+      expect(text('signing-key', input)).toBe(
+        "sudo curl -fsSL --create-dirs -o '/etc/apt/keyrings/cust-1.asc' 'https://keys.example.org/key.asc'",
+      );
+    });
+
+    it('writes the public key of the service through a quoted heredoc when the entry names none', () => {
+      const input = deb({ facts: facts({ keyText: KEY }) });
+
+      expect(text('sources', input)).toContain(
+        'Signed-By: /etc/apt/keyrings/cust-1.asc',
+      );
+      expect(text('signing-key', input)).toBe(
+        [
+          "sudo mkdir -p '/etc/apt/keyrings'",
+          "sudo tee '/etc/apt/keyrings/cust-1.asc' > /dev/null <<'PULP_UI_KEY_END'",
+          KEY,
+          'PULP_UI_KEY_END',
+        ].join('\n'),
+      );
+    });
+
+    it('leaves the key address to the reader when the key is not readable', () => {
+      const input = deb({ facts: facts() });
+
+      expect(text('signing-key', input)).toContain("'<signing-key-url>'");
+      expect(text('sources', input)).toContain('Signed-By:');
+    });
+
+    it('writes the trusted forms of an unsigned publication under a comment that says what they give up', () => {
+      const input = deb({ facts: facts({ signed: false }) });
+      const lines = text('sources', input).split('\n');
+      const oneLine = text('apt-line', input).split('\n');
+
+      expect(lines).toContain('Trusted: yes');
+      expect(lines.join('\n')).not.toContain('Signed-By');
+      expect(
+        lines.findIndex((line) => /^# .*unsigned.*check/.test(line)),
+      ).toBeGreaterThanOrEqual(0);
+      expect(
+        lines.findIndex((line) => /^# .*unsigned/.test(line)),
+      ).toBeLessThan(lines.indexOf('Trusted: yes'));
+      expect(oneLine.findIndex((line) => /^# .*unsigned/.test(line))).toBe(0);
+      expect(oneLine.find((line) => line.startsWith('deb '))).toBe(
+        `deb [trusted=yes] ${DEB_URL} stable main`,
+      );
+      expect(ids(debSnippets, input)).not.toContain('signing-key');
+    });
+
+    it('never offers a trusted form for a publication that may be signed or whose signing is not known', () => {
+      for (const input of [
+        deb({ facts: facts({ signed: true }) }),
+        deb({ facts: facts({ signed: null }) }),
+        deb(),
+      ]) {
+        expect(text('sources', input)).not.toMatch(/trusted/i);
+        expect(text('apt-line', input)).not.toMatch(/trusted/i);
+      }
+    });
+
+    it('treats a publication whose signing is not known as the entry point says', () => {
+      const input = deb({
+        entry: entry({ signingKey: 'https://keys.example.org/key.asc' }),
+        facts: facts({ signed: null }),
+      });
+
+      expect(text('sources', input)).toContain('Signed-By:');
+    });
+  });
+
   describe('with hostile values', () => {
     it('refuses a name or address with a line break, which would add a field to the file', () => {
       expect(() =>
