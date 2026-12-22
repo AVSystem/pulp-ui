@@ -12,8 +12,8 @@ import { makeContentEntity } from 'src/entities/plugin/content';
 import { type Options, asParams } from 'src/entities/plugin/request';
 import { parseResponse } from 'src/entities/response-shape';
 import {
-  type DebPackage as DebPackageRow,
   type DebPackageDetail,
+  type DebPackage as DebPackageRow,
   debPackageDetailSchema,
   debPackagePageSchema,
   debPackageSchema,
