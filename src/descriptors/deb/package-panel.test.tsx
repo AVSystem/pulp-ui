@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isDebPackageHref } from 'src/entities/deb/package';
-import { readOf } from 'src/test-utils/pulp';
+import { listOf, projectedBy, readOf } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
 import { PackagePanel } from './package-panel';
@@ -38,7 +38,7 @@ const full = (overrides: Record<string, unknown> = {}): Fields => ({
 
 const close = vi.fn();
 
-function renderPanel(href: string, version: string | undefined = '/v/1/') {
+function renderPanel(href: string, version?: string) {
   return renderWithProviders(
     <PackagePanel
       href={href}
@@ -129,6 +129,7 @@ describe(
         'Installed-Size',
         'Depends',
         'Description',
+        'SHA256',
       ]);
       const value = valueOf;
       expect(value('Package')).toHaveTextContent('zz-synth-tool');
@@ -222,6 +223,7 @@ describe(
         'Tag',
         'Auto-Built-Package',
         'Description',
+        'SHA256',
       ]);
     });
 
@@ -321,6 +323,170 @@ describe(
       expect(
         await screen.findByRole('heading', { name: /zz-synth-tool/ }),
       ).toBeVisible();
+    });
+  },
+);
+
+describe(
+  'Integration: sha256, labels and release components in the panel',
+  { tags: ['integration'] },
+  () => {
+    const RELEASE_COMPONENTS = '/pulp/api/v3/content/deb/release_components/';
+    const VERSION =
+      '/pulp/api/v3/repositories/deb/apt/00000000-0000-4000-8000-0000000000aa/versions/3/';
+    const STABLE = `${RELEASE_COMPONENTS}00000000-0000-4000-8000-000000000001/`;
+    const TESTING = `${RELEASE_COMPONENTS}00000000-0000-4000-8000-000000000002/`;
+
+    // The release components of a version and which packages each holds, as
+    // the server answers the two reads that find where a package sits.
+    function serveStructure(members: Record<string, string[]>) {
+      const components = listOf(
+        RELEASE_COMPONENTS,
+        [
+          { pulp_href: STABLE, distribution: 'stable', component: 'main' },
+          { pulp_href: TESTING, distribution: 'testing', component: 'contrib' },
+        ],
+        {
+          pageSize: 1000,
+          matching: (_each, query) =>
+            query.get('repository_version') === VERSION,
+          projected: projectedBy,
+        },
+      );
+      const packages = listOf(PACKAGES, [full()], {
+        pageSize: 1000,
+        matching: (each, query) => {
+          const [component] = (query.get('release_component') ?? '').split(',');
+
+          return (members[component as string] ?? []).includes(each.pulp_href);
+        },
+        projected: projectedBy,
+      });
+      server.use(components.handler, packages.handler);
+
+      return { components, packages };
+    }
+
+    it('shows the sha256 in full, then the labels, then the release components of the package in the version, after the control fields', async () => {
+      server.use(
+        readOf(PACKAGES, [full({ pulp_labels: { team: 'ops', stable: null } })])
+          .handler,
+      );
+      serveStructure({ [STABLE]: [hrefOf(1)], [TESTING]: [hrefOf(1)] });
+      renderPanel(hrefOf(1), VERSION);
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+      await screen.findByText(/stable\/main/);
+
+      const terms = screen
+        .getAllByRole('term')
+        .map((term) => term.textContent?.trim());
+      expect(terms).toEqual([
+        'Package',
+        'Version',
+        'Architecture',
+        'Maintainer',
+        'Installed-Size',
+        'Depends',
+        'Description',
+        'SHA256',
+        'Labels',
+        'Release / component',
+      ]);
+      expect(valueOf('SHA256')).toHaveTextContent('ab'.repeat(32));
+      expect(valueOf('Labels')).toHaveTextContent('team: ops');
+      expect(valueOf('Labels')).toHaveTextContent('stable');
+      expect(valueOf('Release / component').textContent).toBe(
+        'stable/main\ntesting/contrib',
+      );
+    });
+
+    it('leaves out the labels when the package has none, and the sha256 when it has none', async () => {
+      server.use(
+        readOf(PACKAGES, [full({ pulp_labels: {}, sha256: '' })]).handler,
+      );
+      serveStructure({ [STABLE]: [hrefOf(1)] });
+      renderPanel(hrefOf(1), VERSION);
+
+      await screen.findByText(/stable\/main/);
+
+      const terms = screen
+        .getAllByRole('term')
+        .map((term) => term.textContent?.trim());
+      expect(terms).not.toContain('Labels');
+      expect(terms).not.toContain('SHA256');
+      expect(terms).toContain('Release / component');
+    });
+
+    it('says that a package that is in no release component of the version is in none', async () => {
+      server.use(readOf(PACKAGES, [full()]).handler);
+      serveStructure({});
+      renderPanel(hrefOf(1), VERSION);
+
+      expect(
+        await screen.findByText(/A structured publication does not publish/),
+      ).toBeVisible();
+      expect(valueOf('Release / component')).toHaveTextContent('None');
+    });
+
+    it('has no release / component row, and reads no release component, without a repository version', async () => {
+      server.use(readOf(PACKAGES, [full()]).handler);
+      const { components } = serveStructure({ [STABLE]: [hrefOf(1)] });
+      renderPanel(hrefOf(1), undefined);
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+
+      expect(
+        screen.getAllByRole('term').map((term) => term.textContent?.trim()),
+      ).not.toContain('Release / component');
+      expect(components.queries).toHaveLength(0);
+    });
+
+    it('has no release / component row for what a version removed', async () => {
+      server.use(readOf(PACKAGES, [full()]).handler);
+      const { components } = serveStructure({ [STABLE]: [hrefOf(1)] });
+      renderWithProviders(
+        <PackagePanel
+          href={hrefOf(1)}
+          version={VERSION}
+          section='removed'
+          close={close}
+        />,
+        { signedIn: true },
+      );
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+
+      expect(
+        screen.getAllByRole('term').map((term) => term.textContent?.trim()),
+      ).not.toContain('Release / component');
+      expect(components.queries).toHaveLength(0);
+    });
+
+    it('shows the error of a failed release components read with Retry in that row only, and keeps the other rows', async () => {
+      server.use(readOf(PACKAGES, [full()]).handler);
+      let attempts = 0;
+      serveStructure({ [STABLE]: [hrefOf(1)] });
+      server.use(
+        http.get(`*${RELEASE_COMPONENTS}`, () => {
+          attempts += 1;
+
+          return attempts === 1
+            ? HttpResponse.json({ detail: 'Boom.' }, { status: 500 })
+            : undefined;
+        }),
+      );
+      const { user } = renderPanel(hrefOf(1), VERSION);
+
+      const row = await screen.findByRole('button', { name: 'Retry' });
+      // the rest of the panel is where it was
+      expect(valueOf('SHA256')).toHaveTextContent('ab'.repeat(32));
+      expect(valueOf('Maintainer')).toHaveTextContent('Pat Doe');
+      expect(row.closest('dd')).toBe(valueOf('Release / component'));
+
+      await user.click(row);
+
+      expect(await screen.findByText('stable/main')).toBeVisible();
     });
   },
 );
