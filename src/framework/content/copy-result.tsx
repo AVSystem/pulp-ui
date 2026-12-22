@@ -124,7 +124,7 @@ export const CopyResult = ({
         <PublishNow
           plugin={plugin}
           descriptor={descriptor}
-          repository={repository}
+          repository={{ ...repository, latest_version_href: version }}
           onDone={onDone}
         />
       ) : null}

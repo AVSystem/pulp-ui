@@ -121,6 +121,7 @@ function serveLab() {
       matching: (_each, query) => query.get('repository_version') === latest,
       projected: projectedBy,
     }).handler,
+    http.get(`*${mirror.pulp_href}`, () => HttpResponse.json(mirror)),
     http.get(`*${TASK_HREF}`, () =>
       HttpResponse.json(taskRow({ pulp_href: TASK_HREF, state: 'completed' })),
     ),
