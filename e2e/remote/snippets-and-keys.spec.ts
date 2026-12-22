@@ -5,12 +5,16 @@ import {
   expect,
   test,
 } from '@playwright/test';
+import { getSigningServicesListUrl } from '@pulp-ui/sdk/core/signing-services';
+import { getPublicationsDebAptListUrl } from '@pulp-ui/sdk/deb/publications-apt';
+import { getRepositoriesDebAptListUrl } from '@pulp-ui/sdk/deb/repositories-apt';
 import { getContentFileFilesSetLabelUrl } from '@pulp-ui/sdk/file/content-files';
 import { getPublicationsFileFileListUrl } from '@pulp-ui/sdk/file/publications-file';
 import { createHash } from 'node:crypto';
 import { account } from '../support/accounts';
 import { type PulpObject, TestObjects } from '../support/api';
-import { PLUGINS } from '../support/distribution-screens';
+import { latestVersion } from '../support/deb-screens';
+import { PLUGINS, findByName } from '../support/distribution-screens';
 import { wheel } from '../support/packages';
 import { apiGet, apiPost } from '../support/sdk-request';
 import { title } from '../support/sign-in';
@@ -460,15 +464,19 @@ async function listedTotal(page: Page): Promise<number> {
   return Number((match?.[1] ?? '').replace(/,/g, ''));
 }
 
+// The most reads of the list one page load makes. A deb list opens grouped and
+// reads one probe page of up to 1,000 packages to group them; a server that
+// holds more packages than can be grouped answers that probe with a count above
+// the bound, and the page then reads the file list page that it shows.
 const CONTENT_LISTS = [
-  { plugin: 'rpm', api: 'content/rpm/packages/' },
-  { plugin: 'file', api: 'content/file/files/' },
-  { plugin: 'deb', api: 'content/deb/packages/' },
-  { plugin: 'python', api: 'content/python/packages/' },
+  { plugin: 'rpm', api: 'content/rpm/packages/', reads: 1 },
+  { plugin: 'file', api: 'content/file/files/', reads: 1 },
+  { plugin: 'deb', api: 'content/deb/packages/', reads: 2 },
+  { plugin: 'python', api: 'content/python/packages/', reads: 1 },
 ];
 
-for (const { plugin, api } of CONTENT_LISTS) {
-  test(`${plugin}: the global content list shows what the server holds, with one list request per page`, async ({
+for (const { plugin, api, reads } of CONTENT_LISTS) {
+  test(`${plugin}: the global content list shows what the server holds, with ${reads === 1 ? 'one list request' : 'a bounded number of list requests'} per page`, async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -492,11 +500,15 @@ for (const { plugin, api } of CONTENT_LISTS) {
       Math.min(50, count),
     );
 
-    // one read of the list for the page, none for a row, none to a repository
+    // the reads of the list for the page, none for a row, none to a repository
     const contentReads = requests.filter(
       (line) => line.startsWith('GET ') && line.includes(`/pulp/api/v3/${api}`),
     );
-    expect(contentReads, 'list requests of the page').toHaveLength(1);
+    expect(contentReads.length, 'list requests of the page').toBeGreaterThan(0);
+    expect(
+      contentReads.length,
+      'list requests of the page',
+    ).toBeLessThanOrEqual(reads);
     expect(
       requests.filter((line) => line.includes('/pulp/api/v3/repositories/')),
       'requests to a repository',
@@ -623,4 +635,82 @@ test('the Distributions tab of a repository expands a row to the same snippets, 
     await objects.api.get(`${address}${objects.path('served.txt')}`)
   ).text();
   expect(body).toBe(`${objects.prefix}served.txt\n`);
+});
+
+// What a client is told to configure comes from the publication that is served:
+// the suites it publishes with the components of each, the one-line form, and
+// whether and by what key it is signed. A distribution that is bound to one
+// publication gets the same facts as one that follows the repository.
+test('deb: the sources name the suites and components the publication holds, whether the distribution follows the repository or is bound to the publication', async ({
+  page,
+}) => {
+  test.setTimeout(420_000);
+  const signing = await findByName(
+    objects.api,
+    getSigningServicesListUrl(),
+    'zz-synth-apt-release',
+  );
+  expect(signing, 'the lab signing service').toBeTruthy();
+  const repository = await objects.create(getRepositoriesDebAptListUrl(), {
+    name: objects.name('deb-snip'),
+    signing_service: (signing as PulpObject).pulp_href,
+  });
+  await objects.uploadDeb(repository.pulp_href, objects.name('snip-a'));
+  await objects.uploadDeb(repository.pulp_href, objects.name('snip-b'), '1.0', {
+    component: 'contrib',
+  });
+  await objects.uploadDeb(repository.pulp_href, objects.name('snip-c'), '1.0', {
+    distribution: 'testing',
+  });
+  const publication = await objects.create(getPublicationsDebAptListUrl(), {
+    repository_version: await latestVersion(objects, repository.pulp_href),
+    structured: true,
+    simple: false,
+  });
+  const following = await objects.create(PLUGINS.deb.distributions, {
+    name: objects.name('deb-follow'),
+    base_path: objects.name('deb-follow'),
+    repository: repository.pulp_href,
+  });
+  const bound = await objects.create(PLUGINS.deb.distributions, {
+    name: objects.name('deb-bound'),
+    base_path: objects.name('deb-bound'),
+    publication: publication.pulp_href,
+  });
+
+  for (const distribution of [following, bound]) {
+    const label = String(distribution['name']);
+    await openDistribution(page, 'deb', label);
+    // the snippets wait for the publication's facts: the placeholders of the
+    // unread state are gone once the suites are written
+    await expect(async () => {
+      expect(await snippetOf(page, 'APT sources')).not.toContain('<suite>');
+    }).toPass({ timeout: 60_000 });
+
+    const sources = await snippetOf(page, 'APT sources');
+    expect(sources, `${label}: sources`).not.toContain('<component>');
+    expect(sources, `${label}: sources`).toMatch(
+      /Suites: stable\nComponents: (contrib main|main contrib)\n/,
+    );
+    expect(sources, `${label}: sources`).toMatch(
+      /Suites: testing\nComponents: main\n/,
+    );
+    expect(sources, `${label}: the trust option`).toMatch(/Signed-By: \S+/);
+    expect(sources).not.toContain('Trusted: yes');
+
+    const line = await snippetOf(page, 'APT source line');
+    expect(line, `${label}: one-line form`).toMatch(
+      /^deb \[signed-by=\S+\] \S+ stable (contrib main|main contrib)$/m,
+    );
+    expect(line, `${label}: one-line form`).toMatch(
+      /^deb \[signed-by=\S+\] \S+ testing main$/m,
+    );
+
+    // the key of the signing service is written, not left to be fetched
+    const key = await snippetOf(page, 'Signing key');
+    expect(key, `${label}: signing key`).toContain(
+      '-----BEGIN PGP PUBLIC KEY BLOCK-----',
+    );
+    expect(key).not.toContain('<signing-key-url>');
+  }
 });

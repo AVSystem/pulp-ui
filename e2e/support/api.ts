@@ -44,7 +44,7 @@ import { randomBytes } from 'node:crypto';
 import { basicAuthorization } from '../../src/utilities/basic-authorization';
 import { account } from './accounts';
 import { origin } from './env';
-import { deb } from './packages';
+import { type DebFields, deb } from './packages';
 import {
   apiCall,
   apiDelete,
@@ -410,13 +410,18 @@ export class TestObjects {
 
   // Uploads a generated deb of the given package name into a deb repository of
   // this scope as a new version, in the distribution and component named, and
-  // returns the package's unit. The unit is named to the clean-up, which removes
-  // it once the repository is gone.
+  // returns the package's unit. `fields` adds control fields to the package
+  // (Depends, Pre-Depends) or sets its Architecture. The unit is named to the
+  // clean-up, which removes it once the repository is gone.
   async uploadDeb(
     repositoryHref: string,
     packageName: string,
     version = '1.0',
-    { distribution = 'stable', component = 'main' } = {},
+    {
+      distribution = 'stable',
+      component = 'main',
+      fields = {},
+    }: { distribution?: string; component?: string; fields?: DebFields } = {},
   ): Promise<PulpObject> {
     const repository = await this.get(repositoryHref);
     if (
@@ -429,7 +434,7 @@ export class TestObjects {
       );
     }
 
-    const generated = deb(packageName, version);
+    const generated = deb(packageName, version, fields);
     const answer = await apiPostForm<AsyncOperationResponse>(
       this.api,
       getContentDebPackagesCreateUrl(),
@@ -448,6 +453,7 @@ export class TestObjects {
     const found = await this.list(getContentDebPackagesListUrl(), {
       package: packageName,
       version,
+      ...(fields.Architecture ? { architecture: fields.Architecture } : {}),
       fields: 'pulp_href',
     });
     this.trackContent(found.map(({ pulp_href }) => pulp_href));
