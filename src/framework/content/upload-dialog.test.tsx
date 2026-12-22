@@ -21,6 +21,21 @@ import type { PluginDescriptor } from '../descriptor';
 import { WatchedTasksProvider } from '../watched-tasks';
 import { UploadDialog } from './upload-dialog';
 
+// The deployment configuration the dialog reads its defaults from: the one the
+// test setup loaded, with the keys a test names laid over it.
+const holder = vi.hoisted(() => ({ config: {} as Record<string, unknown> }));
+
+vi.mock('src/ui-config', async (importOriginal) => {
+  const original = await importOriginal<typeof import('src/ui-config')>();
+
+  return {
+    ...original,
+    get config() {
+      return { ...original.config, ...holder.config };
+    },
+  };
+});
+
 // The upload dialog of a repository as a user meets it: files are chosen,
 // each gets a relative path, the dialog says how many repository versions the
 // upload makes, shows the progress of every file and then what became of it.
@@ -70,6 +85,7 @@ beforeEach(() => {
 afterEach(() => {
   permissions.stop();
   resetSessionEvents();
+  holder.config = {};
 });
 
 const fileOf = (name: string, bytes = 10) =>
@@ -674,6 +690,76 @@ describe(
         expect(component(dialog)).toHaveValue('main');
         expect(within(dialog).queryByText('Relative path')).toBeNull();
         expect(within(dialog).getByText(/also called suite/)).toBeVisible();
+      });
+
+      it('starts at the values the deployment names for deb', async () => {
+        holder.config = {
+          UPLOAD_DEFAULTS: {
+            deb: { distribution: 'bookworm', component: 'non-free' },
+          },
+        };
+        const lab = uploadLab({ contentPath: CONTENT_PATH.deb });
+        server.use(...lab.handlers);
+        const { user, repository } = render({ plugin: 'deb' });
+        const dialog = await choose(user, fileOf('a.deb'));
+
+        expect(distribution(dialog)).toHaveValue('bookworm');
+        expect(component(dialog)).toHaveValue('non-free');
+
+        await user.click(upload(dialog));
+
+        expect(
+          await within(rowOf(dialog, 'a.deb')).findByText('Added'),
+        ).toBeVisible();
+        expect(lab.creates[0]?.fields).toStrictEqual({
+          repository: repository.pulp_href,
+          distribution: 'bookworm',
+          component: 'non-free',
+        });
+      });
+
+      it('uses stable for a field the deployment leaves out, and the field default for a value that is not a text', async () => {
+        holder.config = {
+          UPLOAD_DEFAULTS: { deb: { distribution: 'bookworm', component: 4 } },
+        };
+        render({ plugin: 'deb' });
+        const dialog = await screen.findByRole('dialog');
+
+        expect(distribution(dialog)).toHaveValue('bookworm');
+        expect(component(dialog)).toHaveValue('main');
+      });
+
+      it.each([
+        ['no key', {}],
+        ['null', { UPLOAD_DEFAULTS: null }],
+        ['a list', { UPLOAD_DEFAULTS: ['deb'] }],
+        ['a text for deb', { UPLOAD_DEFAULTS: { deb: 'bookworm' } }],
+        ['empty values', { UPLOAD_DEFAULTS: { deb: { distribution: '' } } }],
+      ])(
+        'starts at stable and main for a configuration with %s',
+        async (_name, config) => {
+          holder.config = config;
+          render({ plugin: 'deb' });
+          const dialog = await screen.findByRole('dialog');
+
+          expect(distribution(dialog)).toHaveValue('stable');
+          expect(component(dialog)).toHaveValue('main');
+        },
+      );
+
+      it('ignores a name the plugin does not declare as an upload field and the defaults of another plugin', async () => {
+        holder.config = {
+          UPLOAD_DEFAULTS: {
+            deb: { distribution: 'bookworm', architecture: 'arm64' },
+            rpm: { component: 'other' },
+          },
+        };
+        render({ plugin: 'deb' });
+        const dialog = await screen.findByRole('dialog');
+
+        expect(distribution(dialog)).toHaveValue('bookworm');
+        expect(component(dialog)).toHaveValue('main');
+        expect(within(dialog).getAllByRole('textbox')).toHaveLength(2);
       });
 
       it('shows the fields before a file is chosen', async () => {

@@ -22,6 +22,12 @@ describe('ui config', () => {
     expect(configFallback().CLIENT_ENTRY_POINTS).toStrictEqual([]);
   });
 
+  it('holds no upload defaults in the bundled defaults, which the fallback keeps', async () => {
+    const { configFallback } = await freshModule();
+
+    expect(configFallback().UPLOAD_DEFAULTS).toStrictEqual({});
+  });
+
   it('marks the reserved base path prefixes unknown in the fallback and keeps the other defaults', async () => {
     const { configFallback } = await freshModule();
 
