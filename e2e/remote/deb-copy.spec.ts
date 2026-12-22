@@ -30,12 +30,12 @@ import { submitLoginForm } from '../support/sign-in';
 // Packages copied from one deb repository into another, against a real server:
 // the dependency hint and the "Add packages from another repository" dialog
 // through to a published, served package; "Copy to..." from the Content tab of
-// the source; and an account that is staff without being a superuser. In every
-// path the copied packages keep the release and component they had, which the
-// server records in units of their own and which the spec reads back from the
-// API. The sources are made through the API with each package uploaded into
-// the release stable and the component main, so the structure exists as the
-// server records it.
+// the source; an account that is staff without being a superuser; and the same
+// account after a refused server copy. In every path the copied packages keep
+// the release and component they had, which the server records in units of
+// their own and which the spec reads back from the API. The sources are made
+// through the API with each package uploaded into the release stable and the
+// component main, so the structure exists as the server records it.
 
 const REPOSITORIES = getRepositoriesDebAptListUrl();
 const LAB_SIGNING_SERVICE = 'zz-synth-apt-release';
@@ -366,5 +366,64 @@ test('an account that is staff but not a superuser copies with the server copy w
       (units['st-pkg'] as PulpObject).pulp_href,
     ),
     'release components of the package copied by the staff account',
+  ).toEqual(['stable/main']);
+});
+
+test('when the server refuses the copy of a staff account the copy goes through the repository change, says so, and the package keeps stable/main', async ({
+  browser,
+}) => {
+  test.setTimeout(300_000);
+  const { repository: source, units } = await sourceOf('rf-src', [
+    { name: 'rf-pkg' },
+  ]);
+  const target = await objects.create(REPOSITORIES, {
+    name: objects.name('rf-dst'),
+  });
+  const staff = await staffSession(browser, 'refused-user');
+  try {
+    // the server's copy is refused in the browser; everything after it, the
+    // reads of the release structure and the change of the target, is real
+    await staff.page.route(/\/deb\/copy\/$/, (route) =>
+      route.fulfill({
+        status: 403,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          detail: 'You do not have permission to perform this action.',
+        }),
+      }),
+    );
+    await copyTo(staff.page, source, target, objects.name('rf-pkg'));
+    const result = staff.page
+      .getByRole('dialog')
+      .locator('[data-cy=copy-result]');
+    await expect(result.locator('table[aria-label="Added"]')).toContainText(
+      objects.name('rf-pkg'),
+      { timeout: 120_000 },
+    );
+    await expect(result.locator('[data-cy=copy-refused]')).toContainText(
+      "The copy went through the repository's own change.",
+    );
+  } finally {
+    await staff.close();
+  }
+  expect(copies(staff.requests), 'server copies tried').toHaveLength(1);
+  expect(
+    staff.requests.filter(
+      (line) =>
+        line.startsWith('POST ') &&
+        line.includes('/repositories/deb/apt/') &&
+        line.endsWith('/modify/'),
+    ),
+    'requests to the repository change',
+  ).toHaveLength(1);
+
+  const version = await latestVersion(objects, target.pulp_href);
+  expect(
+    await releaseComponentsOf(
+      objects,
+      version,
+      (units['rf-pkg'] as PulpObject).pulp_href,
+    ),
+    'release components of the package copied after the refusal',
   ).toEqual(['stable/main']);
 });
