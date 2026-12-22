@@ -361,6 +361,8 @@ describe(
   { tags: ['integration'] },
   () => {
     const DEB_PACKAGES = `${API}/content/deb/packages/`;
+    const DEB_RELEASE_COMPONENTS = `${API}/content/deb/release_components/`;
+    const DEB_RELEASE_ARCHITECTURES = `${API}/content/deb/release_architectures/`;
     const CORE = `${API}/content/`;
 
     interface DebRow {
@@ -415,7 +417,17 @@ describe(
       const core = listOf(CORE, [component('main')], {
         projected: projectedBy,
       });
+      // the release component column and the filters ask which release
+      // components and architectures the version has; this one has none
+      const releaseComponents = listOf(DEB_RELEASE_COMPONENTS, [], {
+        projected: projectedBy,
+      });
+      const releaseArchitectures = listOf(DEB_RELEASE_ARCHITECTURES, [], {
+        projected: projectedBy,
+      });
       server.use(
+        releaseComponents.handler,
+        releaseArchitectures.handler,
         pluginListHandler('deb', 'repository', [repository]).handler,
         distributionListHandler('deb', []).handler,
         publicationListHandler('deb', []).handler,
@@ -424,7 +436,7 @@ describe(
         core.handler,
       );
 
-      return { repository, packages, core };
+      return { repository, packages, core, releaseComponents };
     }
 
     it("lists the deb packages with the plugin's columns", async () => {
@@ -439,13 +451,30 @@ describe(
         within(present)
           .getAllByRole('columnheader')
           .map(({ textContent }) => textContent?.trim()),
-      ).toEqual(['Package', 'Version', 'Architecture']);
+      ).toEqual([
+        'Package',
+        'Version',
+        'Architecture',
+        'Release / component',
+        'SHA256',
+      ]);
       expect(await within(present).findByText('curl')).toBeVisible();
       expect(within(present).getAllByText('1.2-3').length).toBe(2);
       const query = lab.packages.queries[0];
       expect(query.get('repository_version')).toBe(
         VERSION_OF_ADDRESS(lab.repository.pulp_href, 1),
       );
+      // the release components are those of the version the page shows
+      await waitFor(() =>
+        expect(lab.releaseComponents.queries.length).toBeGreaterThan(0),
+      );
+      expect(
+        lab.releaseComponents.queries.every(
+          (each) =>
+            each.get('repository_version') ===
+            VERSION_OF_ADDRESS(lab.repository.pulp_href, 1),
+        ),
+      ).toBe(true);
     });
 
     it('lists a type no descriptor declares through the core list filtered by its type and the version part, with the address and the creation time', async () => {

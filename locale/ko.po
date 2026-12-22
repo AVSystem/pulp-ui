@@ -555,6 +555,10 @@ msgstr "이 옵션을 켤 수 없는 리포지토리는 허용되는 값으로 �
 msgid "A repository you may not see"
 msgstr "볼 수 없는 리포지토리"
 
+#: src/descriptors/deb/release-component-column.tsx
+msgid "A structured publication does not publish this package."
+msgstr ""
+
 #: src/framework/bulk/sync-bulk-dialog.tsx
 msgid "A sync is started for every selected repository that has a remote, with the options below. Each sync runs as a task of its own."
 msgstr "원격이 있는 선택된 모든 리포지토리에 대해 아래 옵션으로 동기화가 시작됩니다. 각 동기화는 별도의 작업으로 실행됩니다."
@@ -2212,6 +2216,10 @@ msgstr "CLI 구성 복사"
 #~ msgid "Copy content"
 #~ msgstr ""
 
+#: src/descriptors/deb/sha256-cell.tsx
+msgid "Copy the SHA256 checksum"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-copy-button.tsx
 msgid "Copy to clipboard"
@@ -3632,6 +3640,10 @@ msgstr "사이드바 펼치기"
 #~ msgid "Extend the power of Ansible to your entire team."
 #~ msgstr ""
 
+#: src/framework/detail/content-tab.test.tsx
+msgid "Extra"
+msgstr ""
+
 #: src/components/repository-form.tsx
 #: src/descriptors/python/descriptor.tsx
 msgid "Fail on rejected packages"
@@ -4188,6 +4200,7 @@ msgstr "Gradle"
 
 #: src/components/access-tab.tsx
 #: src/components/select-group.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Group"
 msgstr "그룹"
 
@@ -5203,6 +5216,7 @@ msgstr "내 프로필"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/bulk/bulk-dialog.tsx
+#: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/distributions-tab.tsx
 #: src/framework/distributions/distribution-fields.tsx
 #: src/framework/distributions/distribution-filters.tsx
@@ -5665,6 +5679,10 @@ msgstr "작업 그룹 없음"
 msgid "No tasks yet"
 msgstr "아직 작업이 없습니다"
 
+#: src/framework/detail/content-tab.test.tsx
+msgid "No things"
+msgstr ""
+
 #: src/components/list-page.test.tsx
 msgid "No things yet"
 msgstr "아직 항목이 없습니다"
@@ -5696,6 +5714,8 @@ msgstr "아직 사용자가 없음"
 #: src/containers/ansible-repository/tab-repository-versions.tsx
 #: src/containers/pulp-status.tsx
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/release-component-column.tsx
+#: src/descriptors/deb/sha256-cell.tsx
 #: src/descriptors/file/descriptor.tsx
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
@@ -5773,11 +5793,16 @@ msgstr "찾을 수 없음"
 #~ msgid "Not found image"
 #~ msgstr "이미지를 찾을 수 없음"
 
+#: src/descriptors/deb/release-component-column.tsx
 #: src/framework/distributions/distribution-columns.tsx
 #: src/framework/list/derived-columns.tsx
 #: src/framework/list/used-by.tsx
 msgid "Not loaded"
 msgstr "불러오지 않음"
+
+#: src/descriptors/deb/release-component-column.tsx
+msgid "Not loaded: more than {bound} release components in this version"
+msgstr ""
 
 #: src/framework/bulk/bulk-dialog.tsx
 msgid "Not permitted"
@@ -7076,6 +7101,10 @@ msgstr "상대 경로"
 msgid "Relative path of {name}"
 msgstr "{name}의 상대 경로"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Release / component"
+msgstr ""
+
 #: src/components/headers/collection-header.tsx
 #~ msgid "released {0}"
 #~ msgstr "released {0}"
@@ -8246,6 +8275,10 @@ msgstr "sha224"
 msgid "sha256"
 msgstr "sha256"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "SHA256"
+msgstr ""
+
 #: src/descriptors/file/descriptor.tsx
 msgid "SHA256SUMS files"
 msgstr "SHA256SUMS 파일"
@@ -8348,6 +8381,14 @@ msgstr "비밀번호 표시"
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
 #~ msgstr "표시:"
+
+#: src/descriptors/deb/release-component-column.tsx
+msgid "Shown for the content a version holds"
+msgstr ""
+
+#: src/descriptors/deb/release-component-column.tsx
+msgid "Shown in a repository's Content tab"
+msgstr ""
 
 #: src/components/sign-single-certificate-modal.tsx
 #: src/containers/execution-environment-detail/base.tsx
@@ -9791,6 +9832,10 @@ msgstr "이 리포지토리와 연결된 원격은 없습니다."
 #~ msgid "There are no repos associated with this remote."
 #~ msgstr "There are no repos associated with this remote."
 
+#: src/framework/detail/content-tab.test.tsx
+msgid "There are none."
+msgstr ""
+
 #: src/components/import-list.tsx
 #~ msgid "There have not been any imports on this namespace."
 #~ msgstr "이 네임 스페이스에는 가져오기가 없습니다."
@@ -9852,6 +9897,7 @@ msgid "Thing could not be displayed."
 msgstr "항목을 표시할 수 없습니다."
 
 #: src/components/list-page.test.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Things"
 msgstr "항목"
 
@@ -9860,6 +9906,7 @@ msgid "Things appear once they are created."
 msgstr "항목이 생성되면 여기에 표시됩니다."
 
 #: src/components/list-page.test.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Things could not be displayed."
 msgstr "항목을 표시할 수 없습니다."
 
