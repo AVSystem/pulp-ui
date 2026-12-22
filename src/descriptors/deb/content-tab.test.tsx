@@ -115,6 +115,8 @@ function servePackages(
       }
       return (
         query.get('repository_version') === version &&
+        (query.get('package') === null ||
+          each.package === query.get('package')) &&
         (query.get('package__contains') === null ||
           each.package.includes(query.get('package__contains') as string)) &&
         (query.get('architecture') === null ||
@@ -219,7 +221,7 @@ describe(
         repository.latest_version_href as string,
       );
       server.use(lab.handler);
-      render('/deb/repositories/baseos/content');
+      render('/deb/repositories/baseos/content?view=flat');
 
       const grid = await table();
       await within(grid).findByText('pkg-001');
@@ -303,7 +305,7 @@ describe(
         const rows = [row(1), row(2), row(3)];
         const { version, lab, components } = serveStructure(rows);
         const seen = recordDebReads();
-        render('/deb/repositories/baseos/content');
+        render('/deb/repositories/baseos/content?view=flat');
 
         const grid = await table();
         await waitFor(() =>
@@ -373,7 +375,7 @@ describe(
           }),
           lab.handler,
         );
-        render('/deb/repositories/baseos/content');
+        render('/deb/repositories/baseos/content?view=flat');
 
         const grid = await table();
         await within(grid).findByText('pkg-001');
@@ -400,7 +402,7 @@ describe(
         );
         server.use(lab.handler, components.handler);
         const seen = recordDebReads();
-        render('/deb/repositories/baseos/content');
+        render('/deb/repositories/baseos/content?view=flat');
 
         const grid = await table();
         await waitFor(() =>
@@ -431,7 +433,7 @@ describe(
             HttpResponse.json({ detail: 'no' }, { status: 403 }),
           ),
         );
-        render('/deb/repositories/baseos/content');
+        render('/deb/repositories/baseos/content?view=flat');
 
         const grid = await table();
         await within(grid).findByText('pkg-001');
@@ -543,7 +545,7 @@ describe(
 
       it('offers the release components of the version as a choice, keeps the release component in the address and sends it with the version', async () => {
         const { version, lab } = serveFilterLab([row(1), row(2)]);
-        const { user } = render('/deb/repositories/baseos/content');
+        const { user } = render('/deb/repositories/baseos/content?view=flat');
         await within(await table()).findByText('pkg-001');
 
         await chooseFilter(user, 'Release / component');
@@ -592,7 +594,7 @@ describe(
 
       it('offers the release architectures of the version as a choice of architecture', async () => {
         serveFilterLab([row(1)], ['amd64', 'all', 'amd64']);
-        const { user } = render('/deb/repositories/baseos/content');
+        const { user } = render('/deb/repositories/baseos/content?view=flat');
         await within(await table()).findByText('pkg-001');
 
         await chooseFilter(user, 'Architecture');
@@ -607,7 +609,7 @@ describe(
 
       it('takes the architecture as text when the version has no release architectures', async () => {
         serveFilterLab([row(1)], []);
-        const { user } = render('/deb/repositories/baseos/content');
+        const { user } = render('/deb/repositories/baseos/content?view=flat');
         await within(await table()).findByText('pkg-001');
 
         await chooseFilter(user, 'Architecture');
@@ -619,7 +621,7 @@ describe(
 
       it('shows the first 12 characters of the SHA256 and copies the whole value', async () => {
         serveFilterLab([row(1)]);
-        const { user } = render('/deb/repositories/baseos/content');
+        const { user } = render('/deb/repositories/baseos/content?view=flat');
         const grid = await table();
         await within(grid).findByText('pkg-001');
 
@@ -693,6 +695,132 @@ describe(
           'Distributions',
         ]),
       );
+    });
+  },
+);
+
+describe(
+  'Integration: the grouped layout of a deb repository',
+  { tags: ['integration'] },
+  () => {
+    const NAME = 'zz-synth-pkg-0001';
+    const VERSIONS = ['1.9', '1.10', '1.10~rc1', '2:0.1'];
+
+    // four versions of one package, each for all and amd64
+    const synthetic = () =>
+      VERSIONS.flatMap((version, v) =>
+        ['all', 'amd64'].map((architecture, a) =>
+          row(v * 2 + a + 1, { package: NAME, version, architecture }),
+        ),
+      );
+
+    it('opens grouped by package name: the newest version by Debian order, the versions, the files and the architectures', async () => {
+      const repository = serveRepository();
+      const lab = servePackages(
+        [...synthetic(), row(20, { package: 'zz-synth-pkg-0002' })],
+        repository.latest_version_href as string,
+      );
+      server.use(lab.handler);
+      render('/deb/repositories/baseos/content');
+
+      const grid = await table();
+      expect(
+        within(grid)
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent?.trim())
+          .filter(Boolean),
+      ).toEqual([
+        'Package',
+        'Newest version',
+        'Versions',
+        'Files',
+        'Architectures',
+      ]);
+      const first = bodyRows(grid)[0] as HTMLElement;
+      expect(
+        within(first)
+          .getAllByRole('cell')
+          .map((cell) => cell.textContent)
+          .filter(Boolean),
+      ).toEqual([NAME, '2:0.1', '4', '8', 'all, amd64']);
+      expect(bodyRows(grid)).toHaveLength(2);
+      expect(grid).toHaveAttribute('data-rows-loaded', 'true');
+    });
+
+    it('reads pages of 1,000 packages cut to the package, the version and the architecture', async () => {
+      const repository = serveRepository();
+      const lab = servePackages(
+        synthetic(),
+        repository.latest_version_href as string,
+      );
+      server.use(lab.handler);
+      render('/deb/repositories/baseos/content');
+
+      await within(await table()).findByText(NAME);
+
+      expect(lab.queries).toHaveLength(1);
+      const query = lab.queries[0] as URLSearchParams;
+      expect(query.get('limit')).toBe('1000');
+      expect(query.getAll('fields').sort()).toEqual([
+        'architecture',
+        'package',
+        'pulp_href',
+        'version',
+      ]);
+      expect(query.get('repository_version')).toBe(
+        repository.latest_version_href,
+      );
+    });
+
+    it('expands a package to its files with the columns of the file list', async () => {
+      const repository = serveRepository();
+      const lab = servePackages(
+        [...synthetic(), row(20, { package: 'zz-synth-pkg-0002' })],
+        repository.latest_version_href as string,
+      );
+      server.use(lab.handler);
+      const { user } = render('/deb/repositories/baseos/content');
+
+      const grid = await table();
+      const group = (await within(grid).findByText(NAME)).closest(
+        'tr',
+      ) as HTMLElement;
+      await user.click(within(group).getByRole('button'));
+
+      const files = await screen.findByRole('grid', {
+        name: `Files of ${NAME}`,
+      });
+      expect(
+        within(files)
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent?.trim()),
+      ).toEqual([
+        'Package',
+        'Version',
+        'Architecture',
+        'Release / component',
+        'SHA256',
+        'Labels',
+      ]);
+      await waitFor(() =>
+        expect(within(files).getAllByText(NAME)).toHaveLength(8),
+      );
+      // the newest first, by Debian order
+      const versions = within(files)
+        .getAllByRole('row')
+        .slice(1)
+        .map((each) => within(each).getAllByRole('cell')[1]?.textContent);
+      expect(versions).toEqual([
+        '2:0.1',
+        '2:0.1',
+        '1.10',
+        '1.10',
+        '1.10~rc1',
+        '1.10~rc1',
+        '1.9',
+        '1.9',
+      ]);
+      expect(within(files).getAllByText(sha(7).slice(0, 12))).toHaveLength(1);
     });
   },
 );

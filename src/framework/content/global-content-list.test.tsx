@@ -521,7 +521,7 @@ describe(
     it('has the columns of a repository version and says in the release / component column that it is shown in a repository', async () => {
       const lab = serveDeb();
       const requests = recordRequests();
-      renderDeb('/deb/content');
+      renderDeb('/deb/content?view=flat');
 
       const grid = await table();
       await within(grid).findByText('pkg-1');
@@ -555,7 +555,9 @@ describe(
 
     it('offers no release / component filter and ignores one in the address', async () => {
       const lab = serveDeb();
-      renderDeb('/deb/content?release_component=%2Fa%2F&version=1.2');
+      renderDeb(
+        '/deb/content?release_component=%2Fa%2F&version=1.2&view=flat',
+      );
 
       const grid = await table();
       await within(grid).findByText('pkg-2');
@@ -583,7 +585,7 @@ describe(
     it('filters by the SHA256 without a version', async () => {
       const lab = serveDeb();
       const checksum = debRow(2).sha256;
-      renderDeb(`/deb/content?sha256=${checksum}`);
+      renderDeb(`/deb/content?sha256=${checksum}&view=flat`);
 
       const grid = await table();
       await within(grid).findByText('pkg-2');
