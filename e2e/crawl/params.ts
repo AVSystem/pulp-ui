@@ -81,6 +81,25 @@ export function versionNumberIn(
   );
 }
 
+// Lab repositories made to hold thousands of packages. A screen of one takes
+// seconds to settle, long enough for a screen's own poll to read twice, and the
+// speed of those lists is measured by the @scale specs, so the crawl visits an
+// ordinary object of the same list instead.
+const SCALE_OBJECT = /^zz-synth-[a-z0-9]*scale-/;
+
+// The first object of a page of a list that is not a scale object, or null
+// when there is none. An object without a name (a task) is always ordinary.
+export function ordinaryFirst(
+  objects: readonly Record<string, unknown>[],
+): Record<string, unknown> | null {
+  return (
+    objects.find((object) => {
+      const name = object['name'];
+      return typeof name !== 'string' || !SCALE_OBJECT.test(name);
+    }) ?? null
+  );
+}
+
 function isCollectionRoute(route: CrawlRoute): boolean {
   return route.pattern.startsWith('/ansible/collections/');
 }
@@ -165,7 +184,7 @@ export class ParamResolver {
   private async fetchFirst(path: string) {
     this.api ??= await apiContext();
     const response = await this.api.get(`${API_BASE}${path}`, {
-      params: { limit: '1' },
+      params: { limit: '20' },
     });
     // A list the deployment does not have (a plugin that is not installed)
     // simply offers nothing to resolve from.
@@ -178,7 +197,7 @@ export class ParamResolver {
     const body = (await response.json()) as {
       results?: Record<string, unknown>[];
     };
-    return body.results?.[0] ?? null;
+    return ordinaryFirst(body.results ?? []);
   }
 
   async resolve(route: CrawlRoute): Promise<ResolvedPath> {
