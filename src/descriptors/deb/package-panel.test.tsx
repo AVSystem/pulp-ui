@@ -974,3 +974,117 @@ describe(
     });
   },
 );
+
+describe(
+  'Integration: the size of the package file in the panel',
+  { tags: ['integration'] },
+  () => {
+    const ARTIFACTS = '/pulp/api/v3/artifacts/';
+    const ARTIFACT = `${ARTIFACTS}00000000-0000-4000-8000-0000000000d1/`;
+
+    // Serves the artifact the package names with the given answer, and records
+    // the query of each read.
+    function serveArtifact(answer: () => Response) {
+      const queries: URLSearchParams[] = [];
+      server.use(
+        http.get(`*${ARTIFACTS}:id/`, ({ request }) => {
+          queries.push(new URL(request.url).searchParams);
+
+          return answer();
+        }),
+      );
+
+      return queries;
+    }
+
+    const termsOf = () =>
+      screen.getAllByRole('term').map((term) => term.textContent?.trim());
+
+    it('shows the size of the artifact in human units after the sha256, and keeps Installed-Size', async () => {
+      server.use(
+        readOf(PACKAGES, [
+          full({
+            artifact: ARTIFACT,
+            pulp_labels: { team: 'ops' },
+          }),
+        ]).handler,
+      );
+      const queries = serveArtifact(() =>
+        HttpResponse.json({ pulp_href: ARTIFACT, size: 3 * 1024 * 1024 }),
+      );
+      renderPanel(hrefOf(1));
+
+      expect(await screen.findByText('3.0 MiB')).toBeVisible();
+
+      expect(valueOf('Size')).toHaveTextContent('3.0 MiB');
+      const terms = termsOf();
+      expect(terms.indexOf('Size')).toBe(terms.indexOf('SHA256') + 1);
+      expect(terms.indexOf('Labels')).toBe(terms.indexOf('Size') + 1);
+      expect(terms).toContain('Installed-Size');
+      expect(queries).toHaveLength(1);
+      expect(
+        (queries[0] as URLSearchParams)
+          .getAll('fields')
+          .flatMap((field) => field.split(','))
+          .sort(),
+      ).toEqual(['pulp_href', 'size']);
+    });
+
+    it.each([403, 404])(
+      'leaves the Size row out, without an error, when the artifact read answers %i',
+      async (status) => {
+        server.use(readOf(PACKAGES, [full({ artifact: ARTIFACT })]).handler);
+        const queries = serveArtifact(() =>
+          HttpResponse.json({ detail: 'No.' }, { status }),
+        );
+        renderPanel(hrefOf(1));
+
+        await screen.findByRole('heading', { name: /zz-synth-tool/ });
+        await waitFor(() => expect(queries).toHaveLength(1));
+
+        expect(termsOf()).not.toContain('Size');
+        expect(termsOf()).toContain('Installed-Size');
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+      },
+    );
+
+    it('shows the failure of any other read in the row, with Retry', async () => {
+      server.use(readOf(PACKAGES, [full({ artifact: ARTIFACT })]).handler);
+      let attempts = 0;
+      serveArtifact(() => {
+        attempts += 1;
+
+        return attempts === 1
+          ? HttpResponse.json({ detail: 'Boom.' }, { status: 500 })
+          : HttpResponse.json({ pulp_href: ARTIFACT, size: 512 });
+      });
+      const { user } = renderPanel(hrefOf(1));
+
+      const retry = await screen.findByRole('button', { name: 'Retry' });
+      expect(retry.closest('dd')).toBe(valueOf('Size'));
+      // the rest of the panel is where it was
+      expect(valueOf('Maintainer')).toHaveTextContent('Pat Doe');
+
+      await user.click(retry);
+
+      expect(await screen.findByText('512 bytes')).toBeVisible();
+    });
+
+    it('reads no artifact for a package that names none, or one outside the artifact path', async () => {
+      server.use(
+        readOf(PACKAGES, [
+          full(),
+          full({ pulp_href: hrefOf(2), artifact: '/pulp/api/v3/users/1/' }),
+        ]).handler,
+      );
+      const queries = serveArtifact(() => HttpResponse.json({ size: 1 }));
+      renderPanel(hrefOf(2));
+
+      await screen.findByRole('heading', { name: /zz-synth-tool/ });
+
+      expect(termsOf()).not.toContain('Size');
+      expect(queries).toHaveLength(0);
+    });
+  },
+);
