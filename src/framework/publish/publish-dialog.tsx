@@ -351,7 +351,16 @@ const PublishDialogScreen = ({
               (given.variantId === variantId && given.names.has(option)) ||
               values[option] !== initial[option],
           )
-          .map(({ name: option }) => [option, values[option]]),
+          .map(({ name: option, alwaysSend }) => [
+            option,
+            values[option],
+            alwaysSend,
+          ])
+          // None is left out, not sent as null, which the server refuses: an
+          // option that is always sent offers none only where leaving it out
+          // gives the same result.
+          .filter(([, value, alwaysSend]) => !(alwaysSend && value === null))
+          .map(([option, value]) => [option, value]),
       ),
     };
 

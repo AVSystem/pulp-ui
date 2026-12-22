@@ -299,7 +299,7 @@ describe(
       server.use(signingServiceListHandler([]).handler);
     });
 
-    it('starts the deb options at what the server uses and sends the repository with the signing service stated', async () => {
+    it('starts the deb options at what the server uses and sends the repository and leaves the signing service out when none is chosen', async () => {
       const lab = servePublishLab({
         repository: aptRepository(),
         segment: 'deb/apt',
@@ -313,7 +313,6 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toEqual({
         repository: lab.repository.pulp_href,
-        signing_service: null,
         publish_upstream_release_fields: true,
       });
     });
@@ -347,7 +346,6 @@ describe(
         repository: lab.repository.pulp_href,
         simple: true,
         structured: false,
-        signing_service: null,
         publish_upstream_release_fields: true,
       });
     });
@@ -493,7 +491,6 @@ describe(
       expect(lab.publishedTo).toEqual([`${API}/publications/deb/apt/`]);
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
-        signing_service: null,
         publish_upstream_release_fields: true,
       });
     });
@@ -545,7 +542,7 @@ describe(
         also: ['deb/verbatim'],
       });
 
-    it('starts at the server defaults and sends the repository, the signing service and the upstream release fields', async () => {
+    it('starts at the server defaults and sends the repository and the upstream release fields, leaving out a signing service that is none', async () => {
       const lab = aptLab();
       const { user } = renderDialog(lab, { descriptor: debDescriptor });
 
@@ -562,7 +559,6 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
-        signing_service: null,
         publish_upstream_release_fields: true,
       });
     });
@@ -577,7 +573,6 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
-        signing_service: null,
         publish_upstream_release_fields: true,
         layout: 'nested_by_digest',
       });
@@ -594,7 +589,6 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
-        signing_service: null,
         publish_upstream_release_fields: true,
       });
     });
@@ -609,7 +603,6 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
-        signing_service: null,
         publish_upstream_release_fields: true,
         publish_legacy_release_files: true,
       });
@@ -639,7 +632,6 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
-        signing_service: null,
         publish_upstream_release_fields: false,
       });
     });
@@ -654,7 +646,6 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
-        signing_service: null,
         publish_upstream_release_fields: false,
       });
     });
@@ -756,7 +747,6 @@ describe(
         await waitFor(() => expect(lab.publishes).toHaveLength(1));
         expect(lab.publishes[0]).toStrictEqual({
           repository: lab.repository.pulp_href,
-          signing_service: null,
           publish_upstream_release_fields: true,
         });
       });
@@ -810,7 +800,6 @@ describe(
         await waitFor(() => expect(lab.publishes).toHaveLength(1));
         expect(lab.publishes[0]).toStrictEqual({
           repository: lab.repository.pulp_href,
-          signing_service: null,
           publish_upstream_release_fields: true,
         });
       });
