@@ -192,23 +192,34 @@ function ar(members: Entry[]): Buffer {
   return join(parts);
 }
 
+// Extra control fields of a generated deb, by the name the control file gives
+// them. Architecture replaces the default `all`; any other field is written
+// after the ones every generated package has.
+export type DebFields = Record<string, string>;
+
 // A deb of the given package name that installs nothing.
-export function deb(name: string, version = '1.0'): Generated {
+export function deb(
+  name: string,
+  version = '1.0',
+  fields: DebFields = {},
+): Generated {
+  const { Architecture: architecture = 'all', ...extra } = fields;
   const control = Buffer.from(
     [
       `Package: ${name}`,
       `Version: ${version}`,
-      'Architecture: all',
+      `Architecture: ${architecture}`,
       'Maintainer: Generated <generated@example.invalid>',
       'Installed-Size: 0',
       'Section: misc',
       'Priority: optional',
+      ...Object.entries(extra).map(([key, value]) => `${key}: ${value}`),
       'Description: generated test package',
       '',
     ].join('\n'),
   );
   return {
-    fileName: `${name}_${version}_all.deb`,
+    fileName: `${name}_${version}_${architecture}.deb`,
     buffer: ar([
       { name: 'debian-binary', data: Buffer.from('2.0\n') },
       {
