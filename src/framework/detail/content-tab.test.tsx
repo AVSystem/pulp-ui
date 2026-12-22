@@ -6,6 +6,7 @@ import { useLocation, useRoutes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AppContextProvider } from 'src/app-context';
 import { guardRoutes } from 'src/app-routes';
+import fileDescriptor from 'src/descriptors/file/descriptor';
 import type {
   ContentEntity,
   ContentListParams,
@@ -26,6 +27,7 @@ import {
 } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
+import type { CopyDef } from '../descriptor';
 import { PLUGIN_MANIFESTS, type PluginManifest } from '../manifest';
 import { frameworkRoutes } from '../routes';
 import { WATCH_POLL_MS, WatchedTasksProvider } from '../watched-tasks';
@@ -322,6 +324,61 @@ describe(
 
       expect(within(grid).getAllByRole('checkbox')).toHaveLength(3);
       expect(await removeButton()).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Copy to...' })).toBeNull();
+    });
+
+    describe('of a plugin that copies content', () => {
+      beforeEach(() => {
+        (fileDescriptor.repository as { copy?: CopyDef }).copy = {
+          copy: async () => ({ task: TASK_HREF, path: 'copy', refused: false }),
+          actionLabel: msg`Add packages from another repository`,
+          note: msg`A note.`,
+          taskLabel: (name) => msg`Copy of packages to ${name}`,
+        };
+      });
+
+      afterEach(() => {
+        delete (fileDescriptor.repository as { copy?: CopyDef }).copy;
+      });
+
+      it('offers Copy to... beside Remove to a holder of the modify permission, disabled until a row is ticked', async () => {
+        permissions.stop();
+        permissions = servePermissions({
+          id: 7,
+          isStaff: false,
+          own: [['file.modify_filerepository']],
+        });
+        serveLab({ rows: [row(1), row(2)] });
+        const { user } = render();
+
+        const grid = await table();
+        await within(grid).findByText('docs/file-002.txt');
+        const copyTo = await screen.findByRole('button', {
+          name: 'Copy to...',
+        });
+
+        expect(copyTo).toBeDisabled();
+        expect(await removeButton()).toBeVisible();
+        await tick(user, 'docs/file-001.txt');
+        expect(copyTo).toBeEnabled();
+      });
+
+      it('offers neither selection nor Copy to... to a user without the permission', async () => {
+        permissions.stop();
+        permissions = servePermissions({
+          id: 7,
+          isStaff: false,
+          own: [['file.view_filerepository']],
+        });
+        serveLab({ rows: [row(1), row(2)] });
+        render();
+
+        const grid = await table();
+        await within(grid).findByText('docs/file-002.txt');
+
+        expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+        expect(screen.queryByRole('button', { name: 'Copy to...' })).toBeNull();
+      });
     });
 
     it('offers Upload to a holder of the modify permission and opens the upload dialog', async () => {
