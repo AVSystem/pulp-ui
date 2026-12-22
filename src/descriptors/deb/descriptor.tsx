@@ -10,6 +10,7 @@ import type {
 import { debPackage } from 'src/entities/deb/package';
 import {
   createVerbatimPublication,
+  debAptPublicationOptions,
   debPublication,
   lastPublicationSettings,
 } from 'src/entities/deb/publication';
@@ -409,6 +410,7 @@ const descriptor: PluginDescriptor<DebRepository> = {
   },
   publication: {
     entity: debPublication,
+    optionEntity: debAptPublicationOptions,
     servesFromPublication: true,
     taskName: 'pulp_deb.app.tasks.publishing.publish',
     // A repository has apt and verbatim publications; the type is told by the

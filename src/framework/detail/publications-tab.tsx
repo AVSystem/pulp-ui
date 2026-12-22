@@ -133,7 +133,7 @@ export const PublicationsTab = ({
   // The options of the rows, which only the plugin's own read has.
   const columns = kind.columns ?? [];
   const optionRows = useEntityList(
-    kind.entity,
+    kind.optionEntity ?? kind.entity,
     {
       pulp_href__in: (rows ?? []).map(({ pulp_href }) => pulp_href),
       page_size: Math.max(rows?.length ?? 0, 1),

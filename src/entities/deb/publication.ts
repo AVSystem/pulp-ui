@@ -3,6 +3,7 @@ import {
   publicationsList,
 } from '@pulp-ui/sdk/core/publications';
 import {
+  getPublicationsDebAptListUrl,
   publicationsDebAptCreate,
   publicationsDebAptDelete,
   publicationsDebAptList,
@@ -121,6 +122,19 @@ export const debPublication = makePublicationEntity({
         : publicationsDebAptDelete(href, options),
     list: (params, options) => publicationsList(withDebTypes(params), options),
     listUrl: (params) => getPublicationsListUrl(withDebTypes(params)),
+  },
+});
+
+// The apt publications read through the apt endpoint, which alone answers with
+// the options of a publication (the modes and the signing service). The
+// Publications tab reads its option columns from here; a verbatim publication
+// has no options and is not in this list.
+export const debAptPublicationOptions = makePublicationEntity({
+  app: 'deb',
+  schema: publicationSchema,
+  api: {
+    list: publicationsDebAptList,
+    listUrl: getPublicationsDebAptListUrl,
   },
 });
 
