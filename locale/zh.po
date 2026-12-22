@@ -975,7 +975,6 @@ msgstr ""
 #~ msgid "Alternative:"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "An armoured public key. When set, the signature on the upstream Release file is verified on every sync, which is what makes syncing over plain HTTP safe."
 msgstr "ASCII 封装的公钥。设置后，每次同步都会验证上游 Release 文件的签名，这使通过纯 HTTP 同步变得安全。"
@@ -1162,7 +1161,6 @@ msgstr "架构"
 msgid "Architecture"
 msgstr "架构"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-groups.ts
 msgid "Architectures"
@@ -2045,7 +2043,6 @@ msgstr "已完成：{when}"
 msgid "Component"
 msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
 msgstr "组件"
@@ -3071,7 +3068,6 @@ msgstr "无法读取分发详情。"
 #~ msgid "Distribution URL"
 #~ msgstr "Distribution URL"
 
-#: src/components/remote-form.tsx
 #: src/components/repository-form.tsx
 #: src/containers/ansible-repository/detail.tsx
 #: src/containers/ansible-repository/tab-distributions.tsx
@@ -4296,7 +4292,6 @@ msgstr "转到登录页面"
 msgid "Go to the start page"
 msgstr "转到起始页"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "GPG key"
 msgstr "GPG 密钥"
@@ -4711,7 +4706,6 @@ msgstr "使用 pip 安装"
 #~ msgid "Installer files will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Installer files will be synchronized"
 msgstr "将同步安装程序文件"
@@ -4720,7 +4714,6 @@ msgstr "将同步安装程序文件"
 #~ msgid "Installer packages will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Installer packages will be synchronized"
 msgstr "将同步安装程序软件包"
@@ -8804,7 +8797,6 @@ msgstr "无法搜索部分仓库列表。"
 #~ msgid "Source packages will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Source packages will be synchronized"
 msgstr "将同步源软件包"
@@ -9078,8 +9070,8 @@ msgstr "同步失败"
 #~ msgstr "Sync initiated for {name}"
 
 #: src/components/remote-form.tsx
-msgid "Sync installer"
-msgstr "同步安装程序"
+#~ msgid "Sync installer"
+#~ msgstr "同步安装程序"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Sync installer files"
@@ -9134,7 +9126,6 @@ msgstr "同步正在运行"
 msgid "Sync selected repositories"
 msgstr "同步所选仓库"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Sync sources"
 msgstr "同步源"
@@ -9183,8 +9174,8 @@ msgid "Sync this repository or upload packages to it."
 msgstr "同步此仓库或向其上传软件包。"
 
 #: src/components/remote-form.tsx
-msgid "Sync udebs"
-msgstr "同步 udeb"
+#~ msgid "Sync udebs"
+#~ msgstr "同步 udeb"
 
 #: src/components/sync-modal.tsx
 #~ msgid "Sync will only add missing content"
@@ -11270,17 +11261,14 @@ msgstr "是否在同步中包含预发布版本。"
 msgid "Whether to scan the new repository version for vulnerabilities after a sync."
 msgstr "同步后是否扫描新的仓库版本中的漏洞。"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of architectures to sync, for example \"amd64 arm64\". If none are supplied, all that are available will be synchronized."
 msgstr "以空格分隔的要同步的架构列表，例如 \"amd64 arm64\"。如果未提供，将同步所有可用的架构。"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of components to sync, for example \"main contrib\". If none are supplied, all that are available will be synchronized."
 msgstr "以空格分隔的要同步的组件列表，例如 \"main contrib\"。如果未提供，将同步所有可用的组件。"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of distributions (also known as suites) to sync, for example \"bookworm bookworm-updates\"."
 msgstr "以空格分隔的要同步的分发列表（也称为 suite），例如 \"bookworm bookworm-updates\"。"
