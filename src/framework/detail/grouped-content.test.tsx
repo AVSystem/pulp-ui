@@ -140,7 +140,7 @@ function renderList(
 const MANY: Thing[] = [
   thing(1, 'zeta', '1'),
   thing(2, 'alpha', '1'),
-  thing(3, 'alpha', '3'),
+  thing(3, 'alpha', '7'),
   thing(4, 'alpha', '2'),
   thing(5, 'mid', '9'),
 ];
@@ -165,7 +165,7 @@ describe(
       // the header, then one row per name
       expect(rows).toHaveLength(4);
       expect(within(rows[1] as HTMLElement).getByText('alpha')).toBeVisible();
-      expect(within(rows[1] as HTMLElement).getByText('3')).toBeVisible();
+      expect(within(rows[1] as HTMLElement).getByText('7')).toBeVisible();
       expect(within(rows[2] as HTMLElement).getByText('mid')).toBeVisible();
       expect(within(rows[3] as HTMLElement).getByText('zeta')).toBeVisible();
       expect(

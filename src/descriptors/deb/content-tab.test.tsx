@@ -728,7 +728,8 @@ describe(
         within(grid)
           .getAllByRole('columnheader')
           .map((header) => header.textContent?.trim())
-          .filter(Boolean),
+          // the first column holds the expansion buttons
+          .slice(1),
       ).toEqual([
         'Package',
         'Newest version',
@@ -741,7 +742,7 @@ describe(
         within(first)
           .getAllByRole('cell')
           .map((cell) => cell.textContent)
-          .filter(Boolean),
+          .slice(1),
       ).toEqual([NAME, '2:0.1', '4', '8', 'all, amd64']);
       expect(bodyRows(grid)).toHaveLength(2);
       expect(grid).toHaveAttribute('data-rows-loaded', 'true');

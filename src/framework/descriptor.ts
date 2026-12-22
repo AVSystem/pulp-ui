@@ -308,6 +308,34 @@ export interface SnippetDef {
   build: (input: SnippetInput) => string;
 }
 
+// One column of the row that stands for a group of units.
+export interface ContentGroupColumn {
+  id: string;
+  label: MessageDescriptor;
+}
+
+// How a list of one kind of content can be shown with its units grouped, one
+// row per group, each expanding to its own units. The server cannot group, so
+// the list reads every unit of the filtered list in bounded pages, cut to
+// `fields`, and groups them in the browser.
+export interface ContentGroupBy<Row extends { pulp_href: string }> {
+  // The fields of a unit the grouping reads, besides its address; the only
+  // ones the bulk read asks for.
+  fields: readonly string[];
+  // The group a unit belongs to. Groups are ordered by this text.
+  key: (row: Row) => string;
+  // The columns of a group's row, left to right.
+  columns: readonly ContentGroupColumn[];
+  // The cells of a group's row, by the id of the column, from the units read
+  // for the group.
+  summary: (rows: readonly Row[]) => Readonly<Record<string, ReactNode>>;
+  // What cuts a list to the units of one group, as the server takes it.
+  filterOf: (key: string) => Readonly<Record<string, string>>;
+  // The order of the units inside an expanded group; the order of the server
+  // when absent.
+  compare?: (first: Row, second: Row) => number;
+}
+
 // A kind of content a repository of the plugin holds, with what it takes to
 // list it: where it is read from, what is shown and what can be filtered. A
 // repository version's page lists each kind of content the version has through
@@ -339,6 +367,9 @@ export interface ContentTypeDef<
   // The type's own reads of the choices its select filters offer (see
   // ContentFilter), called as a hook on every render of a list of the type.
   useFilterChoices?: UseFilterChoices;
+  // How the type's units are shown grouped, when they can be. A list of the
+  // type then opens grouped and offers the plain list of units beside it.
+  groupBy?: ContentGroupBy<Row>;
   // What the Content tab says when it cannot list the type and when the latest
   // version holds none, in place of a plain wording.
   errorTitle?: MessageDescriptor;

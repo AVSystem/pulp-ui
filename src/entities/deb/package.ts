@@ -17,6 +17,7 @@ export const debPackage = makeContentEntity({
   object: 'package',
   schema: debPackageSchema,
   textFilters: [
+    'package',
     'package__contains',
     'version',
     'architecture',

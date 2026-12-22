@@ -555,9 +555,7 @@ describe(
 
     it('offers no release / component filter and ignores one in the address', async () => {
       const lab = serveDeb();
-      renderDeb(
-        '/deb/content?release_component=%2Fa%2F&version=1.2&view=flat',
-      );
+      renderDeb('/deb/content?release_component=%2Fa%2F&version=1.2&view=flat');
 
       const grid = await table();
       await within(grid).findByText('pkg-2');
