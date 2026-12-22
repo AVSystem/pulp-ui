@@ -8,12 +8,12 @@ import { PLUGIN_MANIFESTS, type PluginManifest } from 'src/framework/manifest';
 import { frameworkRoutes } from 'src/framework/routes';
 import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
 import {
+  corePublicationListHandler,
   distributionListHandler,
   listOf,
   pluginListHandler,
   pluginRepository,
   projectedBy,
-  publicationListHandler,
   readOf,
   taskListHandler,
   versionSummaryHandler,
@@ -198,7 +198,7 @@ function serveRepository(
       .handler,
     pluginListHandler('deb', 'remote', [], { pageSize: 1000 }).handler,
     distributionListHandler('deb', []).handler,
-    publicationListHandler('deb', []).handler,
+    corePublicationListHandler([]).handler,
     versionSummaryHandler({ patched: true, versions: [] }).handler,
     taskListHandler([]).handler,
     listOf(`${API}/roles/`, [], { pageSize: 1000 }).handler,

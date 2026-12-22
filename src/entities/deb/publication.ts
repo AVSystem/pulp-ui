@@ -1,5 +1,8 @@
 import {
-  getPublicationsDebAptListUrl,
+  getPublicationsListUrl,
+  publicationsList,
+} from '@pulp-ui/sdk/core/publications';
+import {
   publicationsDebAptCreate,
   publicationsDebAptDelete,
   publicationsDebAptList,
@@ -9,6 +12,7 @@ import {
   publicationsDebVerbatimCreate,
   publicationsDebVerbatimDelete,
   publicationsDebVerbatimList,
+  publicationsDebVerbatimRead,
 } from '@pulp-ui/sdk/deb/publications-verbatim';
 import { z } from 'zod';
 import { pageSchemaOf } from 'src/entities/plugin/model';
@@ -33,6 +37,9 @@ const VERBATIM = /\/publications\/deb\/verbatim\//;
 // through `..`, a query or a host cannot match.
 const APT_PUBLICATION_HREF =
   /^(?:\/[A-Za-z0-9_-]+)+\/api\/v3\/publications\/deb\/apt\/[A-Za-z0-9-]+\/$/;
+
+const VERBATIM_PUBLICATION_HREF =
+  /^(?:\/[A-Za-z0-9_-]+)+\/api\/v3\/publications\/deb\/verbatim\/[A-Za-z0-9-]+\/$/;
 
 export const isAptPublicationHref = (href: string): boolean =>
   APT_PUBLICATION_HREF.test(href);
@@ -68,6 +75,41 @@ export async function readAptPublication(
   );
 }
 
+// What one deb publication of either kind says, read by its address with only
+// the fields asked for. The address picks the endpoint; an address that is
+// neither an apt nor a verbatim publication's is refused before any request.
+export async function readPublication(
+  href: string,
+  fields: readonly string[],
+  options?: Options,
+): Promise<AptPublicationFacts> {
+  if (VERBATIM_PUBLICATION_HREF.test(href)) {
+    return parseResponse(
+      aptPublicationFactsSchema,
+      await publicationsDebVerbatimRead(href, { fields: [...fields] }, options),
+    );
+  }
+
+  return readAptPublication(href, fields, options);
+}
+
+// The kinds of publication a deb repository has.
+const DEB_PUBLICATION_TYPES: (
+  'deb.apt-publication' | 'deb.verbatim-publication'
+)[] = ['deb.apt-publication', 'deb.verbatim-publication'];
+
+type DebPublicationListParams = Parameters<typeof publicationsList>[0];
+
+// Both kinds are listed through the one endpoint that holds every publication,
+// narrowed to the two deb types: the order, the count and the paging are the
+// server's over both kinds at once, and a read of rows by address finds either.
+// The fields every screen reads are the ones both kinds have; an apt-only field
+// is absent from a verbatim row.
+const withDebTypes = (params?: DebPublicationListParams) => ({
+  ...params,
+  pulp_type__in: DEB_PUBLICATION_TYPES,
+});
+
 export const debPublication = makePublicationEntity({
   app: 'deb',
   schema: publicationSchema,
@@ -77,8 +119,8 @@ export const debPublication = makePublicationEntity({
       VERBATIM.test(href)
         ? publicationsDebVerbatimDelete(href, options)
         : publicationsDebAptDelete(href, options),
-    list: publicationsDebAptList,
-    listUrl: getPublicationsDebAptListUrl,
+    list: (params, options) => publicationsList(withDebTypes(params), options),
+    listUrl: (params) => getPublicationsListUrl(withDebTypes(params)),
   },
 });
 

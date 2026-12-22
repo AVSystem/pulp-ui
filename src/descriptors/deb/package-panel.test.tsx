@@ -6,13 +6,13 @@ import { isDebPackageHref } from 'src/entities/deb/package';
 import type { RepositoryBase } from 'src/entities/plugin/model';
 import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
 import {
+  corePublicationListHandler,
   distribution,
   distributionListHandler,
   listOf,
   pluginPublication,
   pluginRepository,
   projectedBy,
-  publicationListHandler,
   readOf,
 } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
@@ -590,7 +590,7 @@ describe(
             }),
           ),
         ).handler,
-        publicationListHandler('deb', published ? [publication] : []).handler,
+        corePublicationListHandler(published ? [publication] : []).handler,
         http.get(`*${APT_PUBLICATIONS}:id/`, ({ request }) => {
           const url = new URL(request.url);
           aptReads.push(new URLSearchParams(url.searchParams));

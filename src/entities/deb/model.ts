@@ -87,7 +87,10 @@ const debPackageDetailSchema = debPackageSchema.extend({
 const aptPublicationFactsSchema = z.looseObject({
   layout: z.string().nullish(),
   simple: z.boolean().nullish(),
+  structured: z.boolean().nullish(),
+  signing_service: z.string().nullish(),
   repository_version: pulpHrefSchema.nullish(),
+  pulp_href: pulpHrefSchema.nullish(),
 });
 
 // A release component of a repository version: the release (distribution) and

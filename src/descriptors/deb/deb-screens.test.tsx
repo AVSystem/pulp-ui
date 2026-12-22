@@ -9,6 +9,7 @@ import { frameworkRoutes } from 'src/framework/routes';
 import { SyncDialog } from 'src/framework/sync/sync-dialog';
 import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
 import {
+  corePublicationListHandler,
   distributionListHandler,
   inSetOf,
   listOf,
@@ -19,7 +20,6 @@ import {
   pluginRemote,
   pluginRepository,
   projectedBy,
-  publicationListHandler,
   role,
   roleAssignment,
   signingService,
@@ -114,7 +114,7 @@ function serveLab({
     lab.remotes.handler,
     lab.signingServices.handler,
     distributionListHandler('deb', distributions).handler,
-    publicationListHandler('deb', publications).handler,
+    corePublicationListHandler(publications).handler,
     versionSummaryHandler({ patched: true, versions: [] }).handler,
     taskListHandler([]).handler,
     listOf(`${API}/remotes/`, remotes, {
