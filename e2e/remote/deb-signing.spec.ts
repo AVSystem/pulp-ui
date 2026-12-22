@@ -267,6 +267,9 @@ test('without a service on the repository a publish records the service chosen i
     await panel.getByRole('tab', { name: tab, exact: true }).click();
     const block = panel.locator('[data-language]').first();
     await expect(block).toBeVisible();
+    // the suites and trust option are written once the publication has been
+    // read; until then the snippet holds placeholders
+    await expect(block).not.toContainText('<suite>', { timeout: 60_000 });
     return (await block.textContent()) ?? '';
   };
   const sources = await snippet('APT sources');
