@@ -161,6 +161,17 @@ test.describe('over an open dialog', () => {
       .click();
     await expect(mirror).not.toBeChecked();
 
+    // the screen polls for a running task of the repository every few seconds;
+    // a poll that landed after the session ended would be the refusal that
+    // opens the sign-in dialog before the sync request is made, so the polls
+    // are answered locally and the refusal is the sync request's own
+    await page.route(/\/pulp\/api\/v3\/tasks\//, (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({
+            json: { count: 0, next: null, previous: null, results: [] },
+          })
+        : route.continue(),
+    );
     expect(await endSessionBehindThePage(page)).toBe(204);
     const refused = page.waitForResponse(
       (response) =>
