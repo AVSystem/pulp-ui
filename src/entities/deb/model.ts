@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { remoteSchema, repositorySchema } from 'src/entities/plugin/model';
+import { pulpHrefSchema } from 'src/entities/href';
+import {
+  pageSchemaOf,
+  remoteSchema,
+  repositorySchema,
+} from 'src/entities/plugin/model';
 
 // A deb repository: the fields every repository has and the ones only this
 // plugin adds. As in every model, a field not named here is kept as it came.
@@ -35,9 +40,42 @@ const debPackageSchema = z.looseObject({
   architecture: z.string().nullish(),
 });
 
+// A release component of a repository version: the release (distribution) and
+// the component packages are published in. The version's packages are in them
+// through units of their own, so a package row never carries either.
+const releaseComponentSchema = z.looseObject({
+  pulp_href: pulpHrefSchema,
+  distribution: z.string(),
+  component: z.string(),
+});
+
+// An architecture a release of a version lists.
+const releaseArchitectureSchema = z.looseObject({
+  pulp_href: pulpHrefSchema,
+  distribution: z.string(),
+  architecture: z.string(),
+});
+
+// What a read of the packages answers when only their addresses are asked for.
+const packageHrefSchema = z.looseObject({ pulp_href: pulpHrefSchema });
+
+const releaseComponentPageSchema = pageSchemaOf(releaseComponentSchema);
+const releaseArchitecturePageSchema = pageSchemaOf(releaseArchitectureSchema);
+const packageHrefPageSchema = pageSchemaOf(packageHrefSchema);
+
 type DebRepository = z.infer<typeof debRepositorySchema>;
 type DebRemote = z.infer<typeof debRemoteSchema>;
 type DebPackage = z.infer<typeof debPackageSchema>;
+type ReleaseComponent = z.infer<typeof releaseComponentSchema>;
+type ReleaseArchitecture = z.infer<typeof releaseArchitectureSchema>;
 
-export { debPackageSchema, debRemoteSchema, debRepositorySchema };
+export {
+  debPackageSchema,
+  debRemoteSchema,
+  debRepositorySchema,
+  packageHrefPageSchema,
+  releaseArchitecturePageSchema,
+  releaseComponentPageSchema,
+};
 export type { DebPackage, DebRemote, DebRepository };
+export type { ReleaseArchitecture, ReleaseComponent };

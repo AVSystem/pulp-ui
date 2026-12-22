@@ -26,7 +26,11 @@ import type {
   RepositoryEntity,
 } from 'src/entities/plugin/repository';
 import type { Options } from 'src/entities/plugin/request';
-import type { ContentColumn, ContentFilter } from './detail/content-tab';
+import type {
+  ContentColumn,
+  ContentFilter,
+  UseRowExtras,
+} from './detail/content-tab';
 import type { FrameworkPlugin } from './manifest';
 import type { RepositoryTab } from './route-patterns';
 import type { ResolvedEntryPoint } from './snippets/entry-points';
@@ -327,6 +331,10 @@ export interface ContentTypeDef<
   // path of a file, the name and version of a package. The address of the unit
   // when the type names nothing.
   nameOf?: (row: Row) => string;
+  // The type's own reads about the rows of a page, which its columns show
+  // (see ContentList): where each unit sits in the version, for one. Called as
+  // a hook on every render of a list of the type.
+  useRowExtras?: UseRowExtras<Row>;
   // What the Content tab says when it cannot list the type and when the latest
   // version holds none, in place of a plain wording.
   errorTitle?: MessageDescriptor;

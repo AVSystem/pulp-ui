@@ -36,6 +36,10 @@ import {
   repositoryColumns,
 } from 'src/framework/repository-columns';
 import { SigningServiceName } from 'src/framework/signing/signing-service-name';
+import {
+  ReleaseComponentCell,
+  useReleaseComponentExtras,
+} from './release-component-column';
 import { debSnippets } from './snippets';
 
 // What a deb remote holds beyond what every remote has, read from the loose
@@ -331,12 +335,18 @@ const descriptor: PluginDescriptor<DebRepository> = {
           sortField: 'architecture',
           render: ({ architecture }) => architecture || '---',
         },
+        {
+          id: 'release-component',
+          label: msg`Release / component`,
+          render: (_row, extra) => <ReleaseComponentCell extra={extra} />,
+        },
       ],
       filters: [
         { param: 'package__contains', label: msg`Package name` },
         { param: 'architecture', label: msg`Architecture` },
       ],
       defaultSort: 'package',
+      useRowExtras: useReleaseComponentExtras,
       nameOf: ({ package: name, version, architecture }) =>
         `${name} ${version} ${architecture || ''}`.trim(),
       errorTitle: msg`Packages could not be displayed.`,

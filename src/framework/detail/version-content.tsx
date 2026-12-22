@@ -102,6 +102,7 @@ function listConfig(type: ContentTypeDef): ContentListConfig<{
     emptyDescription: msg`There is no content of this kind to show.`,
     defaultPageSize: 20,
     defaultSort: type.defaultSort,
+    useRowExtras: type.useRowExtras,
   };
 }
 
