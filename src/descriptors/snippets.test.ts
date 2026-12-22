@@ -68,7 +68,11 @@ const python = (over: Partial<SnippetInput> = {}) =>
 
 describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
   it('offers the sources entry and the pulp command line of a public distribution, and nothing for credentials or a key', () => {
-    expect(ids(debSnippets, deb())).toEqual(['sources', 'pulp-cli']);
+    expect(ids(debSnippets, deb())).toEqual([
+      'sources',
+      'apt-line',
+      'pulp-cli',
+    ]);
   });
 
   it('writes a DEB822 sources entry with the suite and component left to fill in', () => {
@@ -110,6 +114,7 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
 
     expect(ids(debSnippets, input)).toEqual([
       'sources',
+      'apt-line',
       'signing-key',
       'pulp-cli',
     ]);
@@ -124,7 +129,12 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
   it('adds an apt auth.conf entry with the placeholders for a guarded distribution, and never puts them in the sources entry', () => {
     const input = deb({ guarded: true });
 
-    expect(ids(debSnippets, input)).toEqual(['sources', 'auth', 'pulp-cli']);
+    expect(ids(debSnippets, input)).toEqual([
+      'sources',
+      'apt-line',
+      'auth',
+      'pulp-cli',
+    ]);
     expect(find(debSnippets, 'auth').build(input)).toBe(
       [
         '# /etc/apt/auth.conf.d/cust-1.conf',
@@ -264,7 +274,9 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
       expect(
         lines.findIndex((line) => /^# .*unsigned/.test(line)),
       ).toBeLessThan(lines.indexOf('Trusted: yes'));
-      expect(oneLine.findIndex((line) => /^# .*unsigned/.test(line))).toBe(0);
+      expect(
+        oneLine.findIndex((line) => /^# .*unsigned/.test(line)),
+      ).toBeLessThan(oneLine.findIndex((line) => line.startsWith('deb ')));
       expect(oneLine.find((line) => line.startsWith('deb '))).toBe(
         `deb [trusted=yes] ${DEB_URL} stable main`,
       );

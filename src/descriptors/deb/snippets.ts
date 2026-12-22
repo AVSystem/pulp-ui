@@ -38,6 +38,31 @@ const entrySuite = ({ entry }: SnippetInput): string =>
 const entryComponents = ({ entry }: SnippetInput): string[] =>
   entry?.components?.length ? entry.components.map(iniValue) : ['<component>'];
 
+// Whether the repository is signed: what the served publication says when it
+// says, else whether the deployment names a key. Null when neither tells.
+const signedOf = (input: SnippetInput): boolean | null => {
+  const signed = factsOf(input)?.signed;
+
+  return signed === true || signed === false
+    ? signed
+    : input.entry?.signingKey
+      ? true
+      : null;
+};
+
+// The line that ends the key heredoc; a key holding it is never written.
+const KEY_TERMINATOR = 'PULP_UI_KEY_END';
+
+// Said when the read of the facts failed.
+const FACTS_FAILED_NOTE =
+  '# The suites and components of the publication could not be read, so they are left for you to fill in.';
+
+// Said before every trusted form: what `trusted=yes` gives up.
+const UNSIGNED_NOTE = [
+  '# This repository is unsigned: apt cannot check that packages come from it.',
+  '# Trusted: yes turns that check off for it, so use it only on a network you trust.',
+];
+
 interface Stanza {
   suites: string[];
   components: string[];
@@ -89,32 +114,72 @@ export const debSnippets: SnippetDef[] = [
     build: (input) =>
       [
         `# /etc/apt/sources.list.d/${stemOf(input)}.sources`,
-        ...(input.factsFailed
-          ? [
-              '# The suites and components of the publication could not be read, so they are left for you to fill in.',
-            ]
-          : []),
+        ...(input.factsFailed ? [FACTS_FAILED_NOTE] : []),
+        ...(signedOf(input) === false ? UNSIGNED_NOTE : []),
         ...stanzasOf(input).flatMap(({ suites, components }, position) => [
           ...(position > 0 ? [''] : []),
           'Types: deb',
           `URIs: ${urlValue(readUrl(input))}`,
           `Suites: ${suites.join(' ')}`,
           `Components: ${components.join(' ')}`,
-          ...(input.entry?.signingKey
+          ...(signedOf(input) === true
             ? [`Signed-By: ${keyringOf(input)}`]
-            : []),
+            : signedOf(input) === false
+              ? ['Trusted: yes']
+              : []),
         ]),
       ].join('\n'),
   },
-  // The key that signs the repository is published at the address the
-  // deployment names.
+  // The same sources as one line each, for a client that reads sources.list.
+  {
+    id: 'apt-line',
+    label: msg`APT source line`,
+    language: 'text',
+    build: (input) => {
+      const signed = signedOf(input);
+      const options =
+        signed === true
+          ? `[signed-by=${keyringOf(input)}] `
+          : signed === false
+            ? '[trusted=yes] '
+            : '';
+
+      return [
+        `# /etc/apt/sources.list.d/${stemOf(input)}.list`,
+        ...(input.factsFailed ? [FACTS_FAILED_NOTE] : []),
+        ...(signed === false ? UNSIGNED_NOTE : []),
+        ...stanzasOf(input).flatMap(({ suites, components }) =>
+          suites.map(
+            (suite) =>
+              `deb ${options}${urlValue(readUrl(input))} ${suite} ${components.join(' ')}`,
+          ),
+        ),
+      ].join('\n');
+    },
+  },
+  // The key that signs the repository: fetched from the address the deployment
+  // names, else written from the public key of the signing service when the
+  // reader may read it, else fetched from an address the reader fills in.
   {
     id: 'signing-key',
     label: msg`Signing key`,
     language: 'shell',
-    when: ({ entry }) => Boolean(entry?.signingKey),
-    build: (input) =>
-      `sudo curl -fsSL --create-dirs -o ${shellQuote(keyringOf(input))} ${shellQuote(input.entry?.signingKey ?? '')}`,
+    when: (input) => signedOf(input) === true,
+    build: (input) => {
+      const keyring = shellQuote(keyringOf(input));
+      const key = input.entry?.signingKey
+        ? null
+        : (factsOf(input)?.keyText ?? null);
+
+      return key === null
+        ? `sudo curl -fsSL --create-dirs -o ${keyring} ${shellQuote(input.entry?.signingKey ?? '<signing-key-url>')}`
+        : [
+            `sudo mkdir -p ${shellQuote('/etc/apt/keyrings')}`,
+            `sudo tee ${keyring} > /dev/null <<'${KEY_TERMINATOR}'`,
+            key,
+            KEY_TERMINATOR,
+          ].join('\n');
+    },
   },
   // apt reads credentials for a host and path from auth.conf.d, never from the
   // sources entry.

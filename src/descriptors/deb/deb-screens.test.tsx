@@ -117,6 +117,14 @@ function serveLab({
     distributionListHandler('deb', distributions).handler,
     corePublicationListHandler(publications).handler,
     coreRepositoryListHandler(repositories).handler,
+    http.get(`*${API}/repositories/deb/apt/:id/`, ({ request }) => {
+      const { pathname } = new URL(request.url);
+      const row = repositories.find(({ pulp_href }) => pulp_href === pathname);
+
+      return row
+        ? HttpResponse.json({ ...row, signing_service: null })
+        : new HttpResponse(null, { status: 404 });
+    }),
     http.get(`*${API}/publications/deb/apt/:id/`, ({ request }) => {
       const { pathname } = new URL(request.url);
       const row = publications.find(({ pulp_href }) => pulp_href === pathname);

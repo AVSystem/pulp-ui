@@ -1,7 +1,9 @@
+import { SigningServiceClient } from 'src/entities/core/signing-service/client';
 import {
   isVerbatimPublicationHref,
   readPublication,
 } from 'src/entities/deb/publication';
+import { readRepositorySigning } from 'src/entities/deb/repository';
 import {
   releaseComponentsOfVersion,
   releaseFileDistributionsOfVersion,
@@ -62,6 +64,46 @@ async function structuredSuites(
   return Array.from(byRelease, ([name, components]) => ({ name, components }));
 }
 
+// Whether the publication is signed, and the key that checks it. The
+// publication signs with the service it names, else with the one of its
+// repository, else with a service of one release; with none of them it is
+// unsigned. When the repository cannot be read nothing is said either way, and
+// a key that cannot be read is left out: both only take away what the snippet
+// could have written.
+async function signingOf(
+  publication: { signing_service?: string | null },
+  repository: string | null,
+  options?: { signal?: AbortSignal },
+): Promise<Pick<AptFacts, 'signed' | 'keyText'>> {
+  let services: string[] = [];
+
+  if (publication.signing_service) {
+    services = [publication.signing_service];
+  } else if (repository) {
+    try {
+      services = await readRepositorySigning(repository, options);
+    } catch {
+      return { signed: null, keyText: null };
+    }
+  } else {
+    return { signed: null, keyText: null };
+  }
+  if (services.length === 0) {
+    return { signed: false, keyText: null };
+  }
+  try {
+    return {
+      signed: true,
+      keyText: await SigningServiceClient.publicKeyOf(
+        services[0] as string,
+        options,
+      ),
+    };
+  } catch {
+    return { signed: true, keyText: null };
+  }
+}
+
 // Reads what the publication that is served publishes: its suites and
 // components. A failed read is thrown.
 export async function aptFacts(
@@ -110,5 +152,9 @@ export async function aptFacts(
     suites.push({ name: SIMPLE_SUITE, components: [SIMPLE_COMPONENT] });
   }
 
-  return { suites, signed: null, keyText: null, dropped: 0 };
+  return {
+    suites,
+    ...(await signingOf(publication, served.repository, options)),
+    dropped: 0,
+  };
 }
