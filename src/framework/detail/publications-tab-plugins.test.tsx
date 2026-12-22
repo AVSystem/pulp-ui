@@ -30,6 +30,20 @@ const manifestOf = (plugin: string): PluginManifest => ({
   onFramework: true,
 });
 
+// What the cross-plugin publication list answers for an apt publication: the
+// address, the repository, the version and the creation time. The options of
+// the publication are only in the apt read.
+const crossPluginRow = <T extends Record<string, unknown>>(row: T) => {
+  const {
+    simple: _simple,
+    structured: _structured,
+    signing_service: _signingService,
+    ...rest
+  } = row;
+
+  return rest;
+};
+
 function Routed({ plugin }: { plugin: string }) {
   const { pathname } = useLocation();
 
@@ -89,7 +103,7 @@ describe(
       };
       server.use(
         pluginListHandler('deb', 'repository', [repository]).handler,
-        corePublicationListHandler([apt, verbatim]).handler,
+        corePublicationListHandler([crossPluginRow(apt), verbatim]).handler,
         publicationListHandler('deb', [apt]).handler,
         distributionListHandler('deb', []).handler,
         listOf(`${API}/roles/`, [], { pageSize: 1000 }).handler,
@@ -137,7 +151,9 @@ describe(
       ) {
         server.use(
           pluginListHandler('deb', 'repository', [repository]).handler,
-          corePublicationListHandler(publications as never).handler,
+          corePublicationListHandler(
+            publications.map((row) => crossPluginRow(row)) as never,
+          ).handler,
           publicationListHandler('deb', apt).handler,
           distributionListHandler('deb', []).handler,
           listOf(`${API}/roles/`, [], { pageSize: 1000 }).handler,
