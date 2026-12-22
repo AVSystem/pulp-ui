@@ -72,15 +72,19 @@ interface Row {
   package: string;
   version: string;
   architecture: string;
+  sha256: string;
   // a field the tab never asks for
   description: string;
 }
+
+const sha = (n: number) => `${String(n).padStart(2, '0')}ab`.repeat(16);
 
 const row = (n: number, overrides: Partial<Row> = {}): Row => ({
   pulp_href: `${PACKAGES}00000000-0000-4000-8000-${String(n).padStart(12, '0')}/`,
   package: `pkg-${String(n).padStart(3, '0')}`,
   version: `1.0-${n}`,
   architecture: 'amd64',
+  sha256: sha(n),
   description: 'a long description the tab does not read',
   ...overrides,
 });
@@ -111,7 +115,10 @@ function servePackages(
         (query.get('package__contains') === null ||
           each.package.includes(query.get('package__contains') as string)) &&
         (query.get('architecture') === null ||
-          each.architecture === query.get('architecture'))
+          each.architecture === query.get('architecture')) &&
+        (query.get('version') === null ||
+          each.version === query.get('version')) &&
+        (query.get('sha256') === null || each.sha256 === query.get('sha256'))
       );
     },
     projected: projectedBy,
@@ -135,6 +142,25 @@ function serveReleaseComponents(rows: ReleaseComponentRow[], version: string) {
     matching: (_each, query) => query.get('repository_version') === version,
     projected: projectedBy,
   });
+}
+
+const RELEASE_ARCHITECTURES = `${API}/content/deb/release_architectures/`;
+
+// The release architectures of a version.
+function serveReleaseArchitectures(architectures: string[], version: string) {
+  return listOf(
+    RELEASE_ARCHITECTURES,
+    architectures.map((architecture, n) => ({
+      pulp_href: `${RELEASE_ARCHITECTURES}00000000-0000-4000-8000-${String(n + 1).padStart(12, '0')}/`,
+      distribution: 'stable',
+      architecture,
+    })),
+    {
+      pageSize: 1000,
+      matching: (_each, query) => query.get('repository_version') === version,
+      projected: projectedBy,
+    },
+  );
 }
 
 // Every request the deb content endpoints answer, as path and query.
@@ -166,6 +192,8 @@ function serveRepository(
     taskListHandler([]).handler,
     listOf(`${API}/roles/`, [], { pageSize: 1000 }).handler,
     serveReleaseComponents([], repository.latest_version_href as string)
+      .handler,
+    serveReleaseArchitectures([], repository.latest_version_href as string)
       .handler,
   );
   return repository;
@@ -203,6 +231,7 @@ describe(
         'Version',
         'Architecture',
         'Release / component',
+        'SHA256',
         'Labels',
       ]);
       const cells = (index: number) =>
@@ -220,6 +249,7 @@ describe(
         '1.0-1',
         'amd64',
         expect.stringMatching(/^None/),
+        sha(1).slice(0, 12),
         'None',
       ]);
       expect(cells(1).slice(0, 3)).toEqual(['pkg-002', '1.0-2', 'all']);
@@ -238,6 +268,7 @@ describe(
         'package',
         'pulp_href',
         'pulp_labels',
+        'sha256',
         'version',
       ]);
     });
@@ -312,7 +343,12 @@ describe(
         }
 
         // the page, the release components and one read per release component
-        expect(seen).toHaveLength(4);
+        // (the release architectures are read once for the filter)
+        const structure = seen.filter(
+          (path) => !path.includes('/release_architectures/'),
+        );
+        expect(structure).toHaveLength(4);
+        expect(seen).toHaveLength(5);
         expect(
           seen.filter((path) => /packages\/[0-9a-f-]{36}\//.test(path)),
         ).toEqual([]);
@@ -378,7 +414,9 @@ describe(
         expect(
           lab.queries.filter((each) => each.has('release_component')),
         ).toEqual([]);
-        expect(seen).toHaveLength(2);
+        expect(
+          seen.filter((path) => !path.includes('/release_architectures/')),
+        ).toHaveLength(2);
       });
 
       it('says Not loaded when the release components cannot be read, and the rest of the row still shows', async () => {
@@ -425,6 +463,169 @@ describe(
       const query = lab.queries.at(-1) as URLSearchParams;
       expect(query.get('package__contains')).toBe('bash');
       expect(query.get('architecture')).toBe('all');
+    });
+
+    describe('the filters and the SHA256 column', () => {
+      const STABLE = releaseComponentHref(1);
+      const TESTING = releaseComponentHref(2);
+
+      // The version's structure: two release components and the release
+      // architectures given.
+      function serveFilterLab(rows: Row[], architectures: string[] = []) {
+        const repository = serveRepository();
+        const version = repository.latest_version_href as string;
+        const lab = servePackages(rows, version, {
+          [STABLE]: rows.map(({ pulp_href }) => pulp_href),
+        });
+        server.use(
+          lab.handler,
+          serveReleaseComponents(
+            [
+              { pulp_href: STABLE, distribution: 'stable', component: 'main' },
+              {
+                pulp_href: TESTING,
+                distribution: 'testing',
+                component: 'main',
+              },
+            ],
+            version,
+          ).handler,
+          serveReleaseArchitectures(architectures, version).handler,
+        );
+        return { version, lab };
+      }
+
+      const pageRead = (lab: ReturnType<typeof servePackages>) =>
+        lab.queries
+          .filter((each) => !each.has('release_component'))
+          .at(-1) as URLSearchParams;
+
+      async function chooseFilter(
+        user: ReturnType<typeof render>['user'],
+        title: string,
+      ) {
+        const bar = document.querySelector('[data-cy="compound_filter"]');
+        await user.click(
+          within(bar as HTMLElement).getAllByRole('button')[0] as HTMLElement,
+        );
+        await user.click(await screen.findByRole('menuitem', { name: title }));
+      }
+
+      it('sends the version, the SHA256 and the package name each under the parameter the server takes', async () => {
+        const rows = [
+          row(1, { package: 'bash', version: '1.10' }),
+          row(2, { package: 'bash', version: '1.9' }),
+        ];
+        const { lab } = serveFilterLab(rows);
+        render(
+          `/deb/repositories/baseos/content?package__contains=ba&version=1.10&sha256=${sha(1)}`,
+        );
+
+        const grid = await table();
+        await within(grid).findByText('1.10');
+
+        expect(bodyRows(grid)).toHaveLength(1);
+        const query = pageRead(lab);
+        expect(query.get('package__contains')).toBe('ba');
+        expect(query.get('version')).toBe('1.10');
+        expect(query.get('sha256')).toBe(sha(1));
+      });
+
+      it('offers the release components of the version as a choice, keeps the release component in the address and sends it with the version', async () => {
+        const { version, lab } = serveFilterLab([row(1), row(2)]);
+        const { user } = render('/deb/repositories/baseos/content');
+        await within(await table()).findByText('pkg-001');
+
+        await chooseFilter(user, 'Release / component');
+        await user.click(
+          await screen.findByRole('button', { name: 'Release / component' }),
+        );
+        expect(
+          screen
+            .getAllByRole('option')
+            .map(({ textContent }) => textContent?.trim()),
+        ).toEqual(['stable / main', 'testing / main']);
+        await user.click(screen.getByRole('option', { name: 'stable / main' }));
+
+        await waitFor(() =>
+          expect(screen.getByTestId('location')).toHaveTextContent(
+            `release_component=${encodeURIComponent(STABLE)}`,
+          ),
+        );
+        // the address names the release component only, never the version
+        expect(screen.getByTestId('location').textContent).not.toContain(
+          encodeURIComponent(version),
+        );
+        await waitFor(() =>
+          expect(pageRead(lab).get('release_component')).toBe(
+            `${STABLE},${version}`,
+          ),
+        );
+        // the applied filter names the choice
+        expect(await screen.findByText('stable / main')).toBeVisible();
+      });
+
+      it('sends the release component of the address with the version of the tab', async () => {
+        const { version, lab } = serveFilterLab([row(1)]);
+        render(
+          `/deb/repositories/baseos/content?release_component=${encodeURIComponent(STABLE)}`,
+        );
+
+        await within(await table()).findByText('pkg-001');
+
+        expect(pageRead(lab).get('release_component')).toBe(
+          `${STABLE},${version}`,
+        );
+      });
+
+      it('offers the release architectures of the version as a choice of architecture', async () => {
+        serveFilterLab([row(1)], ['amd64', 'all', 'amd64']);
+        const { user } = render('/deb/repositories/baseos/content');
+        await within(await table()).findByText('pkg-001');
+
+        await chooseFilter(user, 'Architecture');
+        await user.click(
+          await screen.findByRole('button', { name: 'Architecture' }),
+        );
+
+        expect(
+          screen
+            .getAllByRole('option')
+            .map(({ textContent }) => textContent?.trim()),
+        ).toEqual(['all', 'amd64']);
+      });
+
+      it('takes the architecture as text when the version has no release architectures', async () => {
+        serveFilterLab([row(1)], []);
+        const { user } = render('/deb/repositories/baseos/content');
+        await within(await table()).findByText('pkg-001');
+
+        await chooseFilter(user, 'Architecture');
+
+        expect(
+          screen.getByRole('textbox', { name: 'architecture' }),
+        ).toBeVisible();
+      });
+
+      it('shows the first 12 characters of the SHA256 and copies the whole value', async () => {
+        serveFilterLab([row(1)]);
+        const { user } = render('/deb/repositories/baseos/content');
+        const grid = await table();
+        await within(grid).findByText('pkg-001');
+
+        const cell = within(bodyRows(grid)[0] as HTMLElement).getAllByRole(
+          'cell',
+        )[5] as HTMLElement;
+        expect(cell).toHaveTextContent(sha(1).slice(0, 12));
+        expect(cell).not.toHaveTextContent(sha(1));
+
+        await user.click(
+          within(cell).getByRole('button', {
+            name: 'Copy the SHA256 checksum',
+          }),
+        );
+        await expect(navigator.clipboard.readText()).resolves.toBe(sha(1));
+      });
     });
 
     it('says there are no packages in the latest version when the list is empty', async () => {

@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { useLocation, useRoutes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -458,6 +459,139 @@ describe(
       expect(
         screen.getByRole('button', { name: 'Packages', pressed: true }),
       ).toBeVisible();
+    });
+  },
+);
+
+const DEB_PACKAGES = `${API}/content/deb/packages/`;
+
+const DEB: PluginManifest = {
+  ...(PLUGIN_MANIFESTS.find(
+    ({ plugin }) => plugin === 'deb',
+  ) as PluginManifest),
+  onFramework: true,
+};
+
+function RoutedDeb() {
+  return (
+    <>
+      <Where />
+      {useRoutes(guardRoutes(frameworkRoutes([DEB])))}
+    </>
+  );
+}
+
+describe(
+  'Integration: the global content list of deb',
+  { tags: ['integration'] },
+  () => {
+    const debRow = (n: number) => ({
+      pulp_href: `${DEB_PACKAGES}00000000-0000-4000-8000-${String(n).padStart(12, '0')}/`,
+      package: `pkg-${n}`,
+      version: `1.${n}`,
+      architecture: 'amd64',
+      sha256: `${String(n).padStart(2, '0')}cd`.repeat(16),
+    });
+
+    function renderDeb(route: string) {
+      return renderWithProviders(
+        <AppContextProvider>
+          <PermissionsKnown>
+            <RoutedDeb />
+          </PermissionsKnown>
+        </AppContextProvider>,
+        { route },
+      );
+    }
+
+    function serveDeb() {
+      const lab = listOf(DEB_PACKAGES, [debRow(1), debRow(2)], {
+        pageSize: 1000,
+        matching: (each, query) =>
+          (query.get('sha256') === null ||
+            each.sha256 === query.get('sha256')) &&
+          (query.get('version') === null ||
+            each.version === query.get('version')),
+        projected: projectedBy,
+      });
+      server.use(lab.handler);
+      return lab;
+    }
+
+    it('has the columns of a repository version and says in the release / component column that it is shown in a repository', async () => {
+      const lab = serveDeb();
+      const requests = recordRequests();
+      renderDeb('/deb/content');
+
+      const grid = await table();
+      await within(grid).findByText('pkg-1');
+
+      expect(
+        within(grid)
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent?.trim()),
+      ).toEqual([
+        'Package',
+        'Version',
+        'Architecture',
+        'Release / component',
+        'SHA256',
+        'Labels',
+      ]);
+      const cells = within(bodyRows(grid)[0] as HTMLElement).getAllByRole(
+        'cell',
+      );
+      expect(cells[3]).toHaveTextContent("Shown in a repository's Content tab");
+      // no version, so nothing is read about release components
+      expect(
+        requests
+          .own()
+          .filter((path) => /release_(components|architectures)/.test(path)),
+      ).toEqual([]);
+      expect(lab.queries).toHaveLength(1);
+      expect(lab.queries[0]?.has('repository_version')).toBe(false);
+      requests.stop();
+    });
+
+    it('offers no release / component filter and ignores one in the address', async () => {
+      const lab = serveDeb();
+      renderDeb('/deb/content?release_component=%2Fa%2F&version=1.2');
+
+      const grid = await table();
+      await within(grid).findByText('pkg-2');
+
+      const query = lab.queries.at(-1) as URLSearchParams;
+      expect(query.get('version')).toBe('1.2');
+      expect(query.has('release_component')).toBe(false);
+      // the filters of the bar, by the title of the one chosen
+      const bar = document.querySelector('[data-cy="compound_filter"]');
+      await userEvent.click(
+        within(bar as HTMLElement).getAllByRole('button')[0] as HTMLElement,
+      );
+      const names = (await screen.findAllByRole('menuitem')).map(
+        ({ textContent }) => textContent?.trim(),
+      );
+      expect(names).toEqual([
+        'Package name',
+        'Version',
+        'Architecture',
+        'SHA256',
+        'Labels',
+      ]);
+    });
+
+    it('filters by the SHA256 without a version', async () => {
+      const lab = serveDeb();
+      const checksum = debRow(2).sha256;
+      renderDeb(`/deb/content?sha256=${checksum}`);
+
+      const grid = await table();
+      await within(grid).findByText('pkg-2');
+
+      expect(bodyRows(grid)).toHaveLength(1);
+      expect((lab.queries.at(-1) as URLSearchParams).get('sha256')).toBe(
+        checksum,
+      );
     });
   },
 );

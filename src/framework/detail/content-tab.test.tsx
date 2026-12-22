@@ -6,7 +6,10 @@ import { useLocation, useRoutes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AppContextProvider } from 'src/app-context';
 import { guardRoutes } from 'src/app-routes';
-import type { ContentEntity } from 'src/entities/plugin/content';
+import type {
+  ContentEntity,
+  ContentListParams,
+} from 'src/entities/plugin/content';
 import { resetSessionEvents } from 'src/session/session-events';
 import { type IIntervals, trackIntervals } from 'src/test-utils/intervals';
 import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
@@ -710,15 +713,20 @@ const LIST_ROWS: ListRow[] = [
   { pulp_href: '/pulp/api/v3/content/x/y/2/', name: 'two' },
 ];
 
-// An entity that answers the rows it holds, and records what it was asked.
-function stubEntity(rows: ListRow[]) {
-  const asked: object[] = [];
+// An entity that answers the rows it holds, or what `answer` makes of the
+// request, and records what it was asked.
+function stubEntity(
+  rows: ListRow[],
+  answer: (params: ContentListParams) => Promise<ListRow[]> = async () => rows,
+) {
+  const asked: ContentListParams[] = [];
   const entity: ContentEntity<ListRow> = {
     app: 'x',
     object: 'y',
     list: async (params) => {
       asked.push(params);
-      return { count: rows.length, next: null, previous: null, results: rows };
+      const results = await answer(params);
+      return { count: results.length, next: null, previous: null, results };
     },
     urlOf: () => '/stub',
   };
@@ -836,6 +844,170 @@ describe(
       expect(grid).toHaveAttribute('data-rows-loaded', 'true');
       expect(grid).toHaveAttribute('data-columns-loaded', 'true');
       expect(within(grid).getAllByText('ready')).toHaveLength(2);
+    });
+  },
+);
+
+describe(
+  'Integration: the filters of a content list',
+  { tags: ['integration'] },
+  () => {
+    const CHOICES = [
+      { id: '/g/1/', title: 'stable / main' },
+      { id: '/g/2/', title: 'testing / main' },
+    ];
+
+    function listConfig(
+      entity: ContentEntity<ListRow>,
+      extra: Partial<ContentListConfig<ListRow>> = {},
+    ): ContentListConfig<ListRow> {
+      return {
+        entity,
+        fields: ['pulp_href', 'name'],
+        columns: [{ id: 'name', label: msg`Name`, render: ({ name }) => name }],
+        filters: [
+          { param: 'name', label: msg`Name` },
+          {
+            param: 'group',
+            label: msg`Group`,
+            kind: 'select',
+            needsVersion: true,
+            toRequest: (value, version) => `${value},${version}`,
+          },
+        ],
+        title: msg`Things`,
+        errorTitle: msg`Things could not be displayed.`,
+        emptyTitle: msg`No things`,
+        emptyDescription: msg`There are none.`,
+        defaultPageSize: 20,
+        defaultSort: 'name',
+        ...extra,
+      };
+    }
+
+    function renderList(
+      config: ContentListConfig<ListRow>,
+      { unscoped = false, search = '' } = {},
+    ) {
+      const Host = () => {
+        const [address, setAddress] = useState(search);
+        return (
+          <>
+            <p data-testid='address'>{address}</p>
+            <ContentList
+              config={config}
+              version={unscoped ? undefined : '/v/1/'}
+              unscoped={unscoped}
+              address={{ search: address, onChange: setAddress }}
+            />
+          </>
+        );
+      };
+      return renderWithProviders(<Host />, { signedIn: true });
+    }
+
+    async function chooseFilter(
+      user: ReturnType<typeof renderList>['user'],
+      title: string,
+    ) {
+      const bar = document.querySelector('[data-cy="compound_filter"]');
+      await user.click(
+        within(bar as HTMLElement).getAllByRole('button')[0] as HTMLElement,
+      );
+      await user.click(await screen.findByRole('menuitem', { name: title }));
+    }
+
+    it('offers the choices of a select filter, keeps the chosen value in the address and sends what the filter makes of it for the version', async () => {
+      const { entity, asked } = stubEntity(LIST_ROWS);
+      const { user } = renderList(
+        listConfig(entity, { useFilterChoices: () => ({ group: CHOICES }) }),
+      );
+      await screen.findByRole('grid', { name: 'Things' });
+
+      await chooseFilter(user, 'Group');
+      await user.click(screen.getByRole('button', { name: 'Group' }));
+      expect(
+        screen
+          .getAllByRole('option')
+          .map(({ textContent }) => textContent?.trim()),
+      ).toEqual(['stable / main', 'testing / main']);
+      await user.click(screen.getByRole('option', { name: 'stable / main' }));
+
+      expect(screen.getByTestId('address')).toHaveTextContent(
+        '?group=%2Fg%2F1%2F',
+      );
+      await waitFor(() => expect(asked.at(-1)?.group).toBe('/g/1/,/v/1/'));
+      // the applied filter names the choice, not its value
+      expect(await screen.findByText('stable / main')).toBeVisible();
+    });
+
+    it('takes text for a select filter that has no choices to offer', async () => {
+      const { entity } = stubEntity(LIST_ROWS);
+      const { user } = renderList(
+        listConfig(entity, { useFilterChoices: () => ({ group: undefined }) }),
+      );
+      await screen.findByRole('grid', { name: 'Things' });
+
+      await chooseFilter(user, 'Group');
+
+      expect(screen.getByRole('textbox', { name: 'group' })).toBeVisible();
+    });
+
+    it('sends what the filter makes of a value that the address holds', async () => {
+      const { entity, asked } = stubEntity(LIST_ROWS);
+      renderList(listConfig(entity), { search: '?group=%2Fg%2F2%2F' });
+
+      await screen.findByRole('grid', { name: 'Things' });
+
+      expect(asked.at(-1)?.group).toBe('/g/2/,/v/1/');
+    });
+
+    it('has no filter about the version in a list that is not cut to one, and ignores it in the address', async () => {
+      const { entity, asked } = stubEntity(LIST_ROWS);
+      renderList(listConfig(entity), {
+        unscoped: true,
+        search: '?group=%2Fg%2F2%2F&name=on',
+      });
+
+      await screen.findByRole('grid', { name: 'Things' });
+
+      expect(asked.at(-1)?.name).toBe('on');
+      expect(asked.at(-1)?.group).toBeUndefined();
+      // with one filter left there is nothing to choose between
+      expect(screen.getByRole('textbox', { name: 'name' })).toBeVisible();
+      expect(screen.queryByRole('button', { name: /Group/ })).toBeNull();
+    });
+
+    it('never shows the answer to an earlier filter while the read of a changed filter is pending', async () => {
+      const release: (() => void)[] = [];
+      const { entity } = stubEntity(LIST_ROWS, (params) =>
+        params.name
+          ? new Promise<ListRow[]>((resolve) => {
+              release.push(() =>
+                resolve([{ pulp_href: '/pulp/api/v3/x/3/', name: 'three' }]),
+              );
+            })
+          : Promise.resolve(LIST_ROWS),
+      );
+      const { user } = renderList(
+        listConfig(entity, {
+          filters: [{ param: 'name', label: msg`Name` }],
+        }),
+      );
+      const grid = await screen.findByRole('grid', { name: 'Things' });
+      expect(within(grid).getByText('one')).toBeVisible();
+
+      await user.type(screen.getByRole('textbox', { name: 'name' }), 'th');
+      await user.keyboard('{Enter}');
+
+      await waitFor(() => expect(release).toHaveLength(1));
+      expect(screen.queryByText('one')).toBeNull();
+      expect(screen.queryByText('three')).toBeNull();
+
+      act(() => release[0]());
+
+      expect(await screen.findByText('three')).toBeVisible();
+      expect(screen.queryByText('one')).toBeNull();
     });
   },
 );
