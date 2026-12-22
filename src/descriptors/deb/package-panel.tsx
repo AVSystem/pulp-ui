@@ -29,6 +29,13 @@ import {
   requestErrorDescription,
   requestErrorStatus,
 } from 'src/utilities/request-error';
+import {
+  type DistributionServing,
+  type PackageServing,
+  type ServingScope,
+  UNSCOPED,
+  usePackageServing,
+} from './package-serving';
 
 // The side panel of one deb package: what the package itself carries, read
 // once by its address, in the order of a control file.
@@ -40,6 +47,9 @@ interface PanelContext {
   href: string;
   version: string | null | undefined;
   section: ContentDetailProps['section'];
+  // Where the distributions that serve the repository the panel was opened from
+  // publish the package.
+  serving: PackageServing;
 }
 
 // One row of the panel. A row whose value is empty, or that says it is not
@@ -143,6 +153,86 @@ const ReleaseComponentsValue = ({ href, version }: PanelContext) => {
   );
 };
 
+// Every path under which the distributions publish the package, one per line.
+const publishedPathsOf = ({ serving }: PanelContext): string[] =>
+  serving.status === 'ready'
+    ? Array.from(
+        new Set(
+          serving.lines.flatMap(({ state }) =>
+            state.kind === 'published' ? state.paths : [],
+          ),
+        ),
+      ).sort()
+    : [];
+
+// The address of a published path under the address a distribution is read at.
+// Each segment is encoded, so a file name never changes the shape of the
+// address.
+const addressOf = (base: string, path: string): string =>
+  `${base}${path.split('/').map(encodeURIComponent).join('/')}`;
+
+// What one distribution gives for the package: a link to the file when it is
+// published and the distribution is public.
+const DownloadLine = ({ line }: { line: DistributionServing }) => {
+  const { state, url, guarded } = line;
+
+  if (state.kind === 'loading') {
+    return <Skeleton width='70%' />;
+  }
+  if (state.kind === 'error') {
+    return (
+      <>
+        {t`What this distribution serves could not be read.`}{' '}
+        <Button variant='link' isInline onClick={state.retry}>
+          {t`Retry`}
+        </Button>
+      </>
+    );
+  }
+  if (state.kind === 'published' && url !== null && !guarded) {
+    const path = state.paths[0] as string;
+
+    return (
+      <a href={addressOf(url, path)} download>
+        {path.split('/').pop()}
+      </a>
+    );
+  }
+
+  return null;
+};
+
+// The download link of the package: one line for each distribution that serves
+// the repository.
+const DownloadValue = ({ serving }: PanelContext) => {
+  if (serving.status === 'unscoped') {
+    return <>{t`Open the package from a repository to get a download link`}</>;
+  }
+  if (serving.status === 'loading') {
+    return <Skeleton width='70%' />;
+  }
+  if (serving.status === 'error') {
+    return (
+      <>
+        {t`The distributions of this repository could not be read.`}{' '}
+        <Button variant='link' isInline onClick={serving.retry}>
+          {t`Retry`}
+        </Button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {serving.lines.map((line) => (
+        <div key={line.href}>
+          <DownloadLine line={line} />
+        </div>
+      ))}
+    </>
+  );
+};
+
 const labelsOf = ({ pkg }: PanelContext) =>
   Object.keys(pkg.pulp_labels ?? {}).length > 0 ? (
     <LabelChips labels={pkg.pulp_labels} />
@@ -177,6 +267,25 @@ const PANEL_ROWS: readonly PanelRow[] = [
     shown: ({ version, section }) => !!version && section !== 'removed',
     value: (context) => <ReleaseComponentsValue {...context} />,
   },
+  // The path the package had where it came from.
+  {
+    id: 'upstream-path',
+    label: msg`Upstream path`,
+    value: ({ pkg }) => textOf(pkg, 'relative_path'),
+  },
+  {
+    // The path a package has in the pool of a publication depends on the layout
+    // of the publication and the component it is published in.
+    id: 'published-path',
+    label: msg`Published path`,
+    shown: (context) => publishedPathsOf(context).length > 0,
+    value: (context) => publishedPathsOf(context).join('\n'),
+  },
+  {
+    id: 'download',
+    label: msg`Download`,
+    value: (context) => <DownloadValue {...context} />,
+  },
 ];
 
 // Control fields are written by whoever built the package. Every value is drawn
@@ -210,6 +319,9 @@ export function PackagePanel({
   href,
   version,
   section,
+  repository,
+  plugin,
+  descriptor,
   close,
 }: ContentDetailProps) {
   const known = isDebPackageHref(href);
@@ -253,7 +365,51 @@ export function PackagePanel({
     );
   }
 
-  const context: PanelContext = { pkg, href, version, section };
+  const loaded = { pkg, href, version, section, close };
+
+  // Where the package is published is read for the repository the list is about.
+  // A list that is not about one has no distributions to ask.
+  return repository &&
+    plugin &&
+    descriptor?.distribution &&
+    descriptor.publication ? (
+    <ScopedPanel {...loaded} scope={{ plugin, descriptor, repository }} />
+  ) : (
+    <LoadedPanel {...loaded} serving={UNSCOPED} />
+  );
+}
+
+interface LoadedProps {
+  pkg: DebPackageDetail;
+  href: string;
+  version: string | null | undefined;
+  section: ContentDetailProps['section'];
+  close: () => void;
+}
+
+// The panel of a package for a list that is about one repository: the
+// distributions that serve it are read here, once, for every row that shows
+// where the package is published.
+const ScopedPanel = ({
+  scope,
+  ...loaded
+}: LoadedProps & { scope: ServingScope }) => (
+  <LoadedPanel
+    {...loaded}
+    serving={usePackageServing(scope, loaded.href, loaded.pkg)}
+  />
+);
+
+// The panel of a package that was read: its head and every row it shows.
+const LoadedPanel = ({
+  pkg,
+  href,
+  version,
+  section,
+  close,
+  serving,
+}: LoadedProps & { serving: PackageServing }) => {
+  const context: PanelContext = { pkg, href, version, section, serving };
 
   return (
     <>
@@ -278,4 +434,4 @@ export function PackagePanel({
       </DrawerPanelBody>
     </>
   );
-}
+};

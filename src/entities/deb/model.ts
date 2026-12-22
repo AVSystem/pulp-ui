@@ -75,6 +75,19 @@ const debPackageDetailSchema = debPackageSchema.extend({
   auto_built_package: controlText,
   description: controlText,
   pulp_labels: z.record(z.string(), z.string().nullable()).nullish(),
+  // where the package sits in the repository it came from, and its file
+  relative_path: controlText,
+  artifact: controlText,
+});
+
+// What a screen reads of an apt publication to tell where it puts a package
+// file: how it lays out the pool, whether it publishes every package in the one
+// component `all`, and the repository version it was made from. A publication
+// that predates an option, or never recorded it, answers none for it.
+const aptPublicationFactsSchema = z.looseObject({
+  layout: z.string().nullish(),
+  simple: z.boolean().nullish(),
+  repository_version: pulpHrefSchema.nullish(),
 });
 
 // A release component of a repository version: the release (distribution) and
@@ -104,10 +117,12 @@ type DebRepository = z.infer<typeof debRepositorySchema>;
 type DebRemote = z.infer<typeof debRemoteSchema>;
 type DebPackage = z.infer<typeof debPackageSchema>;
 type DebPackageDetail = z.infer<typeof debPackageDetailSchema>;
+type AptPublicationFacts = z.infer<typeof aptPublicationFactsSchema>;
 type ReleaseComponent = z.infer<typeof releaseComponentSchema>;
 type ReleaseArchitecture = z.infer<typeof releaseArchitectureSchema>;
 
 export {
+  aptPublicationFactsSchema,
   debPackageDetailSchema,
   debPackageSchema,
   debRemoteSchema,
@@ -116,5 +131,11 @@ export {
   releaseArchitecturePageSchema,
   releaseComponentPageSchema,
 };
-export type { DebPackage, DebPackageDetail, DebRemote, DebRepository };
+export type {
+  AptPublicationFacts,
+  DebPackage,
+  DebPackageDetail,
+  DebRemote,
+  DebRepository,
+};
 export type { ReleaseArchitecture, ReleaseComponent };

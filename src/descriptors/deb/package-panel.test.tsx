@@ -751,7 +751,9 @@ describe(
       serve({ layout: 'nested_by_both' });
       renderScoped();
 
-      const link = await screen.findByRole('link', { name: FILE });
+      const link = await screen.findByRole('link', {
+        name: `ababab-${FILE}`,
+      });
 
       expect(valueOf('Published path').textContent).toBe(
         `pool/main/z/zz-synth-tool/by-digest/ababab-${FILE}`,
@@ -775,7 +777,13 @@ describe(
         'href',
         `${BASE_URL}pool/all/z/zz-synth-tool/${FILE}`,
       );
-      expect(componentReads).toHaveLength(0);
+      // the release components of the version the list shows are read for the
+      // row of its own; the served version's are not
+      expect(
+        componentReads.filter(
+          (query) => query.get('repository_version') === SERVED_VERSION,
+        ),
+      ).toHaveLength(0);
     });
 
     it('reads each served apt publication once, narrowed, and the membership of the package once', async () => {

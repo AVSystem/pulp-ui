@@ -3,6 +3,7 @@ import {
   publicationsDebAptCreate,
   publicationsDebAptDelete,
   publicationsDebAptList,
+  publicationsDebAptRead,
 } from '@pulp-ui/sdk/deb/publications-apt';
 import {
   publicationsDebVerbatimCreate,
@@ -19,11 +20,53 @@ import {
 import { type Options, taskOf } from 'src/entities/plugin/request';
 import { parseResponse } from 'src/entities/response-shape';
 import type { PublishPreset } from 'src/framework/descriptor';
+import { type AptPublicationFacts, aptPublicationFactsSchema } from './model';
 
 // The deb plugin's publications, as far as the screens read them: which
 // repository and version each one was made from. A deb repository has two kinds
 // of publication, apt and verbatim, and the address says which a delete goes to.
 const VERBATIM = /\/publications\/deb\/verbatim\//;
+
+// The address of one apt publication: the apt publication path of the plugin
+// with whatever the server's root and a domain put before `api/v3`, and one id.
+// The segments are plain names, so an address that reaches another object
+// through `..`, a query or a host cannot match.
+const APT_PUBLICATION_HREF =
+  /^(?:\/[A-Za-z0-9_-]+)+\/api\/v3\/publications\/deb\/apt\/[A-Za-z0-9-]+\/$/;
+
+export const isAptPublicationHref = (href: string): boolean =>
+  APT_PUBLICATION_HREF.test(href);
+
+export const isVerbatimPublicationHref = (href: string): boolean =>
+  VERBATIM.test(href);
+
+// The address given to a read of an apt publication is not that of one. No
+// request is sent for it.
+export class NotAnAptPublicationError extends Error {
+  constructor() {
+    super('The address is not the address of an apt publication.');
+    this.name = 'NotAnAptPublicationError';
+  }
+}
+
+// What one apt publication says of where it puts the package files, read by its
+// address with only the fields that tell it. An address that is not an apt
+// publication's, a verbatim publication's included, is refused before any
+// request.
+export async function readAptPublication(
+  href: string,
+  fields: readonly string[],
+  options?: Options,
+): Promise<AptPublicationFacts> {
+  if (!isAptPublicationHref(href)) {
+    throw new NotAnAptPublicationError();
+  }
+
+  return parseResponse(
+    aptPublicationFactsSchema,
+    await publicationsDebAptRead(href, { fields: [...fields] }, options),
+  );
+}
 
 export const debPublication = makePublicationEntity({
   app: 'deb',
