@@ -244,7 +244,9 @@ export interface SyncOptionDef<Row> {
   // True for an option that a publish sends whatever its value, also when it
   // was left as it started. An option whose omission would let the server
   // choose differently from what the dialog shows is sent always, so the
-  // result is recorded with the publication.
+  // result is recorded with the publication. A value of none is the exception:
+  // the server refuses a null, so none is left out, and an option offers none
+  // only where leaving it out gives the same result.
   alwaysSend?: boolean;
   // Whether a `signing-service` option offers none as a choice for this
   // repository. An option that offers none where the server would sign anyway
