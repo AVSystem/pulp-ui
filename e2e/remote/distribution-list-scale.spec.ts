@@ -1,7 +1,11 @@
 import { type Page, expect, test } from '@playwright/test';
+import { getPublicationsDebAptListUrl } from '@pulp-ui/sdk/deb/publications-apt';
+import { getPublicationsFileFileListUrl } from '@pulp-ui/sdk/file/publications-file';
+import { getPublicationsRpmRpmListUrl } from '@pulp-ui/sdk/rpm/publications-rpm';
 import { apiContext, listAll } from '../support/api';
 import { baseUrl } from '../support/env';
 import { clickSidebar, listTable } from '../support/framework-list';
+import { apiGet } from '../support/sdk-request';
 import { title } from '../support/sign-in';
 
 // How fast the list of every plugin's distributions responds on a server that
@@ -27,8 +31,25 @@ const BUDGET = {
   basePath: 3_000,
 } as const;
 
-// The most API requests one load of the list may make.
-const REQUESTS = { page: 16, large: 48 } as const;
+// The most API requests one load of the list may make. A load of the default
+// page reads, at most: the page of the cross-plugin list (1), each plugin's own
+// read of its rows (7), the repositories the rows serve (3), the publication
+// index of each of the three plugins that serve from publications (3), the
+// content guards of the rows (1) and the publications the rows are bound to
+// (1). A plugin that holds more than 1,000 publications needs one more index
+// page for each further 1,000, so the budget of the page grows by those pages,
+// worked out from what the server holds (see `extraIndexPages`).
+//
+// A page of 500 rows reads the same kinds of things, but every list of
+// addresses (the rows' own reads, the repositories, the content guards) is cut
+// into groups that keep each request line below the proxy's limit, and an
+// encoded address is about 100 characters, so a page of 500 rows with distinct
+// repositories and guards needs 14 or so groups of each: 1 page, 20 own reads,
+// 14 repository reads, 4 index pages, 13 guard reads and 2 reads of bound
+// publications, 54 together. The count grows with the rows only by those
+// groups; a read for each row would be hundreds, and the check that no request
+// goes to one object's address is the guard against that.
+const REQUESTS = { page: 16, large: 54 } as const;
 
 // An address of one object, not of a list: a uuid or a number is its last
 // segment. A list must read objects in batches and never one by one.
@@ -132,6 +153,45 @@ async function timeLoad(
   return { rows: rows.value, columns: columns.value };
 }
 
+// How many index pages beyond the first the publication indexes of the three
+// plugins that serve from publications need on this server: a plugin reads its
+// publications in pages of 1,000.
+async function extraIndexPages(): Promise<number> {
+  const api = await apiContext();
+  try {
+    let extra = 0;
+    for (const url of [
+      getPublicationsFileFileListUrl(),
+      getPublicationsDebAptListUrl(),
+      getPublicationsRpmRpmListUrl(),
+    ]) {
+      const { count } = await apiGet<{ count: number }>(api, url, {
+        limit: '1',
+        fields: 'pulp_href',
+      });
+      extra += Math.max(0, Math.ceil(count / 1_000) - 1);
+    }
+    return extra;
+  } finally {
+    await api.dispose();
+  }
+}
+
+// What a load read, as each address without its query and how often: the
+// figures behind a request count, printed so that a count that moved can be
+// compared with an earlier one by kind of read.
+function breakdown(reads: string[]): string {
+  const counts = new Map<string, number>();
+  for (const read of reads) {
+    const path = read.split('?')[0] ?? read;
+    counts.set(path, (counts.get(path) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([path, count]) => `  ${count} ${path}`)
+    .join('\n');
+}
+
 const requestsOf = (page: Page) => {
   const seen: string[] = [];
   const listener = (request: { url: () => string }) => {
@@ -213,6 +273,8 @@ test.describe('@scale the distribution list at 1300 or more distributions', () =
     const rows: number[] = [];
     const columns: number[] = [];
     const counts: number[] = [];
+    let listing: string[] = [];
+    const extra = await extraIndexPages();
 
     for (let run = 0; run < RUNS; run += 1) {
       await fresh(page);
@@ -231,16 +293,17 @@ test.describe('@scale the distribution list at 1300 or more distributions', () =
       );
       expectOnlyListReads(requests.seen, 'D1');
       counts.push(requests.seen.length);
+      listing = requests.seen;
     }
 
     judge('D1 rows shown (50)', rows, BUDGET.pageRows);
     judge('D1 columns settled (50)', columns, BUDGET.pageColumns);
     console.log(
-      `SCALE D3 requests of one load of 50 rows: ${counts.join(', ')}`,
+      `SCALE D3 requests of one load of 50 rows: ${counts.join(', ')}; budget ${REQUESTS.page + extra} (${REQUESTS.page} and ${extra} further index pages)\n${breakdown(listing)}`,
     );
     expect
       .soft(Math.max(...counts), 'D3 requests of a load of 50 rows')
-      .toBeLessThanOrEqual(REQUESTS.page);
+      .toBeLessThanOrEqual(REQUESTS.page + extra);
   });
 
   test('@scale D2 a page of 500 shows its rows, settles its columns and reads within the request budget', async ({
@@ -249,6 +312,7 @@ test.describe('@scale the distribution list at 1300 or more distributions', () =
     const rows: number[] = [];
     const columns: number[] = [];
     const counts: number[] = [];
+    let listing: string[] = [];
 
     for (let run = 0; run < RUNS; run += 1) {
       await fresh(page);
@@ -269,12 +333,13 @@ test.describe('@scale the distribution list at 1300 or more distributions', () =
       );
       expectOnlyListReads(requests.seen, 'D2');
       counts.push(requests.seen.length);
+      listing = requests.seen;
     }
 
     judge('D2 rows shown (500)', rows, BUDGET.largeRows);
     judge('D2 columns settled (500)', columns, BUDGET.largeColumns);
     console.log(
-      `SCALE D3 requests of one load of 500 rows: ${counts.join(', ')}`,
+      `SCALE D3 requests of one load of 500 rows: ${counts.join(', ')}; budget ${REQUESTS.large}\n${breakdown(listing)}`,
     );
     expect
       .soft(Math.max(...counts), 'D3 requests of a load of 500 rows')

@@ -153,6 +153,10 @@ test('one load of the distribution list stays within the request budget of a pag
   test.setTimeout(120_000);
   await page.goto('status');
   await expect(title(page, 'Status')).toBeVisible();
+  // the application reads the signed-in account's own record after the screen
+  // shows; the count starts once that read is over, so it is not taken for a
+  // read of the list
+  await page.waitForLoadState('networkidle');
   const requests = recordRequests(page);
   await page.locator('[data-cy=pulp-menu-item-distributions]').click();
   await expect(
