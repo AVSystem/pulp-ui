@@ -29,6 +29,7 @@ import type { Options } from 'src/entities/plugin/request';
 import type {
   ContentColumn,
   ContentFilter,
+  UseFilterChoices,
   UseRowExtras,
 } from './detail/content-tab';
 import type { FrameworkPlugin } from './manifest';
@@ -335,6 +336,9 @@ export interface ContentTypeDef<
   // (see ContentList): where each unit sits in the version, for one. Called as
   // a hook on every render of a list of the type.
   useRowExtras?: UseRowExtras<Row>;
+  // The type's own reads of the choices its select filters offer (see
+  // ContentFilter), called as a hook on every render of a list of the type.
+  useFilterChoices?: UseFilterChoices;
   // What the Content tab says when it cannot list the type and when the latest
   // version holds none, in place of a plain wording.
   errorTitle?: MessageDescriptor;

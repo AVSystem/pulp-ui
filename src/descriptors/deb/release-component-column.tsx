@@ -19,7 +19,9 @@ function unavailableText(
   section: VersionSection | undefined,
 ): string {
   if (unavailable === 'too-many') {
-    return t`Not loaded: more than ${RELEASE_COMPONENT_BOUND} release components in this version`;
+    const bound = RELEASE_COMPONENT_BOUND;
+
+    return t`Not loaded: more than ${bound} release components in this version`;
   }
   if (section === 'removed') {
     return t`Shown for the content a version holds`;

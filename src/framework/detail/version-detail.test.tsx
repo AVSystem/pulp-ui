@@ -362,6 +362,7 @@ describe(
   () => {
     const DEB_PACKAGES = `${API}/content/deb/packages/`;
     const DEB_RELEASE_COMPONENTS = `${API}/content/deb/release_components/`;
+    const DEB_RELEASE_ARCHITECTURES = `${API}/content/deb/release_architectures/`;
     const CORE = `${API}/content/`;
 
     interface DebRow {
@@ -416,13 +417,17 @@ describe(
       const core = listOf(CORE, [component('main')], {
         projected: projectedBy,
       });
-      // the release component column asks which release components the
-      // version has; this one has none
+      // the release component column and the filters ask which release
+      // components and architectures the version has; this one has none
       const releaseComponents = listOf(DEB_RELEASE_COMPONENTS, [], {
+        projected: projectedBy,
+      });
+      const releaseArchitectures = listOf(DEB_RELEASE_ARCHITECTURES, [], {
         projected: projectedBy,
       });
       server.use(
         releaseComponents.handler,
+        releaseArchitectures.handler,
         pluginListHandler('deb', 'repository', [repository]).handler,
         distributionListHandler('deb', []).handler,
         publicationListHandler('deb', []).handler,
@@ -446,7 +451,13 @@ describe(
         within(present)
           .getAllByRole('columnheader')
           .map(({ textContent }) => textContent?.trim()),
-      ).toEqual(['Package', 'Version', 'Architecture', 'Release / component']);
+      ).toEqual([
+        'Package',
+        'Version',
+        'Architecture',
+        'Release / component',
+        'SHA256',
+      ]);
       expect(await within(present).findByText('curl')).toBeVisible();
       expect(within(present).getAllByText('1.2-3').length).toBe(2);
       const query = lab.packages.queries[0];

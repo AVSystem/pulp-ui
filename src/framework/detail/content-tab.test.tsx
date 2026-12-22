@@ -925,7 +925,12 @@ describe(
       await screen.findByRole('grid', { name: 'Things' });
 
       await chooseFilter(user, 'Group');
-      await user.click(screen.getByRole('button', { name: 'Group' }));
+      // the toggle of the choices follows the one that picks the field
+      await user.click(
+        within(
+          document.querySelector('[data-cy="compound_filter"]') as HTMLElement,
+        ).getAllByRole('button')[1] as HTMLElement,
+      );
       expect(
         screen
           .getAllByRole('option')

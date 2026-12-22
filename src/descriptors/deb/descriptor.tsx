@@ -36,10 +36,12 @@ import {
   repositoryColumns,
 } from 'src/framework/repository-columns';
 import { SigningServiceName } from 'src/framework/signing/signing-service-name';
+import { useDebFilterChoices } from './filter-choices';
 import {
   ReleaseComponentCell,
   useReleaseComponentExtras,
 } from './release-component-column';
+import { Sha256Cell } from './sha256-cell';
 import { debSnippets } from './snippets';
 
 // What a deb remote holds beyond what every remote has, read from the loose
@@ -316,7 +318,7 @@ const descriptor: PluginDescriptor<DebRepository> = {
       label: msg`Packages`,
       pulpType: 'deb.package',
       entity: debPackage,
-      fields: ['package', 'version', 'architecture', 'pulp_href'],
+      fields: ['package', 'version', 'architecture', 'sha256', 'pulp_href'],
       columns: [
         {
           id: 'package',
@@ -340,13 +342,31 @@ const descriptor: PluginDescriptor<DebRepository> = {
           label: msg`Release / component`,
           render: (_row, extra) => <ReleaseComponentCell extra={extra} />,
         },
+        {
+          id: 'sha256',
+          label: msg`SHA256`,
+          render: ({ sha256 }) => <Sha256Cell value={sha256} />,
+        },
       ],
+      // The release / component is chosen from the version's own and sent
+      // together with the version, as the server takes it; it belongs to a
+      // version, so a list of all packages has none.
       filters: [
         { param: 'package__contains', label: msg`Package name` },
-        { param: 'architecture', label: msg`Architecture` },
+        { param: 'version', label: msg`Version` },
+        { param: 'architecture', label: msg`Architecture`, kind: 'select' },
+        {
+          param: 'release_component',
+          label: msg`Release / component`,
+          kind: 'select',
+          needsVersion: true,
+          toRequest: (value, version) => `${value},${version}`,
+        },
+        { param: 'sha256', label: msg`SHA256` },
       ],
       defaultSort: 'package',
       useRowExtras: useReleaseComponentExtras,
+      useFilterChoices: useDebFilterChoices,
       nameOf: ({ package: name, version, architecture }) =>
         `${name} ${version} ${architecture || ''}`.trim(),
       errorTitle: msg`Packages could not be displayed.`,

@@ -107,7 +107,10 @@ function servePackages(
         return (
           scope === version &&
           (members[href as string] ?? []).includes(each.pulp_href) &&
-          (query.get('pulp_href__in') ?? '').split(',').includes(each.pulp_href)
+          (!query.has('pulp_href__in') ||
+            (query.get('pulp_href__in') ?? '')
+              .split(',')
+              .includes(each.pulp_href))
         );
       }
       return (
@@ -255,7 +258,7 @@ describe(
       expect(cells(1).slice(0, 3)).toEqual(['pkg-002', '1.0-2', 'all']);
 
       const pageReads = lab.queries.filter(
-        (each) => !each.has('release_component'),
+        (each) => !each.has('pulp_href__in'),
       );
       expect(pageReads).toHaveLength(1);
       const query = pageReads[0] as URLSearchParams;
@@ -329,7 +332,7 @@ describe(
         ]);
 
         const memberReads = lab.queries.filter((each) =>
-          each.has('release_component'),
+          each.has('pulp_href__in'),
         );
         expect(
           memberReads.map((each) => each.get('release_component')).sort(),
@@ -363,7 +366,7 @@ describe(
         });
         server.use(
           http.get(`*${PACKAGES}`, async ({ request }) => {
-            if (new URL(request.url).searchParams.has('release_component')) {
+            if (new URL(request.url).searchParams.has('pulp_href__in')) {
               await gate;
             }
             return undefined;
@@ -411,9 +414,9 @@ describe(
         expect(cell).toHaveTextContent(
           'more than 10 release components in this version',
         );
-        expect(
-          lab.queries.filter((each) => each.has('release_component')),
-        ).toEqual([]);
+        expect(lab.queries.filter((each) => each.has('pulp_href__in'))).toEqual(
+          [],
+        );
         expect(
           seen.filter((path) => !path.includes('/release_architectures/')),
         ).toHaveLength(2);
@@ -497,8 +500,15 @@ describe(
 
       const pageRead = (lab: ReturnType<typeof servePackages>) =>
         lab.queries
-          .filter((each) => !each.has('release_component'))
+          .filter((each) => !each.has('pulp_href__in'))
           .at(-1) as URLSearchParams;
+
+      // The toggle of a filter that offers choices: after the one that picks
+      // the field.
+      const selectToggle = () =>
+        within(
+          document.querySelector('[data-cy="compound_filter"]') as HTMLElement,
+        ).getAllByRole('button')[1] as HTMLElement;
 
       async function chooseFilter(
         user: ReturnType<typeof render>['user'],
@@ -537,9 +547,7 @@ describe(
         await within(await table()).findByText('pkg-001');
 
         await chooseFilter(user, 'Release / component');
-        await user.click(
-          await screen.findByRole('button', { name: 'Release / component' }),
-        );
+        await user.click(selectToggle());
         expect(
           screen
             .getAllByRole('option')
@@ -562,7 +570,11 @@ describe(
           ),
         );
         // the applied filter names the choice
-        expect(await screen.findByText('stable / main')).toBeVisible();
+        expect(
+          await within(
+            await screen.findByRole('list', { name: 'Release / component' }),
+          ).findByText('stable / main'),
+        ).toBeVisible();
       });
 
       it('sends the release component of the address with the version of the tab', async () => {
@@ -584,9 +596,7 @@ describe(
         await within(await table()).findByText('pkg-001');
 
         await chooseFilter(user, 'Architecture');
-        await user.click(
-          await screen.findByRole('button', { name: 'Architecture' }),
-        );
+        await user.click(selectToggle());
 
         expect(
           screen

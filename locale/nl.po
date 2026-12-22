@@ -555,6 +555,10 @@ msgstr "Een repository waarvoor dit niet kan worden ingeschakeld, wordt gesynchr
 msgid "A repository you may not see"
 msgstr "Een repository die u niet mag zien"
 
+#: src/descriptors/deb/release-component-column.tsx
+msgid "A structured publication does not publish this package."
+msgstr ""
+
 #: src/framework/bulk/sync-bulk-dialog.tsx
 msgid "A sync is started for every selected repository that has a remote, with the options below. Each sync runs as a task of its own."
 msgstr "Voor elke geselecteerde repository met een remote wordt een synchronisatie gestart, met de onderstaande opties. Elke synchronisatie wordt als een afzonderlijke taak uitgevoerd."
@@ -2212,6 +2216,10 @@ msgstr "CLI-configuratie kopiëren"
 #~ msgid "Copy content"
 #~ msgstr ""
 
+#: src/descriptors/deb/sha256-cell.tsx
+msgid "Copy the SHA256 checksum"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-copy-button.tsx
 msgid "Copy to clipboard"
@@ -3632,6 +3640,10 @@ msgstr "Zijbalk uitvouwen"
 #~ msgid "Extend the power of Ansible to your entire team."
 #~ msgstr ""
 
+#: src/framework/detail/content-tab.test.tsx
+msgid "Extra"
+msgstr ""
+
 #: src/components/repository-form.tsx
 #: src/descriptors/python/descriptor.tsx
 msgid "Fail on rejected packages"
@@ -4188,6 +4200,7 @@ msgstr "Gradle"
 
 #: src/components/access-tab.tsx
 #: src/components/select-group.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Group"
 msgstr "Groep"
 
@@ -5203,6 +5216,7 @@ msgstr "Mijn profiel"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/bulk/bulk-dialog.tsx
+#: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/distributions-tab.tsx
 #: src/framework/distributions/distribution-fields.tsx
 #: src/framework/distributions/distribution-filters.tsx
@@ -5665,6 +5679,10 @@ msgstr "Geen taakgroep"
 msgid "No tasks yet"
 msgstr "Nog geen taken"
 
+#: src/framework/detail/content-tab.test.tsx
+msgid "No things"
+msgstr ""
+
 #: src/components/list-page.test.tsx
 msgid "No things yet"
 msgstr "Nog geen items"
@@ -5696,6 +5714,8 @@ msgstr "Nog geen gebruikers"
 #: src/containers/ansible-repository/tab-repository-versions.tsx
 #: src/containers/pulp-status.tsx
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/release-component-column.tsx
+#: src/descriptors/deb/sha256-cell.tsx
 #: src/descriptors/file/descriptor.tsx
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
@@ -5773,11 +5793,16 @@ msgstr "Niet gevonden"
 #~ msgid "Not found image"
 #~ msgstr "Afbeelding niet gevonden"
 
+#: src/descriptors/deb/release-component-column.tsx
 #: src/framework/distributions/distribution-columns.tsx
 #: src/framework/list/derived-columns.tsx
 #: src/framework/list/used-by.tsx
 msgid "Not loaded"
 msgstr "Niet geladen"
+
+#: src/descriptors/deb/release-component-column.tsx
+msgid "Not loaded: more than {bound} release components in this version"
+msgstr ""
 
 #: src/framework/bulk/bulk-dialog.tsx
 msgid "Not permitted"
@@ -7076,6 +7101,10 @@ msgstr "Relatief pad"
 msgid "Relative path of {name}"
 msgstr "Relatief pad van {name}"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Release / component"
+msgstr ""
+
 #: src/components/headers/collection-header.tsx
 #~ msgid "released {0}"
 #~ msgstr "released {0}"
@@ -8246,6 +8275,10 @@ msgstr "sha224"
 msgid "sha256"
 msgstr "sha256"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "SHA256"
+msgstr ""
+
 #: src/descriptors/file/descriptor.tsx
 msgid "SHA256SUMS files"
 msgstr "SHA256SUMS-bestanden"
@@ -8348,6 +8381,14 @@ msgstr "Wachtwoord tonen"
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
 #~ msgstr "Tonen:"
+
+#: src/descriptors/deb/release-component-column.tsx
+msgid "Shown for the content a version holds"
+msgstr ""
+
+#: src/descriptors/deb/release-component-column.tsx
+msgid "Shown in a repository's Content tab"
+msgstr ""
 
 #: src/components/sign-single-certificate-modal.tsx
 #: src/containers/execution-environment-detail/base.tsx
@@ -9791,6 +9832,10 @@ msgstr "Er zijn geen remotes verbonden aan deze repository."
 #~ msgid "There are no repos associated with this remote."
 #~ msgstr "There are no repos associated with this remote."
 
+#: src/framework/detail/content-tab.test.tsx
+msgid "There are none."
+msgstr ""
+
 #: src/components/import-list.tsx
 #~ msgid "There have not been any imports on this namespace."
 #~ msgstr "Er zijn geen importen geweest op deze namespace."
@@ -9852,6 +9897,7 @@ msgid "Thing could not be displayed."
 msgstr "Item kan niet worden weergegeven."
 
 #: src/components/list-page.test.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Things"
 msgstr "Items"
 
@@ -9860,6 +9906,7 @@ msgid "Things appear once they are created."
 msgstr "Items verschijnen zodra ze zijn aangemaakt."
 
 #: src/components/list-page.test.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Things could not be displayed."
 msgstr "Items kunnen niet worden weergegeven."
 

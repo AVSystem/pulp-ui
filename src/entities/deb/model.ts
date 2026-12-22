@@ -32,12 +32,14 @@ const debRemoteSchema = remoteSchema.extend({
 });
 
 // One deb package of a repository version, as far as the version page reads
-// it: the package name, its version and the architecture it is built for.
+// it: the package name, its version, the architecture it is built for and the
+// checksum of its file.
 const debPackageSchema = z.looseObject({
   pulp_href: z.string(),
   package: z.string(),
   version: z.string(),
   architecture: z.string().nullish(),
+  sha256: z.string().nullish(),
 });
 
 // A release component of a repository version: the release (distribution) and

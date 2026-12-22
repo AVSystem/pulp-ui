@@ -114,10 +114,41 @@ export interface ContentColumn<Row> {
   render: (row: Row, extra: RowExtra) => ReactNode;
 }
 
-// One filter of a content list, by the query parameter the server takes.
+// One choice of a filter that offers a few values.
+export interface FilterChoice {
+  id: string;
+  title: string;
+}
+
+// The choices of the filters of a list that offer some, by query parameter. A
+// filter that has no entry, or whose entry is undefined while the choices are
+// being read or is empty, takes text.
+export type FilterChoices = Readonly<
+  Record<string, readonly FilterChoice[] | undefined>
+>;
+
+// The reads of the choices a list's filters offer, for the repository version
+// the list is cut to (none for a list that is not). A hook, called on every
+// render of the list.
+export type UseFilterChoices = (
+  version: string | null | undefined,
+) => FilterChoices;
+
+// One filter of a content list, by the query parameter the server takes. What
+// the address holds for it is what the user chose or typed; `toRequest` turns
+// that into what the request sends for the version the list is cut to, for a
+// filter that names a unit of the version and that the server takes together
+// with the version.
 export interface ContentFilter {
   param: string;
   label: MessageDescriptor;
+  // `select` offers the choices the list's `useFilterChoices` gives for the
+  // parameter and takes text while it gives none; the default is text.
+  kind?: 'text' | 'select';
+  toRequest?: (value: string, version: string) => string;
+  // A filter about the version itself: a list that is not cut to a version has
+  // no such filter and ignores it in the address.
+  needsVersion?: boolean;
 }
 
 // What a plugin declares about the list of one kind of content its repositories
@@ -147,11 +178,15 @@ export interface ContentListConfig<Row extends { pulp_href: string }> {
   nameOf?: (row: Row) => string;
   // The plugin's own reads about the rows of a page, which its columns show.
   useRowExtras?: UseRowExtras<Row>;
+  // The plugin's own reads of the choices its select filters offer.
+  useFilterChoices?: UseFilterChoices;
 }
 
 // What a list that declares no extras has: every column settled at once.
 const NO_EXTRAS: RowExtras = { state: 'ready', byHref: new Map() };
 const useNoRowExtras = () => NO_EXTRAS;
+const NO_CHOICES: FilterChoices = {};
+const useNoFilterChoices = () => NO_CHOICES;
 const NO_ROWS: readonly unknown[] = [];
 
 // What a list does with the rows its user ticks: the toolbar items of the
@@ -244,16 +279,14 @@ export function ContentList<Row extends { pulp_href: string }>({
         : config.columns,
     [labelled, config.columns, config.nameOf, entity],
   );
-  const filters = useMemo<readonly ContentFilter[]>(
-    () =>
-      labelled
-        ? [
-            ...config.filters,
-            { param: 'pulp_label_select', label: msg`Labels` },
-          ]
-        : config.filters,
-    [labelled, config.filters],
-  );
+  const filters = useMemo<readonly ContentFilter[]>(() => {
+    const own = labelled
+      ? [...config.filters, { param: 'pulp_label_select', label: msg`Labels` }]
+      : config.filters;
+
+    // A filter about the version has nothing to say to a list that has none.
+    return unscoped ? own.filter(({ needsVersion }) => !needsVersion) : own;
+  }, [labelled, unscoped, config.filters]);
   const location = useLocation();
   const navigate = useNavigate();
   const search = address ? address.search : location.search;
@@ -286,8 +319,21 @@ export function ContentList<Row extends { pulp_href: string }>({
     }
   };
 
+  // What a filter sends for the version, where it sends something other than
+  // the text of the address.
+  const sentFilters =
+    !unscoped && version
+      ? Object.fromEntries(
+          filters.flatMap(({ param, toRequest }) =>
+            toRequest && params[param] !== undefined
+              ? [[param, toRequest(String(params[param]), version)]]
+              : [],
+          ),
+        )
+      : {};
   const request = {
     ...params,
+    ...sentFilters,
     ...fixed,
     ...(unscoped ? {} : { [FILTER_OF_SECTION[section]]: version ?? '' }),
     fields: [...fields],
@@ -322,6 +368,8 @@ export function ContentList<Row extends { pulp_href: string }>({
     unscoped ? undefined : section,
   );
   const rowsLoaded = !query.isPlaceholderData;
+  const useFilterChoices = config.useFilterChoices ?? useNoFilterChoices;
+  const choices = useFilterChoices(unscoped ? undefined : version);
 
   if (!unscoped && !version) {
     return (
@@ -347,10 +395,36 @@ export function ContentList<Row extends { pulp_href: string }>({
     );
   }
 
-  const filterConfig = filters.map(({ param, label }) => ({
-    id: param,
-    title: i18n._(label),
-  }));
+  const filterConfig = filters.map(({ param, label, kind }) => {
+    const offered = kind === 'select' ? choices[param] : undefined;
+
+    return {
+      id: param,
+      title: i18n._(label),
+      ...(offered && offered.length > 0
+        ? {
+            inputType: 'select' as const,
+            options: offered.map(({ id, title }) => ({ id, title })),
+          }
+        : {}),
+    };
+  });
+  // The words of a chosen value in the applied filters: the choice's title
+  // where the filter offers choices.
+  const niceValues = Object.fromEntries(
+    filters.flatMap(({ param, kind }) =>
+      kind === 'select' && choices[param]
+        ? [
+            [
+              param,
+              Object.fromEntries(
+                (choices[param] ?? []).map(({ id, title }) => [id, title]),
+              ),
+            ],
+          ]
+        : [],
+    ),
+  );
   const headers = columns.map(({ id, label, sortField }) => ({
     id: sortField ?? id,
     title: i18n._(label),
@@ -428,6 +502,7 @@ export function ContentList<Row extends { pulp_href: string }>({
           niceNames={Object.fromEntries(
             filterConfig.map(({ id, title }) => [id, title]),
           )}
+          niceValues={niceValues}
         />
       </div>
       {data.count === 0 ? (
@@ -517,6 +592,7 @@ export function tabConfig(
     defaultSort: type.defaultSort,
     nameOf: type.nameOf,
     useRowExtras: type.useRowExtras,
+    useFilterChoices: type.useFilterChoices,
   };
 }
 

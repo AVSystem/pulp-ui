@@ -16,7 +16,14 @@ export const debPackage = makeContentEntity({
   app: 'deb',
   object: 'package',
   schema: debPackageSchema,
-  textFilters: ['package__contains', 'architecture', 'pulp_label_select'],
+  textFilters: [
+    'package__contains',
+    'version',
+    'architecture',
+    'release_component',
+    'sha256',
+    'pulp_label_select',
+  ],
   api: {
     list: contentDebPackagesList,
     listUrl: getContentDebPackagesListUrl,

@@ -103,6 +103,7 @@ function listConfig(type: ContentTypeDef): ContentListConfig<{
     defaultPageSize: 20,
     defaultSort: type.defaultSort,
     useRowExtras: type.useRowExtras,
+    useFilterChoices: type.useFilterChoices,
   };
 }
 

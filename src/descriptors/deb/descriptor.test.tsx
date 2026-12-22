@@ -77,6 +77,7 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
         'Version',
         'Architecture',
         'Release / component',
+        'SHA256',
       ]);
     });
   });
