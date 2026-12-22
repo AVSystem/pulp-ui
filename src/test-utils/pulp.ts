@@ -1263,6 +1263,10 @@ export interface UploadLabOptions {
   refuseChunk?: (start: number) => string | undefined;
   // A content create the server refuses with a 400, chosen by its fields.
   refuseCreate?: (create: LabCreate) => string | undefined;
+  // Refuses every content create that names no repository, as a server does
+  // for a user who may not create content outside one. The status defaults to
+  // 400 and the body to the list of texts Pulp gives for it.
+  refuseWithoutRepository?: { status?: number; body?: unknown };
   // A content create whose task fails, chosen by its fields.
   failTask?: (create: LabCreate) => string | undefined;
   // How long a content create waits before it answers.
@@ -1288,6 +1292,7 @@ export function uploadLab({
   chunkMs = 0,
   refuseChunk,
   refuseCreate,
+  refuseWithoutRepository,
   failTask,
   createMs = 0,
   uploadMs = 0,
@@ -1374,6 +1379,14 @@ export function uploadLab({
         await new Promise((resolve) => setTimeout(resolve, createMs));
       }
       state.createsInFlight -= 1;
+      if (refuseWithoutRepository && !('repository' in fields)) {
+        return HttpResponse.json(
+          refuseWithoutRepository.body ?? [
+            'Destination upload repository was not provided.',
+          ],
+          { status: refuseWithoutRepository.status ?? 400 },
+        );
+      }
       const refusal = refuseCreate?.(create);
       if (refusal !== undefined) {
         return HttpResponse.json({ detail: refusal }, { status: 400 });

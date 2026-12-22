@@ -403,21 +403,22 @@ describe(
       it('adds nothing when the server refuses a create, and gives its text as written', async () => {
         const lab = uploadLab({
           refuseCreate: ({ fields }) =>
-            fields['relative_path'] === 'a.bin'
+            fields['relative_path'] === 'b.bin'
               ? 'Path not allowed.'
               : undefined,
         });
         server.use(...lab.handlers);
 
-        const { results, add } = await run();
+        const { results, add, switchedToPerFile } = await run();
 
         expect(lab.modifies).toHaveLength(0);
         expect(add).toBeUndefined();
-        expect(results[0].outcome).toStrictEqual({
+        expect(switchedToPerFile).toBe(false);
+        expect(results[1].outcome).toStrictEqual({
           kind: 'failed',
           reason: 'Path not allowed.',
         });
-        expect(kinds(results).slice(1)).toStrictEqual(['created', 'created']);
+        expect(kinds(results)).toStrictEqual(['created', 'failed', 'created']);
       });
 
       it('adds nothing for a file whose task made no content', async () => {
@@ -720,6 +721,236 @@ describe(
         expect(lab.creates.every(({ fields }) => !fields['repository'])).toBe(
           true,
         );
+      });
+    });
+
+    describe('when a superuser is assumed but the server refuses content outside a repository', () => {
+      const run = (
+        overrides: Partial<Parameters<typeof uploadFiles>[0]> = {},
+      ) =>
+        uploadFiles({
+          items: itemsOf(names),
+          contentEntity: fileContent,
+          repository: REPOSITORY,
+          repositoryEntity: fileRepository,
+          superuser: true,
+          mayChunk: true,
+          waitForTask: wait,
+          ...overrides,
+        });
+      const repositoryOf = (create: { fields: Record<string, string> }) =>
+        create.fields['repository'];
+
+      it('sends the first file alone, then the others, then one modify, when the server allows it', async () => {
+        const lab = uploadLab({ createMs: 20 });
+        server.use(...lab.handlers);
+
+        const { results, add, switchedToPerFile } = await run({
+          onSettled: (index) => lab.events.push(`settled ${index}`),
+        });
+
+        // nothing else is sent before the first file's task has ended
+        expect(lab.events.slice(0, 2)).toStrictEqual([
+          'content-create a.bin',
+          'settled 0',
+        ]);
+        expect(lab.events.slice(2, 4).sort()).toStrictEqual([
+          'content-create b.bin',
+          'content-create c.bin',
+        ]);
+        expect(lab.state.maxCreates).toBe(2);
+        expect(lab.creates.every((create) => !repositoryOf(create))).toBe(true);
+        expect(lab.modifies).toHaveLength(1);
+        expect(
+          (lab.modifies[0].body as { add_content_units: string[] })
+            .add_content_units,
+        ).toHaveLength(3);
+        expect(lab.events.at(-1)).toBe('modify');
+        expect(kinds(results)).toStrictEqual(['created', 'created', 'created']);
+        expect(add?.kind).toBe('started');
+        expect(switchedToPerFile).toBe(false);
+      });
+
+      it('sends the first file again with the repository after a 400, then every other file with it, and sends no modify', async () => {
+        const lab = uploadLab({ refuseWithoutRepository: {} });
+        server.use(...lab.handlers);
+        const settled: number[] = [];
+
+        const { results, add, switchedToPerFile } = await run({
+          onSettled: (index) => settled.push(index),
+        });
+
+        expect(lab.events.slice(0, 2)).toStrictEqual([
+          'content-create a.bin',
+          'content-create a.bin',
+        ]);
+        expect(lab.events.slice(2).sort()).toStrictEqual([
+          'content-create b.bin',
+          'content-create c.bin',
+        ]);
+        expect(lab.creates.map(repositoryOf)).toStrictEqual([
+          undefined,
+          REPOSITORY,
+          REPOSITORY,
+          REPOSITORY,
+        ]);
+        expect(lab.modifies).toHaveLength(0);
+        expect(lab.events).not.toContain('modify');
+        expect(add).toBeUndefined();
+        expect(switchedToPerFile).toBe(true);
+        expect(kinds(results)).toStrictEqual(['started', 'started', 'started']);
+        // each file is reported once, and the refused try is not an outcome
+        expect(settled.sort()).toStrictEqual([0, 1, 2]);
+        // no content was left outside a repository
+        expect(lab.contentHrefs).toHaveLength(3);
+      });
+
+      it('matches the refusal by its status, not by the text of the answer', async () => {
+        const lab = uploadLab({
+          refuseWithoutRepository: { body: { detail: 'Anything at all.' } },
+        });
+        server.use(...lab.handlers);
+
+        const { switchedToPerFile, results } = await run();
+
+        expect(switchedToPerFile).toBe(true);
+        expect(kinds(results)).toStrictEqual(['started', 'started', 'started']);
+        expect(lab.modifies).toHaveLength(0);
+      });
+
+      it("gives the first file the server's own reason when its retry is refused too, and still sends the others per file", async () => {
+        const lab = uploadLab({
+          refuseWithoutRepository: {},
+          refuseCreate: ({ fields }) =>
+            fields['relative_path'] === 'a.bin'
+              ? 'Path not allowed.'
+              : undefined,
+        });
+        server.use(...lab.handlers);
+
+        const { results, switchedToPerFile } = await run();
+
+        expect(lab.creates.map(repositoryOf)).toStrictEqual([
+          undefined,
+          REPOSITORY,
+          REPOSITORY,
+          REPOSITORY,
+        ]);
+        expect(results[0].outcome).toStrictEqual({
+          kind: 'failed',
+          reason: 'Path not allowed.',
+        });
+        expect(kinds(results).slice(1)).toStrictEqual(['started', 'started']);
+        expect(switchedToPerFile).toBe(true);
+        expect(lab.modifies).toHaveLength(0);
+      });
+
+      it.each([403, 500])(
+        'does not switch for a %i on the first create: that file fails and the flow stays one version',
+        async (status) => {
+          const lab = uploadLab({
+            refuseWithoutRepository: { status, body: { detail: 'No.' } },
+          });
+          server.use(...lab.handlers);
+
+          const { results, add, switchedToPerFile } = await run();
+
+          expect(switchedToPerFile).toBe(false);
+          expect(lab.creates.every((create) => !repositoryOf(create))).toBe(
+            true,
+          );
+          expect(lab.creates).toHaveLength(3);
+          expect(results[0].outcome.kind).toBe('failed');
+          expect(lab.modifies).toHaveLength(0);
+          expect(add).toBeUndefined();
+        },
+      );
+
+      it('does not switch when the first file fails after its create was taken', async () => {
+        const lab = uploadLab({
+          failTask: ({ fields }) =>
+            fields['relative_path'] === 'a.bin'
+              ? 'Could not read a.'
+              : undefined,
+        });
+        server.use(...lab.handlers);
+
+        const { results, switchedToPerFile } = await run();
+
+        expect(switchedToPerFile).toBe(false);
+        expect(lab.creates.every((create) => !repositoryOf(create))).toBe(true);
+        expect(kinds(results)).toStrictEqual(['failed', 'created', 'created']);
+        expect(lab.modifies).toHaveLength(0);
+      });
+
+      it('sends the chunks of a chunked first file again before the create with the repository', async () => {
+        const lab = uploadLab({ refuseWithoutRepository: {} });
+        server.use(...lab.handlers);
+
+        const { results, switchedToPerFile } = await run({
+          items: [
+            { file: fileOf(10 * MIB, 'a.bin') },
+            { file: fileOf(1000, 'b.bin') },
+          ],
+        });
+
+        expect(switchedToPerFile).toBe(true);
+        expect(lab.uploads).toHaveLength(2);
+        expect(lab.chunks).toHaveLength(6);
+        // the upload of the refused create was deleted, the second one is used
+        expect(lab.removed).toStrictEqual([lab.uploads[0].href]);
+        expect(lab.creates[0].fields['upload']).toBe(lab.uploads[0].href);
+        expect(repositoryOf(lab.creates[0])).toBeUndefined();
+        expect(lab.creates[1].fields['upload']).toBe(lab.uploads[1].href);
+        expect(repositoryOf(lab.creates[1])).toBe(REPOSITORY);
+        expect(kinds(results)).toStrictEqual(['started', 'started']);
+        expect(lab.modifies).toHaveLength(0);
+      });
+
+      it('does not retry a chunk that the server refuses with a 400', async () => {
+        const lab = uploadLab({ refuseChunk: () => 'chunk refused' });
+        server.use(...lab.handlers);
+
+        const { results, switchedToPerFile } = await run({
+          items: [{ file: fileOf(10 * MIB, 'a.bin') }],
+        });
+
+        expect(switchedToPerFile).toBe(false);
+        expect(lab.uploads).toHaveLength(1);
+        expect(results[0].outcome).toStrictEqual({
+          kind: 'failed',
+          reason: 'chunk refused',
+        });
+      });
+
+      it('sends nothing at all when the caller canceled before the start', async () => {
+        const lab = uploadLab();
+        server.use(...lab.handlers);
+        const controller = new AbortController();
+        controller.abort();
+
+        const { results, switchedToPerFile } = await run({
+          signal: controller.signal,
+        });
+
+        expect(kinds(results)).toStrictEqual([
+          'not-sent',
+          'not-sent',
+          'not-sent',
+        ]);
+        expect(switchedToPerFile).toBe(false);
+        expect(lab.events).toStrictEqual([]);
+      });
+
+      it('keeps one file per version without a first file alone for everyone else', async () => {
+        const lab = uploadLab({ createMs: 20 });
+        server.use(...lab.handlers);
+
+        const { switchedToPerFile } = await run({ superuser: false });
+
+        expect(switchedToPerFile).toBe(false);
+        expect(lab.state.maxCreates).toBe(2);
+        expect(lab.creates.every((create) => repositoryOf(create))).toBe(true);
       });
     });
 
