@@ -246,8 +246,8 @@ export interface SyncOptionDef<Row> {
   // A line under the option about what its current value means, for the value
   // and repository given, or null for no line. Called while the dialog
   // renders, so it may be translated with the message macro. A
-  // `signing-service` option left without a service draws the line as a
-  // warning.
+  // `signing-service` option whose value is none, where none is a choice,
+  // draws the line as a warning.
   note?: (value: unknown, repository: Row) => string | null;
 }
 

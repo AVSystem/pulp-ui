@@ -5390,6 +5390,10 @@ msgstr "No hay contenido que mostrar"
 #~ msgid "No data"
 #~ msgstr "No hay datos"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "No default service"
+msgstr ""
+
 #: src/components/collection-dependencies-list.tsx
 #: src/containers/collection-detail/collection-dependencies.tsx
 #~ msgid "No dependencies"
@@ -5673,6 +5677,7 @@ msgstr "No existe ningún usuario"
 #: src/framework/labels/label-editor.tsx
 #: src/framework/list/derived-columns.tsx
 #: src/framework/list/filters.tsx
+#: src/framework/signing/signing-service-name.tsx
 msgid "None"
 msgstr "Ninguno"
 
@@ -5741,6 +5746,10 @@ msgstr "No cargado"
 #: src/framework/bulk/bulk-dialog.tsx
 msgid "Not permitted"
 msgstr "No permitido"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Not recorded"
+msgstr ""
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -7412,6 +7421,10 @@ msgstr "No se ha podido crear el repositorio"
 msgid "Repository could not be displayed."
 msgstr "No se ha podido visualizar el repositorio."
 
+#: src/framework/sync/sync-dialog.tsx
+msgid "Repository default (name not readable)"
+msgstr ""
+
 #: src/descriptors/rpm/snippets.ts
 msgid "Repository file"
 msgstr "Archivo del repositorio"
@@ -8147,6 +8160,7 @@ msgid "Serves version {served}, latest is {latest}"
 msgstr "Sirve la versión {served}, la última es {latest}"
 
 #: src/framework/form/signing-service-field.tsx
+#: src/framework/signing/signing-service-name.tsx
 msgid "Set (name not readable)"
 msgstr ""
 
@@ -9578,6 +9592,14 @@ msgstr "La sesión terminó mientras se enviaba."
 msgid "The session ended while this one was on its way."
 msgstr "La sesión finalizó mientras se enviaba este."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The signing service of the repository signs this publication unless you pick another."
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "The signing services of individual releases sign this publication unless you pick another service."
+msgstr ""
+
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
 msgstr "La respuesta de estado no enumera ningún plugin."
@@ -9847,6 +9869,10 @@ msgstr "Esta página está en construcción y algunas funciones pueden no funcio
 msgid "This project is an attempt to up-cycle the Ansible Galaxy UI codebase. The first version contains mostly saved code with minor fixes. In the future more types of content will be added. We welcome kindly any contributions."
 msgstr "Este proyecto es un intento de reciclar el código de la interfaz de Ansible Galaxy. La primera versión contiene sobre todo código reaprovechado con pequeñas correcciones. En el futuro se añadirán más tipos de contenido. Agradecemos cualquier contribución."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+msgstr ""
+
 #: src/framework/distributions/serves-field.tsx
 msgid "This repository has no publication"
 msgstr "Este repositorio no tiene ninguna publicación"
@@ -10047,10 +10073,9 @@ msgstr "Desconocido"
 #~ msgid "unsigned"
 #~ msgstr "sin firmar"
 
-#: src/components/collection-filter.ts
-#: src/components/signature-badge.tsx
-#~ msgid "Unsigned"
-#~ msgstr "No firmado"
+#: src/framework/sync/sync-dialog.tsx
+msgid "Unsigned"
+msgstr "No firmado"
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Unsigned version(s)"
