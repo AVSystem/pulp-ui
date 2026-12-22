@@ -757,6 +757,11 @@ msgstr "새 리포지토리 추가"
 msgid "Add or remove content"
 msgstr "콘텐츠 추가 또는 제거"
 
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Add packages from another repository"
+msgstr ""
+
 #: src/actions/ansible-remote-create.tsx
 #: src/framework/list/remote-list.tsx
 msgid "Add remote"
@@ -840,6 +845,10 @@ msgstr "{repositoryName}에 콘텐츠 추가"
 #: src/framework/content/upload-dialog.tsx
 msgid "Addition of uploaded files to {repositoryName}"
 msgstr "{repositoryName}에 업로드한 파일 추가"
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
+msgstr ""
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Addition started for repository \"{repositoryName}\"."
@@ -2219,6 +2228,11 @@ msgstr "CLI 구성 복사"
 #~ msgid "Copy content"
 #~ msgstr ""
 
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Copy of packages to {name}"
+msgstr ""
+
 #: src/descriptors/deb/sha256-cell.tsx
 msgid "Copy the SHA256 checksum"
 msgstr ""
@@ -2835,6 +2849,11 @@ msgstr "리포지토리 \"{repositoryName}\"의 버전 {number} 삭제를 시작
 #: src/containers/collection-detail/collection-dependencies.tsx
 #~ msgid "Dependencies"
 #~ msgstr "종속 항목"
+
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Dependencies are not copied: select the packages they need yourself."
+msgstr ""
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
@@ -3699,6 +3718,10 @@ msgstr "리포지토리 \"{repositoryName}\"에 콘텐츠를 추가하지 못했
 #: src/components/copy-collection-to-repository-modal.tsx
 #~ msgid "Failed to copy collection version."
 #~ msgstr ""
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "Failed to copy to repository \"{repositoryName}\""
+msgstr ""
 
 #: src/components/role-import-form.tsx
 #: src/components/role-namespace-modal.tsx

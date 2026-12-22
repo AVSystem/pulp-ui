@@ -757,6 +757,11 @@ msgstr "新しいリポジトリーの追加"
 msgid "Add or remove content"
 msgstr "コンテンツの追加または削除"
 
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Add packages from another repository"
+msgstr ""
+
 #: src/actions/ansible-remote-create.tsx
 #: src/framework/list/remote-list.tsx
 msgid "Add remote"
@@ -840,6 +845,10 @@ msgstr "{repositoryName} へのコンテンツの追加"
 #: src/framework/content/upload-dialog.tsx
 msgid "Addition of uploaded files to {repositoryName}"
 msgstr "{repositoryName} へのアップロード済みファイルの追加"
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
+msgstr ""
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Addition started for repository \"{repositoryName}\"."
@@ -2219,6 +2228,11 @@ msgstr "CLI 設定のコピー"
 #~ msgid "Copy content"
 #~ msgstr ""
 
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Copy of packages to {name}"
+msgstr ""
+
 #: src/descriptors/deb/sha256-cell.tsx
 msgid "Copy the SHA256 checksum"
 msgstr ""
@@ -2835,6 +2849,11 @@ msgstr "リポジトリー \"{repositoryName}\" のバージョン {number} の�
 #: src/containers/collection-detail/collection-dependencies.tsx
 #~ msgid "Dependencies"
 #~ msgstr "依存関係"
+
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Dependencies are not copied: select the packages they need yourself."
+msgstr ""
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
@@ -3699,6 +3718,10 @@ msgstr "リポジトリー \"{repositoryName}\" へのコンテンツの追加�
 #: src/components/copy-collection-to-repository-modal.tsx
 #~ msgid "Failed to copy collection version."
 #~ msgstr ""
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "Failed to copy to repository \"{repositoryName}\""
+msgstr ""
 
 #: src/components/role-import-form.tsx
 #: src/components/role-namespace-modal.tsx

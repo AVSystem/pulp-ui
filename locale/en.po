@@ -758,6 +758,11 @@ msgstr "Add new repository"
 msgid "Add or remove content"
 msgstr "Add or remove content"
 
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Add packages from another repository"
+msgstr "Add packages from another repository"
+
 #: src/actions/ansible-remote-create.tsx
 #: src/framework/list/remote-list.tsx
 msgid "Add remote"
@@ -841,6 +846,10 @@ msgstr "Addition of content to {repositoryName}"
 #: src/framework/content/upload-dialog.tsx
 msgid "Addition of uploaded files to {repositoryName}"
 msgstr "Addition of uploaded files to {repositoryName}"
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
+msgstr "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Addition started for repository \"{repositoryName}\"."
@@ -2220,6 +2229,11 @@ msgstr "Copy CLI configuration"
 #~ msgid "Copy content"
 #~ msgstr "Copy content"
 
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Copy of packages to {name}"
+msgstr "Copy of packages to {name}"
+
 #: src/descriptors/deb/sha256-cell.tsx
 msgid "Copy the SHA256 checksum"
 msgstr "Copy the SHA256 checksum"
@@ -2836,6 +2850,11 @@ msgstr "Deletion started for version {number} of repository \"{repositoryName}\"
 #: src/containers/collection-detail/collection-dependencies.tsx
 #~ msgid "Dependencies"
 #~ msgstr "Dependencies"
+
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Dependencies are not copied: select the packages they need yourself."
+msgstr "Dependencies are not copied: select the packages they need yourself."
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
@@ -3700,6 +3719,10 @@ msgstr "Failed to add content to repository \"{repositoryName}\""
 #: src/components/copy-collection-to-repository-modal.tsx
 #~ msgid "Failed to copy collection version."
 #~ msgstr "Failed to copy collection version."
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "Failed to copy to repository \"{repositoryName}\""
+msgstr "Failed to copy to repository \"{repositoryName}\""
 
 #: src/components/role-import-form.tsx
 #: src/components/role-namespace-modal.tsx

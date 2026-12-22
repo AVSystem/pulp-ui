@@ -757,6 +757,11 @@ msgstr "Ajouter un nouveau référentiel"
 msgid "Add or remove content"
 msgstr "Ajouter ou supprimer du contenu"
 
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Add packages from another repository"
+msgstr ""
+
 #: src/actions/ansible-remote-create.tsx
 #: src/framework/list/remote-list.tsx
 msgid "Add remote"
@@ -840,6 +845,10 @@ msgstr "Ajout de contenu à {repositoryName}"
 #: src/framework/content/upload-dialog.tsx
 msgid "Addition of uploaded files to {repositoryName}"
 msgstr "Ajout de fichiers téléversés à {repositoryName}"
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
+msgstr ""
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Addition started for repository \"{repositoryName}\"."
@@ -2219,6 +2228,11 @@ msgstr "Copier la configuration CLI"
 #~ msgid "Copy content"
 #~ msgstr ""
 
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Copy of packages to {name}"
+msgstr ""
+
 #: src/descriptors/deb/sha256-cell.tsx
 msgid "Copy the SHA256 checksum"
 msgstr ""
@@ -2835,6 +2849,11 @@ msgstr "La suppression a démarré pour la version {number} du référentiel \"{
 #: src/containers/collection-detail/collection-dependencies.tsx
 #~ msgid "Dependencies"
 #~ msgstr "Dépendances"
+
+#: src/descriptors/deb/descriptor.tsx
+#: src/framework/content/add-content-dialog.test.tsx
+msgid "Dependencies are not copied: select the packages they need yourself."
+msgstr ""
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
@@ -3699,6 +3718,10 @@ msgstr "Échec de l'ajout de contenu au référentiel \"{repositoryName}\""
 #: src/components/copy-collection-to-repository-modal.tsx
 #~ msgid "Failed to copy collection version."
 #~ msgstr ""
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "Failed to copy to repository \"{repositoryName}\""
+msgstr ""
 
 #: src/components/role-import-form.tsx
 #: src/components/role-namespace-modal.tsx
