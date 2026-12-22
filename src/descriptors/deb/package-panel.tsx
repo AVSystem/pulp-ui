@@ -16,19 +16,37 @@ import {
   Title,
 } from '@patternfly/react-core';
 import { type ReactNode, useMemo } from 'react';
-import { ListErrorState, Spinner } from 'src/components';
+import { ListErrorState, PulpCopyButton, Spinner } from 'src/components';
+import {
+  type ArtifactSize,
+  useArtifactSize,
+} from 'src/entities/core/artifact/queries';
 import type { DebPackageDetail } from 'src/entities/deb/model';
 import { isDebPackageHref, readPackage } from 'src/entities/deb/package';
 import { usePackageReleaseComponents } from 'src/entities/deb/queries';
 import { RELEASE_COMPONENT_BOUND } from 'src/entities/deb/structure';
 import type { ContentDetailProps } from 'src/framework/descriptor';
 import { LabelChips } from 'src/framework/labels/label-chips';
+import {
+  TOKEN_PLACEHOLDER,
+  USER_PLACEHOLDER,
+} from 'src/framework/snippets/urls';
 import { useSessionQuery } from 'src/query/use-session-query';
+import { getHumanSize } from 'src/utilities/get-human-size';
 import {
   isSessionEnd,
   requestErrorDescription,
   requestErrorStatus,
 } from 'src/utilities/request-error';
+import { shellQuote } from 'src/utilities/shell-quote';
+import {
+  type DistributionServing,
+  type NoLinkReason,
+  type PackageServing,
+  type ServingScope,
+  UNSCOPED,
+  usePackageServing,
+} from './package-serving';
 
 // The side panel of one deb package: what the package itself carries, read
 // once by its address, in the order of a control file.
@@ -40,6 +58,11 @@ interface PanelContext {
   href: string;
   version: string | null | undefined;
   section: ContentDetailProps['section'];
+  // The size of the file of the package, when the user may read the artifact.
+  size: ArtifactSize;
+  // Where the distributions that serve the repository the panel was opened from
+  // publish the package.
+  serving: PackageServing;
 }
 
 // One row of the panel. A row whose value is empty, or that says it is not
@@ -143,6 +166,152 @@ const ReleaseComponentsValue = ({ href, version }: PanelContext) => {
   );
 };
 
+// Every path under which the distributions publish the package, one per line.
+const publishedPathsOf = ({ serving }: PanelContext): string[] =>
+  serving.status === 'ready'
+    ? Array.from(
+        new Set(
+          serving.lines.flatMap(({ state }) =>
+            state.kind === 'published' ? state.paths : [],
+          ),
+        ),
+      ).sort()
+    : [];
+
+// The address of a published path under the address a distribution is read at.
+// Each segment is encoded, so a file name never changes the shape of the
+// address.
+const addressOf = (base: string, path: string): string =>
+  `${base}${path.split('/').map(encodeURIComponent).join('/')}`;
+
+// Why a distribution gives no link, in words for the person looking at the
+// package.
+const NO_LINK: Record<NoLinkReason, MessageDescriptor> = {
+  'no-publication': msg`The distribution serves no publication`,
+  'cannot-check': msg`What the distribution serves cannot be checked with your permissions`,
+  'by-timestamp': msg`The distribution serves by timestamp, which has no download link here`,
+  verbatim: msg`The distribution serves a verbatim publication`,
+  absent: msg`The distribution serves a version without this package`,
+  'no-component': msg`The distribution publishes this package in no release component`,
+  'too-many-components': msg`The version the distribution serves has more release components than are read`,
+  unknown: msg`No download path can be worked out for this package`,
+};
+
+// The line a command-line client uses to fetch a file of a guarded
+// distribution. The account and the token are placeholders for the reader to
+// replace: no credential is ever read or written here.
+const curlLine = (address: string): string =>
+  `curl -fsSLO -u ${shellQuote(`${USER_PLACEHOLDER}:${TOKEN_PLACEHOLDER}`)} ${shellQuote(address)}`;
+
+// What one distribution gives for the package: a link to the file when it is
+// published and the distribution is public; the address and a command with
+// placeholders where credentials are needed, because the content app ignores
+// the session and a plain link would fail; the reason there is none otherwise.
+const DownloadLine = ({ line }: { line: DistributionServing }) => {
+  const { state, url, guarded } = line;
+
+  if (state.kind === 'loading') {
+    return <Skeleton width='70%' />;
+  }
+  if (state.kind === 'error') {
+    return (
+      <>
+        {t`What this distribution serves could not be read.`}{' '}
+        <Button variant='link' isInline onClick={state.retry}>
+          {t`Retry`}
+        </Button>
+      </>
+    );
+  }
+  if (state.kind === 'none') {
+    return <>{i18n._(NO_LINK[state.reason])}</>;
+  }
+  if (url === null) {
+    return (
+      <>{t`The server reports no address to download from for this distribution`}</>
+    );
+  }
+  const path = state.paths[0] as string;
+  const address = addressOf(url, path);
+
+  if (!guarded) {
+    return (
+      <a href={address} download>
+        {path.split('/').pop()}
+      </a>
+    );
+  }
+
+  return (
+    <>
+      <span>{address}</span> <PulpCopyButton text={address} />
+      <br />
+      <code>{curlLine(address)}</code>
+    </>
+  );
+};
+
+// The download link of the package: one line for each distribution that serves
+// the repository.
+const DownloadValue = ({ serving }: PanelContext) => {
+  if (serving.status === 'unscoped') {
+    return <>{t`Open the package from a repository to get a download link`}</>;
+  }
+  if (serving.status === 'loading') {
+    return <Skeleton width='70%' />;
+  }
+  if (serving.status === 'error') {
+    return (
+      <>
+        {t`The distributions of this repository could not be read.`}{' '}
+        <Button variant='link' isInline onClick={serving.retry}>
+          {t`Retry`}
+        </Button>
+      </>
+    );
+  }
+
+  if (serving.lines.length === 0) {
+    return <>{t`No distribution serves this repository`}</>;
+  }
+  const named = serving.lines.length > 1;
+
+  return (
+    <>
+      {serving.lines.map((line) => (
+        <div key={line.href} data-cy='DownloadLine'>
+          {named ? <strong>{line.name}</strong> : null}
+          {named ? <br /> : null}
+          <DownloadLine line={line} />
+        </div>
+      ))}
+    </>
+  );
+};
+
+// The size of the file, in human units. The row is left out when the size is not
+// available to the user (reading artifacts is a permission of its own), which is not a
+// failure; any other failure shows in the row with a button that reads again.
+const sizeOf = ({ size }: PanelContext): ReactNode => {
+  switch (size.state) {
+    case 'ready':
+      return getHumanSize(size.size);
+    case 'loading':
+      return <Skeleton width='30%' />;
+    case 'error':
+      return (
+        <>
+          {t`The size could not be read.`}{' '}
+          <Button variant='link' isInline onClick={size.retry}>
+            {t`Retry`}
+          </Button>
+        </>
+      );
+    default:
+      return null;
+  }
+};
+
 const labelsOf = ({ pkg }: PanelContext) =>
   Object.keys(pkg.pulp_labels ?? {}).length > 0 ? (
     <LabelChips labels={pkg.pulp_labels} />
@@ -168,6 +337,7 @@ const PANEL_ROWS: readonly PanelRow[] = [
     label: msg`SHA256`,
     value: ({ pkg }) => textOf(pkg, 'sha256'),
   },
+  { id: 'size', label: msg`Size`, value: sizeOf },
   { id: 'labels', label: msg`Labels`, value: labelsOf },
   {
     // What a version removed is not in the version, and a list of every package
@@ -176,6 +346,25 @@ const PANEL_ROWS: readonly PanelRow[] = [
     label: msg`Release / component`,
     shown: ({ version, section }) => !!version && section !== 'removed',
     value: (context) => <ReleaseComponentsValue {...context} />,
+  },
+  // The path the package had where it came from.
+  {
+    id: 'upstream-path',
+    label: msg`Upstream path`,
+    value: ({ pkg }) => textOf(pkg, 'relative_path'),
+  },
+  {
+    // The path a package has in the pool of a publication depends on the layout
+    // of the publication and the component it is published in.
+    id: 'published-path',
+    label: msg`Published path`,
+    shown: (context) => publishedPathsOf(context).length > 0,
+    value: (context) => publishedPathsOf(context).join('\n'),
+  },
+  {
+    id: 'download',
+    label: msg`Download`,
+    value: (context) => <DownloadValue {...context} />,
   },
 ];
 
@@ -210,6 +399,9 @@ export function PackagePanel({
   href,
   version,
   section,
+  repository,
+  plugin,
+  descriptor,
   close,
 }: ContentDetailProps) {
   const known = isDebPackageHref(href);
@@ -253,7 +445,52 @@ export function PackagePanel({
     );
   }
 
-  const context: PanelContext = { pkg, href, version, section };
+  const loaded = { pkg, href, version, section, close };
+
+  // Where the package is published is read for the repository the list is about.
+  // A list that is not about one has no distributions to ask.
+  return repository &&
+    plugin &&
+    descriptor?.distribution &&
+    descriptor.publication ? (
+    <ScopedPanel {...loaded} scope={{ plugin, descriptor, repository }} />
+  ) : (
+    <LoadedPanel {...loaded} serving={UNSCOPED} />
+  );
+}
+
+interface LoadedProps {
+  pkg: DebPackageDetail;
+  href: string;
+  version: string | null | undefined;
+  section: ContentDetailProps['section'];
+  close: () => void;
+}
+
+// The panel of a package for a list that is about one repository: the
+// distributions that serve it are read here, once, for every row that shows
+// where the package is published.
+const ScopedPanel = ({
+  scope,
+  ...loaded
+}: LoadedProps & { scope: ServingScope }) => (
+  <LoadedPanel
+    {...loaded}
+    serving={usePackageServing(scope, loaded.href, loaded.pkg)}
+  />
+);
+
+// The panel of a package that was read: its head and every row it shows.
+const LoadedPanel = ({
+  pkg,
+  href,
+  version,
+  section,
+  close,
+  serving,
+}: LoadedProps & { serving: PackageServing }) => {
+  const size = useArtifactSize(pkg.artifact);
+  const context: PanelContext = { pkg, href, version, section, size, serving };
 
   return (
     <>
@@ -278,4 +515,4 @@ export function PackagePanel({
       </DrawerPanelBody>
     </>
   );
-}
+};

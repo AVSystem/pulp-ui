@@ -3080,9 +3080,9 @@ msgstr "Dominio habilitado"
 msgid "Done"
 msgstr "Finalizado"
 
-#: src/components/collection-info.tsx
-#~ msgid "Download"
-#~ msgstr "Descargar"
+#: src/descriptors/deb/package-panel.tsx
+msgid "Download"
+msgstr "Descargar"
 
 #: src/containers/ansible-role/role-detail.tsx
 #~ msgid "Download {0} tarball"
@@ -5493,6 +5493,7 @@ msgstr ""
 msgid "No distribution serves this publication."
 msgstr "Ninguna distribución sirve esta publicación."
 
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/detail/distributions-tab.tsx
 msgid "No distribution serves this repository"
 msgstr "Ninguna distribución sirve este repositorio"
@@ -5509,6 +5510,10 @@ msgstr "No se ha creado ninguna distribución"
 #: src/framework/distributions/distribution-list.tsx
 msgid "No distributions yet"
 msgstr "Aún no hay distribuciones"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "No download path can be worked out for this package"
+msgstr ""
 
 #: src/framework/detail/version-content.tsx
 msgid "No earlier version"
@@ -6071,6 +6076,10 @@ msgstr "Solo se muestran las {0} publicaciones más recientes."
 #: src/shell/shell.tsx
 msgid "Open navigation"
 msgstr "Abrir la navegación"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "Open the package from a repository to get a download link"
+msgstr ""
 
 #: src/menu.tsx
 msgid "Operations"
@@ -6723,6 +6732,10 @@ msgstr "Publicar con npm"
 #: src/containers/execution-environment-detail/execution-environment-detail-images.tsx
 #~ msgid "Published"
 #~ msgstr "Publicado"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "Published path"
+msgstr ""
 
 #: src/framework/publish/serving-fix.tsx
 msgid "Publishing is not available."
@@ -8635,6 +8648,7 @@ msgstr "Publicación simple"
 msgid "Single sign on URL."
 msgstr "URL de inicio de sesión único."
 
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/content/upload-dialog.tsx
 msgid "Size"
 msgstr "Tamaño"
@@ -9346,6 +9360,26 @@ msgstr "La distribución \"{trimmedName}\" aún se está creando y todavía no s
 msgid "The distribution {name} serves this repository through its publications, so it serves nothing new until one is made."
 msgstr "La distribución {name} sirve este repositorio a través de sus publicaciones, por lo que no sirve nada nuevo hasta que se cree una."
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution publishes this package in no release component"
+msgstr ""
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution serves a verbatim publication"
+msgstr ""
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution serves a version without this package"
+msgstr ""
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution serves by timestamp, which has no download link here"
+msgstr ""
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution serves no publication"
+msgstr ""
+
 #: src/framework/distributions/protection-choice.tsx
 msgid "The distribution will have no content guard: anyone who can reach this server can download its content without signing in."
 msgstr "La distribución no tendrá protección de contenido: cualquiera que pueda llegar a este servidor puede descargar su contenido sin iniciar sesión."
@@ -9379,6 +9413,10 @@ msgstr "No se pudieron listar las distribuciones de este repositorio, por lo que
 #: src/framework/publish/publish-dialog.tsx
 msgid "The distributions of this repository could not be read, so none can be moved from here. You can still publish."
 msgstr "No se pudieron leer las distribuciones de este repositorio, por lo que no se puede mover ninguna desde aquí. Aun así puede publicar."
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distributions of this repository could not be read."
+msgstr ""
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -9725,6 +9763,10 @@ msgstr "El servidor protegió la distribución con {guard}."
 msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
 msgstr ""
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "The server reports no address to download from for this distribution"
+msgstr ""
+
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."
 msgstr "El servidor no informa de ninguna URL de cliente para esta distribución, por lo que no hay configuración de cliente que mostrar."
@@ -9788,6 +9830,10 @@ msgstr ""
 msgid "The signing services of individual releases sign this publication unless you pick another service."
 msgstr ""
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "The size could not be read."
+msgstr ""
+
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
 msgstr "La respuesta de estado no enumera ningún plugin."
@@ -9847,6 +9893,10 @@ msgstr "No se pudo eliminar la versión."
 #: src/framework/content/add-content-dialog.tsx
 msgid "The version could not be read: {0}"
 msgstr "No se pudo leer la versión: {0}"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The version the distribution serves has more release components than are read"
+msgstr ""
 
 #: src/shell/theme-menu.tsx
 msgid "Theme"
@@ -10460,6 +10510,10 @@ msgstr "Subiendo"
 #~ msgid "Upstream name"
 #~ msgstr "Nombre del upstream"
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "Upstream path"
+msgstr ""
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "Upstream release fields"
 msgstr ""
@@ -11019,6 +11073,14 @@ msgstr "wget"
 #: src/framework/distributions/delete-distribution-dialog.tsx
 msgid "What it serves is kept. Clients lose the address it is reached at."
 msgstr "Lo que sirve se conserva. Los clientes pierden la dirección por la que se accede a ella."
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "What the distribution serves cannot be checked with your permissions"
+msgstr ""
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "What this distribution serves could not be read."
+msgstr ""
 
 #: src/session/reauth-dialog.tsx
 msgid "What you have entered on this page is kept."

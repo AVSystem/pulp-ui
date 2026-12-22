@@ -4,7 +4,7 @@ import {
 } from '@pulp-ui/sdk/deb/content-packages';
 import { contentDebReleaseArchitecturesList } from '@pulp-ui/sdk/deb/content-release-architectures';
 import { contentDebReleaseComponentsList } from '@pulp-ui/sdk/deb/content-release-components';
-import { chunkByUrl } from 'src/entities/batch';
+import { chunkByUrl, runBounded } from 'src/entities/batch';
 import { type Page } from 'src/entities/plugin/model';
 import { type Options, asParams } from 'src/entities/plugin/request';
 import { parseResponse } from 'src/entities/response-shape';
@@ -133,4 +133,39 @@ export async function packagesInReleaseComponent(
   }
 
   return found;
+}
+
+// How many release components of one version are read at once.
+const COMPONENT_READ_CONCURRENCY = 4;
+
+// The release components one package is in within a version: one read of the
+// version's release components and one read of the packages of each. Null when
+// the version has more than RELEASE_COMPONENT_BOUND release components, with no
+// further read. A failed read is thrown; it is never taken for a package that is
+// in none.
+export async function releaseComponentsOfPackage(
+  version: string,
+  href: string,
+  options?: Options,
+): Promise<ReleaseComponent[] | null> {
+  const all = await releaseComponentsOfVersion(version, options);
+
+  if (all.count > RELEASE_COMPONENT_BOUND) {
+    return null;
+  }
+  const answers = await runBounded(
+    all.results,
+    COMPONENT_READ_CONCURRENCY,
+    (releaseComponent) =>
+      packagesInReleaseComponent(
+        version,
+        releaseComponent.pulp_href,
+        [href],
+        options,
+      ),
+  );
+
+  return all.results.filter((_each, position) =>
+    answers[position]?.includes(href),
+  );
 }

@@ -3081,9 +3081,9 @@ msgstr "Domain enabled"
 msgid "Done"
 msgstr "Done"
 
-#: src/components/collection-info.tsx
-#~ msgid "Download"
-#~ msgstr "Download"
+#: src/descriptors/deb/package-panel.tsx
+msgid "Download"
+msgstr "Download"
 
 #: src/containers/ansible-role/role-detail.tsx
 #~ msgid "Download {0} tarball"
@@ -5494,6 +5494,7 @@ msgstr "No default service"
 msgid "No distribution serves this publication."
 msgstr "No distribution serves this publication."
 
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/detail/distributions-tab.tsx
 msgid "No distribution serves this repository"
 msgstr "No distribution serves this repository"
@@ -5510,6 +5511,10 @@ msgstr "No distributions created"
 #: src/framework/distributions/distribution-list.tsx
 msgid "No distributions yet"
 msgstr "No distributions yet"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "No download path can be worked out for this package"
+msgstr "No download path can be worked out for this package"
 
 #: src/framework/detail/version-content.tsx
 msgid "No earlier version"
@@ -6072,6 +6077,10 @@ msgstr "Only the newest {0} publications are listed."
 #: src/shell/shell.tsx
 msgid "Open navigation"
 msgstr "Open navigation"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "Open the package from a repository to get a download link"
+msgstr "Open the package from a repository to get a download link"
 
 #: src/menu.tsx
 msgid "Operations"
@@ -6724,6 +6733,10 @@ msgstr "Publish with npm"
 #: src/containers/execution-environment-detail/execution-environment-detail-images.tsx
 #~ msgid "Published"
 #~ msgstr "Published"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "Published path"
+msgstr "Published path"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "Publishing is not available."
@@ -8636,6 +8649,7 @@ msgstr "Simple publishing"
 msgid "Single sign on URL."
 msgstr "Single sign on URL."
 
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/content/upload-dialog.tsx
 msgid "Size"
 msgstr "Size"
@@ -9347,6 +9361,26 @@ msgstr "The distribution \"{trimmedName}\" is still being created and is not ser
 msgid "The distribution {name} serves this repository through its publications, so it serves nothing new until one is made."
 msgstr "The distribution {name} serves this repository through its publications, so it serves nothing new until one is made."
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution publishes this package in no release component"
+msgstr "The distribution publishes this package in no release component"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution serves a verbatim publication"
+msgstr "The distribution serves a verbatim publication"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution serves a version without this package"
+msgstr "The distribution serves a version without this package"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution serves by timestamp, which has no download link here"
+msgstr "The distribution serves by timestamp, which has no download link here"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distribution serves no publication"
+msgstr "The distribution serves no publication"
+
 #: src/framework/distributions/protection-choice.tsx
 msgid "The distribution will have no content guard: anyone who can reach this server can download its content without signing in."
 msgstr "The distribution will have no content guard: anyone who can reach this server can download its content without signing in."
@@ -9380,6 +9414,10 @@ msgstr "The distributions of this repository could not be listed, so the effect 
 #: src/framework/publish/publish-dialog.tsx
 msgid "The distributions of this repository could not be read, so none can be moved from here. You can still publish."
 msgstr "The distributions of this repository could not be read, so none can be moved from here. You can still publish."
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The distributions of this repository could not be read."
+msgstr "The distributions of this repository could not be read."
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -9726,6 +9764,10 @@ msgstr "The server protected the distribution with {guard}."
 msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
 msgstr "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "The server reports no address to download from for this distribution"
+msgstr "The server reports no address to download from for this distribution"
+
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."
 msgstr "The server reports no client URL for this distribution, so there is no client configuration to show."
@@ -9789,6 +9831,10 @@ msgstr "The signing service of the repository signs this publication unless you 
 msgid "The signing services of individual releases sign this publication unless you pick another service."
 msgstr "The signing services of individual releases sign this publication unless you pick another service."
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "The size could not be read."
+msgstr "The size could not be read."
+
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
 msgstr "The status answer lists no plugins."
@@ -9848,6 +9894,10 @@ msgstr "The version could not be deleted."
 #: src/framework/content/add-content-dialog.tsx
 msgid "The version could not be read: {0}"
 msgstr "The version could not be read: {0}"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The version the distribution serves has more release components than are read"
+msgstr "The version the distribution serves has more release components than are read"
 
 #: src/shell/theme-menu.tsx
 msgid "Theme"
@@ -10461,6 +10511,10 @@ msgstr "Uploading"
 #~ msgid "Upstream name"
 #~ msgstr "Upstream name"
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "Upstream path"
+msgstr "Upstream path"
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "Upstream release fields"
 msgstr "Upstream release fields"
@@ -11020,6 +11074,14 @@ msgstr "wget"
 #: src/framework/distributions/delete-distribution-dialog.tsx
 msgid "What it serves is kept. Clients lose the address it is reached at."
 msgstr "What it serves is kept. Clients lose the address it is reached at."
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "What the distribution serves cannot be checked with your permissions"
+msgstr "What the distribution serves cannot be checked with your permissions"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "What this distribution serves could not be read."
+msgstr "What this distribution serves could not be read."
 
 #: src/session/reauth-dialog.tsx
 msgid "What you have entered on this page is kept."

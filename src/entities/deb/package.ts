@@ -8,12 +8,13 @@ import {
 } from '@pulp-ui/sdk/deb/content-packages';
 import type { DebPackage } from '@pulp-ui/sdk/deb/models/content-packages/deb-package.zod';
 import { makeContentEntity } from 'src/entities/plugin/content';
-import type { Options } from 'src/entities/plugin/request';
+import { type Options, asParams } from 'src/entities/plugin/request';
 import { parseResponse } from 'src/entities/response-shape';
 import {
   type DebPackageDetail,
   debPackageDetailSchema,
   debPackageSchema,
+  packageHrefPageSchema,
 } from './model';
 
 // The deb packages of a repository version, which the version page lists: the
@@ -80,5 +81,30 @@ export async function readPackage(
   return parseResponse(
     debPackageDetailSchema,
     await contentDebPackagesRead(href, undefined, options),
+  );
+}
+
+// Whether a repository version holds a package: one read of the version's
+// packages narrowed to the address asked about. A failed read is thrown; it is
+// never taken for "not in the version".
+export async function packageInVersion(
+  href: string,
+  version: string,
+  options?: Options,
+): Promise<boolean> {
+  if (!isDebPackageHref(href)) {
+    throw new NotADebPackageError();
+  }
+  const data = await contentDebPackagesList(
+    asParams<Parameters<typeof contentDebPackagesList>[0]>({
+      repository_version: version,
+      pulp_href__in: [href],
+      fields: ['pulp_href'],
+    }),
+    options,
+  );
+
+  return parseResponse(packageHrefPageSchema, data).results.some(
+    (row) => row.pulp_href === href,
   );
 }
