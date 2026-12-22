@@ -442,11 +442,17 @@ describe(
     it("lists the deb packages with the plugin's columns", async () => {
       const lab = serveDeb();
 
-      render('/deb/repositories/tools/versions/1');
+      const { user } = render('/deb/repositories/tools/versions/1');
 
+      // the packages open grouped; the first switch is the present part's
+      const [flatList] = await screen.findAllByRole('button', {
+        name: 'File list',
+      });
+      await user.click(flatList as HTMLElement);
       const present = await screen.findByRole('grid', {
         name: 'Packages present',
       });
+      await within(present).findByRole('columnheader', { name: 'SHA256' });
       expect(
         within(present)
           .getAllByRole('columnheader')

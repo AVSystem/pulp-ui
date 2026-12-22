@@ -16,6 +16,7 @@ import type { ReactNode } from 'react';
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
+  Alert,
   type AlertType,
   AppliedFilters,
   CompoundFilter,
@@ -487,6 +488,23 @@ export function ContentList<Row extends { pulp_href: string }>({
     title: i18n._(label),
     type: sortField ? 'alpha' : 'none',
   }));
+  const listed = new Intl.NumberFormat(i18n.locale).format(
+    grouped.data?.count ?? 0,
+  );
+  const tooManyNote = t`Too many packages to group here (${listed}); filter the list or use the file list`;
+  // The switch between the groups and the plain list keeps the filters and
+  // starts at the first page, which means something else in the other layout.
+  const chooseLayout = (toFlat: boolean) => {
+    const to = withView(
+      searchOf({ ...params, page: 1 } as ListParams, options),
+      toFlat,
+    );
+    if (address) {
+      address.onChange(to);
+    } else {
+      navigate({ search: to });
+    }
+  };
   const clearFilters = () => {
     setInputText('');
     updateParams({
@@ -524,6 +542,26 @@ export function ContentList<Row extends { pulp_href: string }>({
                 />
               </ToolbarItem>
             </ToolbarGroup>
+            {groupBy && !tooMany ? (
+              <ToolbarGroup>
+                <ToolbarItem>
+                  <ToggleGroup aria-label={t`Layout`}>
+                    <ToggleGroupItem
+                      text={t`Grouped`}
+                      buttonId='content-layout-grouped'
+                      isSelected={showGrouped}
+                      onChange={() => chooseLayout(false)}
+                    />
+                    <ToggleGroupItem
+                      text={t`File list`}
+                      buttonId='content-layout-flat'
+                      isSelected={!showGrouped}
+                      onChange={() => chooseLayout(true)}
+                    />
+                  </ToggleGroup>
+                </ToolbarItem>
+              </ToolbarGroup>
+            ) : null}
             {selecting && !showGrouped ? (
               <ToolbarGroup>
                 <ToolbarItem>
@@ -548,6 +586,7 @@ export function ContentList<Row extends { pulp_href: string }>({
           isTop
         />
       </div>
+      {tooMany ? <Alert variant='info' isInline title={tooManyNote} /> : null}
       <div>
         <AppliedFilters
           updateParams={(next) => {

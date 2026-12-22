@@ -211,6 +211,7 @@ function GroupFiles<Row extends { pulp_href: string }>({
   }
 
   const { count } = query.data;
+  const name = group.key;
   const loaded = !query.isPlaceholderData;
   const format = new Intl.NumberFormat(i18n.locale);
   const shown = format.format(rows.length);
@@ -219,7 +220,7 @@ function GroupFiles<Row extends { pulp_href: string }>({
   return (
     <>
       <Table
-        aria-label={t`Files of ${group.key}`}
+        aria-label={t`Files of ${name}`}
         variant='compact'
         data-rows-loaded={loaded}
         data-columns-loaded={loaded && extras.state !== 'loading'}

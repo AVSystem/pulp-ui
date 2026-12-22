@@ -104,6 +104,7 @@ function listConfig(type: ContentTypeDef): ContentListConfig<{
     defaultSort: type.defaultSort,
     useRowExtras: type.useRowExtras,
     useFilterChoices: type.useFilterChoices,
+    groupBy: type.groupBy,
   };
 }
 
