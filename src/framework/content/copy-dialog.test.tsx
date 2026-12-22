@@ -22,7 +22,7 @@ import {
 } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
-import type { CopyDef } from '../descriptor';
+import type { CopyDef, CopyHintProps } from '../descriptor';
 import { PLUGIN_MANIFESTS, type PluginManifest } from '../manifest';
 import { frameworkRoutes } from '../routes';
 import { WatchedTasksProvider } from '../watched-tasks';
@@ -81,7 +81,25 @@ const row = (n: number) => ({
   pulp_labels: {},
 });
 
-function declareCopy() {
+// A hint that shows how many units are selected and adds one more on request.
+const Hint = ({ sourceVersion, selected, onAdd }: CopyHintProps) => (
+  <div data-cy='hint'>
+    <p>{`Hint for ${selected.length} selected from ${sourceVersion}`}</p>
+    <button
+      type='button'
+      onClick={() =>
+        onAdd({
+          href: `${FILES}00000000-0000-4000-8000-000000000099/`,
+          row: { relative_path: 'docs/extra.txt' },
+        })
+      }
+    >
+      Add the extra one
+    </button>
+  </div>
+);
+
+function declareCopy(hint?: CopyDef['hint']) {
   const copy = vi.fn(async () => ({
     task: TASK_HREF,
     path: 'copy' as const,
@@ -92,6 +110,7 @@ function declareCopy() {
     actionLabel: msg`Add packages from another repository`,
     note: msg`Dependencies are not copied: select the packages they need yourself.`,
     taskLabel: (name) => msg`Copy of packages to ${name}`,
+    ...(hint ? { hint } : {}),
   };
   return copy;
 }
@@ -195,6 +214,48 @@ describe(
           'Nothing new was added: the target already holds these packages.',
         ),
       ).toBeVisible();
+    });
+
+    it('shows the hint of the plugin above Copy and copies the units it adds with the ticked ones', async () => {
+      const copy = declareCopy(Hint);
+      const lab = serveLab();
+      const { user } = render();
+
+      await user.click(
+        await screen.findByRole('checkbox', {
+          name: 'Select docs/file-001.txt',
+        }),
+      );
+      await user.click(
+        await screen.findByRole('button', { name: 'Copy to...' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+
+      expect(
+        within(dialog).getByText(`Hint for 1 selected from ${lab.latest}`),
+      ).toBeVisible();
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Add the extra one' }),
+      );
+      expect(
+        within(dialog).getByText(`Hint for 2 selected from ${lab.latest}`),
+      ).toBeVisible();
+      await user.click(
+        await within(dialog).findByRole('combobox', {
+          name: 'Select a repository',
+        }),
+      );
+      await user.click(await screen.findByRole('option', { name: 'mirror' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Copy' }));
+
+      await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
+      const sent = copy.mock.calls[0] as unknown as [
+        { content: { href: string }[] },
+      ];
+      expect(sent[0].content.map(({ href }) => href)).toEqual([
+        lab.rows[0].pulp_href,
+        `${FILES}00000000-0000-4000-8000-000000000099/`,
+      ]);
     });
 
     it('offers no selection to a user who holds no modify permission', async () => {
