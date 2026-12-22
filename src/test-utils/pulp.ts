@@ -650,8 +650,16 @@ function repositoryPulpType(row: { pulp_href: string }): string {
   return app === 'deb' ? 'deb.deb' : `${app}.${type}`;
 }
 
+// The `pulp_type` the server gives a publication, read from the kind in its
+// address: `deb/apt` is `deb.apt-publication`, `file/file` is `file.file`.
+function publicationPulpType(row: { pulp_href: string }): string {
+  const kind = /\/publications\/([^/]+)\/([^/]+)\//.exec(row.pulp_href);
+
+  return kind?.[1] === 'deb' ? `deb.${kind[2]}-publication` : `${kind?.[1]}.${kind?.[2]}`;
+}
+
 // The publications of every plugin through the one list that holds them all:
-// the `pulp_href__in` and `repository` filters, the ordering, the `fields` cut
+// the `pulp_href__in`, `pulp_type__in` and `repository` filters, the ordering, the `fields` cut
 // and the paging of listOf. The query of every request is recorded, in order.
 export function corePublicationListHandler<T extends { pulp_href: string }>(
   rows: T[],
@@ -662,9 +670,11 @@ export function corePublicationListHandler<T extends { pulp_href: string }>(
     pageSize,
     matching: (row, query) => {
       const hrefs = inSetOf(query, 'pulp_href__in');
+      const types = inSetOf(query, 'pulp_type__in');
       const repository = query.get('repository');
       return (
         (hrefs === null || hrefs.includes(row.pulp_href)) &&
+        (types === null || types.includes(publicationPulpType(row))) &&
         (repository === null ||
           (row as { repository?: unknown }).repository === repository)
       );
