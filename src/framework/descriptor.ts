@@ -211,8 +211,9 @@ export interface SyncOptionDef<Row> {
   name: string;
   label: MessageDescriptor;
   // `boolean` is a switch, `select` a choice among `options`, `text` a line of
-  // text.
-  kind: 'boolean' | 'select' | 'text';
+  // text and `signing-service` the choice of a signing service (its address) or
+  // of none, which is then offered as "Unsigned".
+  kind: 'boolean' | 'select' | 'text' | 'signing-service';
   help?: MessageDescriptor;
   // The text beside the switch of a `boolean` option, which says what turning
   // it on does; the label above names the option.
@@ -226,6 +227,28 @@ export interface SyncOptionDef<Row> {
   // says why. Null when the option is free. Called while the dialog renders,
   // so the reason may be translated with the message macro.
   fixed?: (repository: Row) => { value: unknown; reason: string } | null;
+  // What a dialog that starts a publish opens the option with, when that is
+  // not `initial`: `initial` is what the server uses when the option is left
+  // out and stays the base the option is compared with, while `start` is the
+  // value the user is shown first (a repository's own default that the server
+  // would fall back to). Called while the dialog renders.
+  start?: (repository: Row) => unknown;
+  // True for an option that a publish sends whatever its value, also when it
+  // was left as it started. An option whose omission would let the server
+  // choose differently from what the dialog shows is sent always, so the
+  // result is recorded with the publication.
+  alwaysSend?: boolean;
+  // Whether a `signing-service` option offers none as a choice for this
+  // repository. An option that offers none where the server would sign anyway
+  // would promise a result it cannot deliver. Every repository allows none
+  // when the function is absent.
+  allowNone?: (repository: Row) => boolean;
+  // A line under the option about what its current value means, for the value
+  // and repository given, or null for no line. Called while the dialog
+  // renders, so it may be translated with the message macro. A
+  // `signing-service` option left without a service draws the line as a
+  // warning.
+  note?: (value: unknown, repository: Row) => string | null;
 }
 
 // How a repository is synced. A plugin without a sync endpoint declares none.

@@ -371,6 +371,19 @@ const descriptor: PluginDescriptor<DebRepository> = {
         help: msg`Publish the release components and architectures that the packages of the repository declare. At least one of the two modes stays on.`,
         initial: () => true,
       },
+      // The server signs a publication that names no service with the
+      // repository's own, so no service sent would still sign: the choice
+      // starts at the repository's service and is always sent, which is also
+      // what records the signer with the publication.
+      {
+        name: 'signing_service',
+        label: msg`Signing service`,
+        kind: 'signing-service',
+        help: msg`The service that signs the Release files of this publication.`,
+        initial: () => null,
+        start: (repository) => repository.signing_service ?? null,
+        alwaysSend: true,
+      },
     ],
     // Turning one mode off while the other is off turns the other on, so the
     // server is never sent a publication with neither.

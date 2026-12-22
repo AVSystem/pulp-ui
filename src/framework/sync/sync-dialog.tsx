@@ -31,6 +31,7 @@ import {
   repositoryOf,
 } from '../descriptor';
 import { saveFailure } from '../form/save-errors';
+import { SigningServiceField } from '../form/signing-service-field';
 import { useWatchTask } from '../watched-tasks';
 
 interface Props {
@@ -223,8 +224,8 @@ interface OptionFieldProps {
   onChange: (value: unknown) => void;
 }
 
-// One option of the dialog: a switch, a choice among the plugin's values or a
-// line of text. An option the server would refuse for this repository shows the
+// One option of the dialog: a switch, a choice among the plugin's values, a
+// line of text or the choice of a signing service. An option the server would refuse for this repository shows the
 // value that is allowed, cannot be changed, and says why.
 export const OptionField = ({
   option,
@@ -261,6 +262,13 @@ export const OptionField = ({
             />
           ))}
         </FormSelect>
+      ) : option.kind === 'signing-service' ? (
+        <SigningServiceField
+          id={id}
+          value={typeof shown === 'string' && shown !== '' ? shown : null}
+          isDisabled={isDisabled || !!fixed}
+          onChange={onChange}
+        />
       ) : option.kind === 'text' ? (
         <TextInput
           id={id}

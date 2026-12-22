@@ -9539,6 +9539,10 @@ msgstr "De server was nog bezig met dit bestand toen het wachten eindigde."
 msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
 msgstr ""
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The service that signs the Release files of this publication."
+msgstr ""
+
 #: src/app-routes.tsx
 msgid "The session could not be checked"
 msgstr "De sessie kan niet worden gecontroleerd"
