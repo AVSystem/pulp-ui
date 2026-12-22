@@ -581,6 +581,10 @@ msgstr "확인란을 선택하면 새 버전이 모두 게시되므로 이 리�
 msgid "A value may not contain parentheses."
 msgstr "값에는 괄호를 사용할 수 없습니다."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -1336,6 +1340,18 @@ msgstr "기본 제공 역할은 편집할 수 없습니다."
 #: src/framework/bulk/bulk-menu.tsx
 msgid "Bulk actions"
 msgstr "일괄 작업"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By digest"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name and by digest"
+msgstr ""
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -4827,6 +4843,10 @@ msgstr "패키지당 유지할 최신 버전 수"
 #~ msgid "Layers"
 #~ msgstr "레이어"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Layout"
+msgstr ""
+
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
 #~ msgstr "더 알아보기"
@@ -4863,6 +4883,10 @@ msgstr "비워 두면 기본값인 연결 10개를 사용합니다."
 #: src/loaders/standalone/menu.tsx
 #~ msgid "Legacy Namespaces"
 #~ msgstr "레거시 네임스페이스"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Legacy release files"
+msgstr ""
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -6336,6 +6360,10 @@ msgstr "프리릴리스"
 msgid "Present"
 msgstr "있음"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Press Publish now to try again, or skip and publish from the repository."
+msgstr ""
+
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
 msgid "Preview"
@@ -6454,6 +6482,7 @@ msgid "Public only"
 msgstr "공개만"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "퍼블리케이션"
 
@@ -6472,6 +6501,10 @@ msgstr "버전 {number}의 퍼블리케이션을 삭제했습니다"
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "버전 {version}의 퍼블리케이션"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr ""
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"
@@ -6509,6 +6542,10 @@ msgstr "컬렉션 게시"
 msgid "Publish a flat layout where all packages are in a single release component."
 msgstr "모든 패키지가 하나의 릴리스 구성 요소에 있는 평면 레이아웃을 게시합니다."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish a Release file for each component and architecture"
+msgstr ""
+
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
 msgstr "게시가 취소되었습니다"
@@ -6536,6 +6573,10 @@ msgstr "최신 버전 게시"
 msgid "Publish new versions automatically"
 msgstr "새 버전 자동 게시"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Publish now"
+msgstr ""
+
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
 msgstr "{name} 게시"
@@ -6555,6 +6596,10 @@ msgstr "리포지토리 \"{name}\" 게시"
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish running"
 msgstr "게시 실행 중"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
+msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -8484,6 +8529,10 @@ msgstr "크기"
 #~ msgid "Size: {size}"
 #~ msgstr "크기: {size}"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Skip"
+msgstr ""
+
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
 msgstr "건너뛰기"
@@ -9592,6 +9641,10 @@ msgstr "전송 중에 세션이 종료되었습니다."
 msgid "The session ended while this one was on its way."
 msgstr "이 항목을 전송하는 중에 세션이 종료되었습니다."
 
+#: src/framework/publish/publish-now.tsx
+msgid "The settings of the last publication could not be read"
+msgstr ""
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
 msgstr ""
@@ -9871,6 +9924,14 @@ msgstr "이 프로젝트는 Ansible Galaxy UI 코드베이스를 업사이클하
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has a new version that no distribution serves until it is published."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has no earlier publication, so the default settings are offered."
 msgstr ""
 
 #: src/framework/distributions/serves-field.tsx
@@ -10240,6 +10301,10 @@ msgstr "업로드 중"
 #~ msgid "Upstream name"
 #~ msgstr "업스트림 이름"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Upstream release fields"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -10550,6 +10615,10 @@ msgstr "사용자가 그룹에 추가되면 나타납니다"
 msgid "Users will appear once created"
 msgstr "사용자가 생성되면 나타납니다"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Uses the settings of the last publication"
+msgstr ""
+
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
 msgstr "서버의 TLS 인증서 검증"
@@ -10801,6 +10870,10 @@ msgstr "켜면 거부된 패키지가 하나라도 있을 때 리포지토리 �
 #: src/descriptors/python/descriptor.tsx
 msgid "When packages are rejected"
 msgstr "패키지가 거부될 때"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
+msgstr ""
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."

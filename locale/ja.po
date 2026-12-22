@@ -581,6 +581,10 @@ msgstr "チェックを入れると新しいバージョンがすべてパブリ
 msgid "A value may not contain parentheses."
 msgstr "値に括弧を含めることはできません。"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -1336,6 +1340,18 @@ msgstr "組み込みのロールは編集できません。"
 #: src/framework/bulk/bulk-menu.tsx
 msgid "Bulk actions"
 msgstr "一括操作"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By digest"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name and by digest"
+msgstr ""
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -4827,6 +4843,10 @@ msgstr "パッケージごとに保持する最新バージョン数"
 #~ msgid "Layers"
 #~ msgstr "レイヤー"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Layout"
+msgstr ""
+
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
 #~ msgstr "詳細情報"
@@ -4863,6 +4883,10 @@ msgstr "空のままにすると、既定の 10 接続が使用されます。"
 #: src/loaders/standalone/menu.tsx
 #~ msgid "Legacy Namespaces"
 #~ msgstr "レガシー名前空間"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Legacy release files"
+msgstr ""
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -6336,6 +6360,10 @@ msgstr "プレリリース"
 msgid "Present"
 msgstr "既存"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Press Publish now to try again, or skip and publish from the repository."
+msgstr ""
+
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
 msgid "Preview"
@@ -6454,6 +6482,7 @@ msgid "Public only"
 msgstr "パブリックのみ"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "パブリケーション"
 
@@ -6472,6 +6501,10 @@ msgstr "バージョン {number} のパブリケーションを削除しまし�
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "バージョン {version} のパブリケーション"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr ""
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"
@@ -6509,6 +6542,10 @@ msgstr "コレクションをパブリッシュ"
 msgid "Publish a flat layout where all packages are in a single release component."
 msgstr "すべてのパッケージを 1 つのリリースコンポーネントに含むフラットなレイアウトをパブリッシュします。"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish a Release file for each component and architecture"
+msgstr ""
+
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
 msgstr "パブリッシュを取り消しました"
@@ -6536,6 +6573,10 @@ msgstr "最新バージョンをパブリッシュ"
 msgid "Publish new versions automatically"
 msgstr "新しいバージョンを自動的にパブリッシュ"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Publish now"
+msgstr ""
+
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
 msgstr "{name} のパブリッシュ"
@@ -6555,6 +6596,10 @@ msgstr "リポジトリー \"{name}\" をパブリッシュ"
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish running"
 msgstr "パブリッシュを実行中"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
+msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -8484,6 +8529,10 @@ msgstr "サイズ"
 #~ msgid "Size: {size}"
 #~ msgstr "サイズ: {size}"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Skip"
+msgstr ""
+
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
 msgstr "スキップする"
@@ -9592,6 +9641,10 @@ msgstr "送信中にセッションが終了しました。"
 msgid "The session ended while this one was on its way."
 msgstr "これの送信中にセッションが終了しました。"
 
+#: src/framework/publish/publish-now.tsx
+msgid "The settings of the last publication could not be read"
+msgstr ""
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
 msgstr ""
@@ -9871,6 +9924,14 @@ msgstr "このプロジェクトは、Ansible Galaxy UI のコードベースを
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has a new version that no distribution serves until it is published."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has no earlier publication, so the default settings are offered."
 msgstr ""
 
 #: src/framework/distributions/serves-field.tsx
@@ -10240,6 +10301,10 @@ msgstr "アップロード中"
 #~ msgid "Upstream name"
 #~ msgstr "アップストリーム名"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Upstream release fields"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -10550,6 +10615,10 @@ msgstr "ユーザーはこのグループへの追加後に表示されます"
 msgid "Users will appear once created"
 msgstr "ユーザーは作成後に表示されます"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Uses the settings of the last publication"
+msgstr ""
+
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
 msgstr "サーバーの TLS 証明書を検証する"
@@ -10801,6 +10870,10 @@ msgstr "オンの場合、拒否されたパッケージが 1 つでもあると
 #: src/descriptors/python/descriptor.tsx
 msgid "When packages are rejected"
 msgstr "パッケージが拒否された場合"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
+msgstr ""
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."

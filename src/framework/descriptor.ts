@@ -12,6 +12,7 @@ import type { RemoteBase, RepositoryBase } from 'src/entities/plugin/model';
 import type {
   PublicationBase,
   PublicationEntity,
+  PublishBody,
 } from 'src/entities/plugin/publication';
 import type {
   RemoteChanges,
@@ -24,6 +25,7 @@ import type {
   RepositoryCreate,
   RepositoryEntity,
 } from 'src/entities/plugin/repository';
+import type { Options } from 'src/entities/plugin/request';
 import type { ContentColumn, ContentFilter } from './detail/content-tab';
 import type { FrameworkPlugin } from './manifest';
 import type { RepositoryTab } from './route-patterns';
@@ -395,6 +397,38 @@ export interface DistributionKind<Row extends DistributionBase> {
   snippets?: SnippetDef[];
 }
 
+// One kind of publication a plugin makes from a repository, offered by the
+// publish dialog as a choice of type. A variant without `create` uses the
+// kind's entity, and one without `options` the kind's options, with the kind's
+// `adjust`. The first variant is the one the dialog opens with.
+export interface PublicationVariant<
+  Row extends RepositoryBase = RepositoryBase,
+> {
+  id: string;
+  label: MessageDescriptor;
+  // What the kind of publication is, shown under the choice while it is chosen.
+  help?: MessageDescriptor;
+  // Starts a publish of this kind and answers the address of its task, for a
+  // kind that is made at another address than the kind's entity.
+  create?: (body: PublishBody, options?: Options) => Promise<string>;
+  options?: SyncOptionDef<Row>[];
+  // Keeps the options of this variant in a combination the server accepts, as
+  // `PublicationKind.adjust` does for the kind's options.
+  adjust?: (
+    values: Record<string, unknown>,
+    changed: string,
+  ) => Record<string, unknown>;
+}
+
+// The settings a publish dialog opens with, for a repository whose publication
+// is to be repeated: the kind of publication and the value of each option. The
+// dialog treats each value as the user's own choice, so it is sent.
+export interface PublishPreset {
+  // The variant of the kind; the first one when absent.
+  variant?: string;
+  values: Record<string, unknown>;
+}
+
 // A plugin that serves a repository through a publication. Absent for a plugin
 // that has no publication endpoint.
 export interface PublicationKind<Row extends RepositoryBase = RepositoryBase> {
@@ -424,6 +458,16 @@ export interface PublicationKind<Row extends RepositoryBase = RepositoryBase> {
     values: Record<string, unknown>,
     changed: string,
   ) => Record<string, unknown>;
+  // The kinds of publication the plugin makes, when it makes more than one; the
+  // publish dialog then asks which. A plugin with none declared makes one kind.
+  variants?: PublicationVariant<Row>[];
+  // Reads the settings of the repository's newest publication, to repeat them:
+  // the kind it was and its options. Answers null for a repository that has
+  // none.
+  lastSettings?: (
+    repository: string,
+    options?: Options,
+  ) => Promise<PublishPreset | null>;
 }
 
 export interface PluginDescriptor<Row extends RepositoryBase = RepositoryBase> {

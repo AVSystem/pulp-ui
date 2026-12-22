@@ -7,10 +7,16 @@ import {
   pluginPublication,
   pluginRemote,
   pluginRepository,
+  publicationListHandler,
+  verbatimPublicationListHandler,
 } from 'src/test-utils/pulp';
 import { server } from 'src/test-utils/server';
 import { debDistribution } from './distribution';
-import { debPublication } from './publication';
+import {
+  createVerbatimPublication,
+  debPublication,
+  lastPublicationSettings,
+} from './publication';
 import { debRemote } from './remote';
 import { debRepository } from './repository';
 
@@ -251,6 +257,153 @@ describe('Unit: the deb entities', { tags: ['unit'] }, () => {
       expect(published.results).toHaveLength(1);
       expect(distributions.queries).toHaveLength(1);
       expect(publications.queries).toHaveLength(1);
+    });
+
+    it('starts a verbatim publication with one POST to the verbatim address and answers the task', async () => {
+      const calls = recorder();
+      server.use(
+        http.post(`*${API}/publications/deb/verbatim/`, async ({ request }) => {
+          await calls.record(request);
+          return HttpResponse.json({ task: TASK }, { status: 202 });
+        }),
+      );
+
+      const task = await createVerbatimPublication({
+        repository: `${API}/repositories/deb/apt/0001/`,
+      });
+
+      expect(task).toBe(TASK);
+      expect(calls.seen).toEqual([
+        {
+          method: 'POST',
+          pathname: `${API}/publications/deb/verbatim/`,
+          body: { repository: `${API}/repositories/deb/apt/0001/` },
+        },
+      ]);
+    });
+  });
+
+  describe('the settings of the last publication', () => {
+    const repository = `${API}/repositories/deb/apt/0001/`;
+    const verbatim = (created: string) => ({
+      ...pluginPublication('deb', { repository, pulp_created: created }),
+      pulp_href: `${API}/publications/deb/verbatim/${created.slice(0, 4)}/`,
+    });
+    const apt = (created: string, settings = {}) =>
+      pluginPublication('deb', {
+        repository,
+        pulp_created: created,
+        simple: false,
+        structured: true,
+        signing_service: `${API}/signing-services/0001/`,
+        layout: 'nested_by_digest',
+        publish_legacy_release_files: true,
+        publish_upstream_release_fields: false,
+        ...settings,
+      });
+
+    it('answers the apt settings of the newest publication when no verbatim one is newer', async () => {
+      const aptRows = publicationListHandler('deb', [
+        apt('2001-01-01T00:00:00Z', { layout: 'nested_by_both' }),
+        apt('2003-01-01T00:00:00Z'),
+        pluginPublication('deb', {
+          repository: `${API}/repositories/deb/apt/other/`,
+          pulp_created: '2009-01-01T00:00:00Z',
+        }),
+      ]);
+      const verbatimRows = verbatimPublicationListHandler([
+        verbatim('2002-01-01T00:00:00Z'),
+      ]);
+      server.use(aptRows.handler, verbatimRows.handler);
+
+      const last = await lastPublicationSettings(repository);
+
+      expect(last).toStrictEqual({
+        variant: 'apt',
+        values: {
+          simple: false,
+          structured: true,
+          signing_service: `${API}/signing-services/0001/`,
+          layout: 'nested_by_digest',
+          publish_legacy_release_files: true,
+          publish_upstream_release_fields: false,
+        },
+      });
+      expect(Object.fromEntries(aptRows.queries[0] ?? [])).toMatchObject({
+        repository,
+        ordering: '-pulp_created',
+        limit: '1',
+      });
+      expect(aptRows.queries[0]?.getAll('fields').sort()).toEqual([
+        'layout',
+        'publish_legacy_release_files',
+        'publish_upstream_release_fields',
+        'pulp_created',
+        'signing_service',
+        'simple',
+        'structured',
+      ]);
+      expect(Object.fromEntries(verbatimRows.queries[0] ?? [])).toMatchObject({
+        repository,
+        ordering: '-pulp_created',
+        limit: '1',
+        fields: 'pulp_created',
+      });
+    });
+
+    it('answers verbatim, with no values, when a verbatim publication is the newest', async () => {
+      server.use(
+        publicationListHandler('deb', [apt('2001-01-01T00:00:00Z')]).handler,
+        verbatimPublicationListHandler([verbatim('2005-01-01T00:00:00Z')])
+          .handler,
+      );
+
+      await expect(lastPublicationSettings(repository)).resolves.toStrictEqual({
+        variant: 'verbatim',
+        values: {},
+      });
+    });
+
+    it('leaves out an option the publication does not record, and an unrecorded signing service', async () => {
+      server.use(
+        publicationListHandler('deb', [
+          apt('2001-01-01T00:00:00Z', {
+            signing_service: null,
+            layout: undefined,
+            publish_upstream_release_fields: null,
+          }),
+        ]).handler,
+        verbatimPublicationListHandler([]).handler,
+      );
+
+      await expect(lastPublicationSettings(repository)).resolves.toStrictEqual({
+        variant: 'apt',
+        values: {
+          simple: false,
+          structured: true,
+          publish_legacy_release_files: true,
+        },
+      });
+    });
+
+    it('answers null for a repository without a publication', async () => {
+      server.use(
+        publicationListHandler('deb', []).handler,
+        verbatimPublicationListHandler([]).handler,
+      );
+
+      await expect(lastPublicationSettings(repository)).resolves.toBeNull();
+    });
+
+    it('fails when either read fails, so settings are never taken from half of the publications', async () => {
+      server.use(
+        publicationListHandler('deb', [apt('2001-01-01T00:00:00Z')]).handler,
+        http.get(`*${API}/publications/deb/verbatim/`, () =>
+          HttpResponse.json({ detail: 'no' }, { status: 403 }),
+        ),
+      );
+
+      await expect(lastPublicationSettings(repository)).rejects.toBeDefined();
     });
   });
 });

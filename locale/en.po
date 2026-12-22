@@ -582,6 +582,10 @@ msgstr "A ticked box publishes every new version, so any distribution serving th
 msgid "A value may not contain parentheses."
 msgstr "A value may not contain parentheses."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -1337,6 +1341,18 @@ msgstr "Built-in roles cannot be edited."
 #: src/framework/bulk/bulk-menu.tsx
 msgid "Bulk actions"
 msgstr "Bulk actions"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By digest"
+msgstr "By digest"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name"
+msgstr "By name"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name and by digest"
+msgstr "By name and by digest"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -4828,6 +4844,10 @@ msgstr "Latest versions kept per package"
 #~ msgid "Layers"
 #~ msgstr "Layers"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Layout"
+msgstr "Layout"
+
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
 #~ msgstr "Learn more"
@@ -4864,6 +4884,10 @@ msgstr "Leave empty to use the default of 10 connections."
 #: src/loaders/standalone/menu.tsx
 #~ msgid "Legacy Namespaces"
 #~ msgstr "Legacy Namespaces"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Legacy release files"
+msgstr "Legacy release files"
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -6337,6 +6361,10 @@ msgstr "Pre-releases"
 msgid "Present"
 msgstr "Present"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Press Publish now to try again, or skip and publish from the repository."
+msgstr "Press Publish now to try again, or skip and publish from the repository."
+
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
 msgid "Preview"
@@ -6455,6 +6483,7 @@ msgid "Public only"
 msgstr "Public only"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "Publication"
 
@@ -6473,6 +6502,10 @@ msgstr "Publication of version {number} deleted"
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "Publication of version {version}"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr "Publication type"
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"
@@ -6510,6 +6543,10 @@ msgstr "Publish a collection"
 msgid "Publish a flat layout where all packages are in a single release component."
 msgstr "Publish a flat layout where all packages are in a single release component."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish a Release file for each component and architecture"
+msgstr "Publish a Release file for each component and architecture"
+
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
 msgstr "Publish canceled"
@@ -6537,6 +6574,10 @@ msgstr "Publish latest version"
 msgid "Publish new versions automatically"
 msgstr "Publish new versions automatically"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Publish now"
+msgstr "Publish now"
+
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
 msgstr "Publish of {name}"
@@ -6556,6 +6597,10 @@ msgstr "Publish repository \"{name}\""
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish running"
 msgstr "Publish running"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
+msgstr "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -8485,6 +8530,10 @@ msgstr "Size"
 #~ msgid "Size: {size}"
 #~ msgstr "Size: {size}"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Skip"
+msgstr "Skip"
+
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
 msgstr "Skip them"
@@ -9593,6 +9642,10 @@ msgstr "The session ended while it was on its way."
 msgid "The session ended while this one was on its way."
 msgstr "The session ended while this one was on its way."
 
+#: src/framework/publish/publish-now.tsx
+msgid "The settings of the last publication could not be read"
+msgstr "The settings of the last publication could not be read"
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
 msgstr "The signing service of the repository signs this publication unless you pick another."
@@ -9873,6 +9926,14 @@ msgstr "This project is an attempt to up-cycle the Ansible Galaxy UI codebase. T
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
 msgstr "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has a new version that no distribution serves until it is published."
+msgstr "This repository has a new version that no distribution serves until it is published."
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has no earlier publication, so the default settings are offered."
+msgstr "This repository has no earlier publication, so the default settings are offered."
 
 #: src/framework/distributions/serves-field.tsx
 msgid "This repository has no publication"
@@ -10241,6 +10302,10 @@ msgstr "Uploading"
 #~ msgid "Upstream name"
 #~ msgstr "Upstream name"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Upstream release fields"
+msgstr "Upstream release fields"
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -10551,6 +10616,10 @@ msgstr "Users will appear once added to this group"
 msgid "Users will appear once created"
 msgstr "Users will appear once created"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Uses the settings of the last publication"
+msgstr "Uses the settings of the last publication"
+
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
 msgstr "Validate the TLS certificate of the server"
@@ -10802,6 +10871,10 @@ msgstr "When on, a rejected package fails the whole repository version and nothi
 #: src/descriptors/python/descriptor.tsx
 msgid "When packages are rejected"
 msgstr "When packages are rejected"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
+msgstr "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."

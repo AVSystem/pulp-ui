@@ -581,6 +581,10 @@ msgstr "勾选后会发布每个新版本，因此任何提供此仓库的分发
 msgid "A value may not contain parentheses."
 msgstr "值不能包含括号。"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -1336,6 +1340,18 @@ msgstr "无法编辑内置角色。"
 #: src/framework/bulk/bulk-menu.tsx
 msgid "Bulk actions"
 msgstr "批量操作"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By digest"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name and by digest"
+msgstr ""
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -4827,6 +4843,10 @@ msgstr "每个软件包保留的最新版本数"
 #~ msgid "Layers"
 #~ msgstr "层"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Layout"
+msgstr ""
+
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
 #~ msgstr "了解更多"
@@ -4863,6 +4883,10 @@ msgstr "留空则使用默认的 10 个连接。"
 #: src/loaders/standalone/menu.tsx
 #~ msgid "Legacy Namespaces"
 #~ msgstr "传统命名空间"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Legacy release files"
+msgstr ""
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -6336,6 +6360,10 @@ msgstr "预发布版本"
 msgid "Present"
 msgstr "已存在"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Press Publish now to try again, or skip and publish from the repository."
+msgstr ""
+
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
 msgid "Preview"
@@ -6454,6 +6482,7 @@ msgid "Public only"
 msgstr "仅公开"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "发布"
 
@@ -6472,6 +6501,10 @@ msgstr "版本 {number} 的发布已删除"
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "版本 {version} 的发布"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr ""
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"
@@ -6509,6 +6542,10 @@ msgstr "发布集合"
 msgid "Publish a flat layout where all packages are in a single release component."
 msgstr "发布扁平布局，所有软件包都位于同一个发行组件中。"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish a Release file for each component and architecture"
+msgstr ""
+
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
 msgstr "发布已取消"
@@ -6536,6 +6573,10 @@ msgstr "发布最新版本"
 msgid "Publish new versions automatically"
 msgstr "自动发布新版本"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Publish now"
+msgstr ""
+
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
 msgstr "{name} 的发布"
@@ -6555,6 +6596,10 @@ msgstr "发布仓库 \"{name}\""
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish running"
 msgstr "发布正在运行"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
+msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -8484,6 +8529,10 @@ msgstr "大小"
 #~ msgid "Size: {size}"
 #~ msgstr "大小：{size}"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Skip"
+msgstr ""
+
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
 msgstr "跳过它们"
@@ -9592,6 +9641,10 @@ msgstr "会话在发送过程中已结束。"
 msgid "The session ended while this one was on its way."
 msgstr "会话在发送此项的过程中已结束。"
 
+#: src/framework/publish/publish-now.tsx
+msgid "The settings of the last publication could not be read"
+msgstr ""
+
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
 msgstr ""
@@ -9871,6 +9924,14 @@ msgstr "本项目尝试对 Ansible Galaxy UI 代码库进行升级再造。第�
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has a new version that no distribution serves until it is published."
+msgstr ""
+
+#: src/framework/publish/publish-now.tsx
+msgid "This repository has no earlier publication, so the default settings are offered."
 msgstr ""
 
 #: src/framework/distributions/serves-field.tsx
@@ -10240,6 +10301,10 @@ msgstr "正在上传"
 #~ msgid "Upstream name"
 #~ msgstr "上游名称"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Upstream release fields"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -10550,6 +10615,10 @@ msgstr "用户添加至该组后会出现"
 msgid "Users will appear once created"
 msgstr "用户创建后将会出现"
 
+#: src/framework/publish/publish-now.tsx
+msgid "Uses the settings of the last publication"
+msgstr ""
+
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
 msgstr "验证服务器的 TLS 证书"
@@ -10801,6 +10870,10 @@ msgstr "开启时，被拒绝的软件包会使整个仓库版本失败，且不
 #: src/descriptors/python/descriptor.tsx
 msgid "When packages are rejected"
 msgstr "软件包被拒绝时"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
+msgstr ""
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."
