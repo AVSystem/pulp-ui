@@ -753,6 +753,14 @@ test.describe('the lists of a version agree with its summary on every plugin', (
         );
       }
 
+      // deb packages open grouped by name, one row per name; the plain list
+      // has one row per file, which is what the counts are of
+      if (plugin === 'deb') {
+        for (const toggle of await page.locator('#content-layout-flat').all()) {
+          await toggle.click();
+        }
+      }
+
       // and each list holds what its count says
       for (const cells of rows) {
         const [type, ...counts] = cells as [string, ...string[]];

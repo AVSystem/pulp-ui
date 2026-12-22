@@ -270,8 +270,19 @@ for (const { plugin, make } of PACKAGES) {
     const units = await objects.versionContent(
       `${repository.pulp_href}versions/1/`,
     );
-    expect(units, 'content of the new version').toHaveLength(1);
-    objects.trackContent(units);
+    // an uploaded deb package comes with the release structure the dialog
+    // proposes: its release, component and architecture records
+    expect(units, 'content of the new version').toHaveLength(
+      plugin === 'deb' ? 4 : 1,
+    );
+    // the release and architecture records are shared with other
+    // repositories, so only the package and its link to the release component
+    // are the run's to clean up
+    objects.trackContent(
+      units.filter(
+        (href) => !/release_(components|architectures)\//.test(href),
+      ),
+    );
 
     // the tab lists the package under its own name
     await expect(page.getByRole('grid').first()).toContainText(
