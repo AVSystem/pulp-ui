@@ -1,11 +1,6 @@
 import { i18n } from '@lingui/core';
 import { t } from '@lingui/core/macro';
-import {
-  Button,
-  FormSelect,
-  FormSelectOption,
-  Skeleton,
-} from '@patternfly/react-core';
+import { Button, FormSelect, FormSelectOption } from '@patternfly/react-core';
 import { FormFieldHelper } from 'src/components';
 import type { SigningServiceChoice } from 'src/entities/core/signing-service/model';
 import { useSigningServiceChoices } from 'src/entities/core/signing-service/queries';
@@ -33,6 +28,17 @@ interface FieldProps {
   isDisabled: boolean;
   // Whether the server refused this field's value, for the input's state.
   hasError?: boolean;
+  // Whether none may be chosen. Where the server would sign without a choice
+  // anyway, none would promise a result that cannot be had, so it is left out
+  // and an empty value shows `emptyLabel`, which cannot be picked.
+  allowNone?: boolean;
+  // What none is called, "None" unless the field is about a result that is not
+  // signed.
+  noneLabel?: string;
+  // What a service the account cannot read the name of is called.
+  unreadableLabel?: string;
+  // What an empty value is called where none is not offered.
+  emptyLabel?: string;
 }
 
 // The choice of one signing service, or none, from the services the account may
@@ -49,9 +55,15 @@ export const SigningServiceField = ({
   onChange,
   isDisabled,
   hasError = false,
+  allowNone = true,
+  noneLabel,
+  unreadableLabel,
+  emptyLabel,
 }: FieldProps) => {
   const choices = useSigningServiceChoices();
   const services = choices.data?.results;
+  const none = noneLabel ?? t`None`;
+  const unreadable = unreadableLabel ?? t`Set (name not readable)`;
 
   if (!services) {
     const refused =
@@ -65,11 +77,11 @@ export const SigningServiceField = ({
     const label =
       refused || failed
         ? value
-          ? t`Set (name not readable)`
-          : t`None`
+          ? unreadable
+          : none
         : value
           ? t`Loading signing services...`
-          : t`None`;
+          : none;
 
     return (
       <>
@@ -109,13 +121,17 @@ export const SigningServiceField = ({
         validated={hasError ? 'error' : 'default'}
         onChange={(_event, next) => onChange(next === '' ? null : next)}
       >
-        <FormSelectOption value='' label={t`None`} />
-        {value && services.every((service) => service.pulp_href !== value) ? (
+        {allowNone ? (
+          <FormSelectOption value='' label={none} />
+        ) : value ? null : (
           <FormSelectOption
-            value={value}
-            label={t`Set (name not readable)`}
+            value=''
+            label={emptyLabel ?? t`No default service`}
             isDisabled
           />
+        )}
+        {value && services.every((service) => service.pulp_href !== value) ? (
+          <FormSelectOption value={value} label={unreadable} isDisabled />
         ) : null}
         {services.map((service) => (
           <FormSelectOption
@@ -132,29 +148,4 @@ export const SigningServiceField = ({
       ) : null}
     </>
   );
-};
-
-interface NameProps {
-  // The address of the signing service, or null or empty for none.
-  href: string | null | undefined;
-}
-
-// The signing service a repository has, by name and fingerprint, for a screen
-// that shows it. None says there is none; a service the account cannot read the
-// name of is still shown as set.
-export const SigningServiceName = ({ href }: NameProps) =>
-  href ? <NamedSigningService href={href} /> : <>{t`None`}</>;
-
-const NamedSigningService = ({ href }: { href: string }) => {
-  const choices = useSigningServiceChoices();
-
-  if (choices.isPending) {
-    return <Skeleton width='40%' />;
-  }
-
-  const found = choices.data?.results.find(
-    (service) => service.pulp_href === href,
-  );
-
-  return <>{found ? signingServiceLabel(found) : t`Set (name not readable)`}</>;
 };

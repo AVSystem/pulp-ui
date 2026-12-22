@@ -31,6 +31,7 @@ import {
   repositoryOf,
 } from '../descriptor';
 import { saveFailure } from '../form/save-errors';
+import { SigningServiceField } from '../form/signing-service-field';
 import { useWatchTask } from '../watched-tasks';
 
 interface Props {
@@ -223,8 +224,8 @@ interface OptionFieldProps {
   onChange: (value: unknown) => void;
 }
 
-// One option of the dialog: a switch, a choice among the plugin's values or a
-// line of text. An option the server would refuse for this repository shows the
+// One option of the dialog: a switch, a choice among the plugin's values, a
+// line of text or the choice of a signing service. An option the server would refuse for this repository shows the
 // value that is allowed, cannot be changed, and says why.
 export const OptionField = ({
   option,
@@ -237,6 +238,14 @@ export const OptionField = ({
   const fixed = repository ? (option.fixed?.(repository) ?? null) : null;
   const id = useId();
   const shown = fixed ? fixed.value : value;
+  // The choice of a signing service: the address chosen or none, whether none
+  // may be chosen, and what the plugin says about the value. A line about no
+  // service at all is a warning, because the result is not signed.
+  const signing = typeof shown === 'string' && shown !== '' ? shown : null;
+  const allowNone =
+    repository && option.allowNone ? option.allowNone(repository) : true;
+  const note =
+    repository && option.note ? option.note(shown, repository) : null;
 
   return (
     <FormGroup
@@ -261,6 +270,16 @@ export const OptionField = ({
             />
           ))}
         </FormSelect>
+      ) : option.kind === 'signing-service' ? (
+        <SigningServiceField
+          id={id}
+          value={signing}
+          isDisabled={isDisabled || !!fixed}
+          onChange={onChange}
+          allowNone={allowNone}
+          noneLabel={t`Unsigned`}
+          unreadableLabel={t`Repository default (name not readable)`}
+        />
       ) : option.kind === 'text' ? (
         <TextInput
           id={id}
@@ -278,6 +297,13 @@ export const OptionField = ({
         />
       )}
       {fixed ? <FormFieldHelper>{fixed.reason}</FormFieldHelper> : null}
+      {note ? (
+        <FormFieldHelper
+          variant={signing === null && allowNone ? 'warning' : 'default'}
+        >
+          {note}
+        </FormFieldHelper>
+      ) : null}
       {hint ? <FormFieldHelper>{hint}</FormFieldHelper> : null}
     </FormGroup>
   );

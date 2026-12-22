@@ -5390,6 +5390,10 @@ msgstr "표시할 콘텐츠가 없습니다"
 #~ msgid "No data"
 #~ msgstr "데이터 없음"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "No default service"
+msgstr ""
+
 #: src/components/collection-dependencies-list.tsx
 #: src/containers/collection-detail/collection-dependencies.tsx
 #~ msgid "No dependencies"
@@ -5673,6 +5677,7 @@ msgstr "아직 사용자가 없음"
 #: src/framework/labels/label-editor.tsx
 #: src/framework/list/derived-columns.tsx
 #: src/framework/list/filters.tsx
+#: src/framework/signing/signing-service-name.tsx
 msgid "None"
 msgstr "없음"
 
@@ -5741,6 +5746,10 @@ msgstr "불러오지 않음"
 #: src/framework/bulk/bulk-dialog.tsx
 msgid "Not permitted"
 msgstr "허용되지 않음"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Not recorded"
+msgstr ""
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -7412,6 +7421,10 @@ msgstr "리포지토리를 만들 수 없습니다"
 msgid "Repository could not be displayed."
 msgstr "리포지토리를 표시할 수 없습니다."
 
+#: src/framework/sync/sync-dialog.tsx
+msgid "Repository default (name not readable)"
+msgstr ""
+
 #: src/descriptors/rpm/snippets.ts
 msgid "Repository file"
 msgstr "리포지토리 파일"
@@ -8147,6 +8160,7 @@ msgid "Serves version {served}, latest is {latest}"
 msgstr "버전 {served}을(를) 제공 중, 최신은 {latest}"
 
 #: src/framework/form/signing-service-field.tsx
+#: src/framework/signing/signing-service-name.tsx
 msgid "Set (name not readable)"
 msgstr ""
 
@@ -9539,6 +9553,10 @@ msgstr "대기가 끝났을 때 서버가 아직 이 파일을 처리하는 중�
 msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
 msgstr ""
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The service that signs the Release files of this publication."
+msgstr ""
+
 #: src/app-routes.tsx
 msgid "The session could not be checked"
 msgstr "세션을 확인할 수 없습니다"
@@ -9573,6 +9591,14 @@ msgstr "전송 중에 세션이 종료되었습니다."
 #: src/framework/publish/publish-dialog.tsx
 msgid "The session ended while this one was on its way."
 msgstr "이 항목을 전송하는 중에 세션이 종료되었습니다."
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "The signing service of the repository signs this publication unless you pick another."
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "The signing services of individual releases sign this publication unless you pick another service."
+msgstr ""
 
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
@@ -9843,6 +9869,10 @@ msgstr "이 페이지는 구축 중이며 일부 기능이 올바르게 작동�
 msgid "This project is an attempt to up-cycle the Ansible Galaxy UI codebase. The first version contains mostly saved code with minor fixes. In the future more types of content will be added. We welcome kindly any contributions."
 msgstr "이 프로젝트는 Ansible Galaxy UI 코드베이스를 업사이클하려는 시도입니다. 첫 번째 버전은 약간의 수정을 거친 기존 코드가 대부분입니다. 앞으로 더 많은 유형의 콘텐츠가 추가될 예정입니다. 여러분의 기여를 환영합니다."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
+msgstr ""
+
 #: src/framework/distributions/serves-field.tsx
 msgid "This repository has no publication"
 msgstr "이 리포지토리에는 퍼블리케이션이 없습니다"
@@ -10043,10 +10073,9 @@ msgstr "알 수 없음"
 #~ msgid "unsigned"
 #~ msgstr "서명되지 않음"
 
-#: src/components/collection-filter.ts
-#: src/components/signature-badge.tsx
-#~ msgid "Unsigned"
-#~ msgstr "서명되지 않음"
+#: src/framework/sync/sync-dialog.tsx
+msgid "Unsigned"
+msgstr "서명되지 않음"
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Unsigned version(s)"

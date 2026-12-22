@@ -83,7 +83,9 @@ type After =
 
 // The dialog that starts a publish of one repository: its latest version or
 // one version, with the options of the plugin. The options start from what the
-// server would use, and only an option the user changed is sent.
+// server would use (or from the repository's own value, where an option says
+// so), and only an option that differs from what the server would use is sent,
+// besides the options marked to be sent always.
 //
 // The dialog lists the repository's distributions that are bound to an older
 // publication, each unticked. When none is ticked the dialog closes as soon as
@@ -127,7 +129,16 @@ const PublishDialogScreen = ({
   // the dialog: it is what an option is compared with to tell whether the user
   // changed it.
   const [initial] = useState(() => initialValues(options, repository));
-  const [values, setValues] = useState(initial);
+  // What the user is shown first: an option that starts from the repository's
+  // own value (`start`) opens with it, every other with what the server uses.
+  const [values, setValues] = useState(() =>
+    Object.fromEntries(
+      options.map(({ name: option, start: from }) => [
+        option,
+        from ? from(repository) : initial[option],
+      ]),
+    ),
+  );
   const start = usePublish<PublishBody>(kind.entity);
   const { watch } = useWatchTask();
   // Pressing Publish twice before the screen has drawn the first press must
@@ -234,14 +245,18 @@ const PublishDialogScreen = ({
     sent.current = true;
 
     // The version or the repository, and what the user changed: an option left
-    // as it started is left to the server, which takes it from the repository.
+    // as the server would use it is left to the server, which takes it from the
+    // repository. An option marked to be sent always goes with its value.
     const body: PublishBody = {
       ...(version
         ? { repository_version: version.pulp_href }
         : { repository: repository.pulp_href }),
       ...Object.fromEntries(
         options
-          .filter(({ name: option }) => values[option] !== initial[option])
+          .filter(
+            ({ name: option, alwaysSend }) =>
+              alwaysSend || values[option] !== initial[option],
+          )
           .map(({ name: option }) => [option, values[option]]),
       ),
     };

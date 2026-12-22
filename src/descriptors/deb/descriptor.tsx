@@ -22,7 +22,6 @@ import { contentTab } from 'src/framework/detail/content-tab';
 import { distributionsTab } from 'src/framework/detail/distributions-tab';
 import { publicationsTab } from 'src/framework/detail/publications-tab';
 import { versionsTab } from 'src/framework/detail/versions-tab';
-import { SigningServiceName } from 'src/framework/form/signing-service-field';
 import {
   POLICY_ROW,
   REMOTE_FILTERS,
@@ -32,6 +31,7 @@ import {
   REPOSITORY_FILTERS,
   repositoryColumns,
 } from 'src/framework/repository-columns';
+import { SigningServiceName } from 'src/framework/signing/signing-service-name';
 import { debSnippets } from './snippets';
 
 // What a deb remote holds beyond what every remote has, read from the loose
@@ -45,8 +45,15 @@ const DISTRIBUTIONS_COLUMN: ColumnDef<RemoteBase> = {
   render: (remote) => aptOf(remote).distributions || '---',
 };
 
+// The address of a verbatim publication, as against an apt one.
+const VERBATIM = /\/publications\/deb\/verbatim\//;
+
 const enabled = (value: boolean | null | undefined) =>
   value ? t`Enabled` : t`Disabled`;
+
+// Whether a repository has a service for some release of its own.
+const hasReleaseServices = (repository: DebRepository) =>
+  Object.keys(repository.signing_service_release_overrides ?? {}).length > 0;
 
 // The apt rows of a remote's Details: what it syncs, what else it takes and the
 // key that signed the release. The suites are required by the server, the
@@ -190,9 +197,7 @@ const descriptor: PluginDescriptor<DebRepository> = {
         // A release that has a service of its own is signed by it instead of
         // the repository's; most repositories have none, and for them the row
         // would only say that nothing is set.
-        isShown: (repository) =>
-          Object.keys(repository.signing_service_release_overrides ?? {})
-            .length > 0,
+        isShown: hasReleaseServices,
         render: (repository) => (
           <>
             {Object.entries(
@@ -327,9 +332,7 @@ const descriptor: PluginDescriptor<DebRepository> = {
         id: 'type',
         label: msg`Type`,
         render: ({ pulp_href }) =>
-          pulp_href.includes('/publications/deb/verbatim/')
-            ? t`Verbatim`
-            : t`Apt`,
+          VERBATIM.test(pulp_href) ? t`Verbatim` : t`Apt`,
       },
       {
         id: 'simple',
@@ -351,6 +354,23 @@ const descriptor: PluginDescriptor<DebRepository> = {
               : t`No`
             : t`Not applicable`,
       },
+      // What signed the publication: a verbatim publication republishes the
+      // upstream release files and signs nothing, and an apt publication made
+      // without a named service never recorded the one that signed it.
+      {
+        id: 'signing',
+        label: msg`Signing service`,
+        fields: ['signing_service'],
+        render: (publication) =>
+          VERBATIM.test(publication.pulp_href) ? (
+            t`Not applicable`
+          ) : (
+            <SigningServiceName
+              href={publication.signing_service as string | null | undefined}
+              none={t`Not recorded`}
+            />
+          ),
+      },
     ],
     // The two modes are what the server uses when it is told nothing: it
     // refuses a publication that has neither.
@@ -370,6 +390,35 @@ const descriptor: PluginDescriptor<DebRepository> = {
         boxLabel: msg`Publish the release components and architectures of the repository`,
         help: msg`Publish the release components and architectures that the packages of the repository declare. At least one of the two modes stays on.`,
         initial: () => true,
+      },
+      // The server signs a publication that names no service with the
+      // repository's own, so no service sent would still sign: the choice
+      // starts at the repository's service and is always sent, which is also
+      // what records the signer with the publication.
+      {
+        name: 'signing_service',
+        label: msg`Signing service`,
+        kind: 'signing-service',
+        help: msg`The service that signs the Release files of this publication.`,
+        initial: () => null,
+        start: (repository) => repository.signing_service ?? null,
+        alwaysSend: true,
+        // Unsigned is a result only where nothing would sign: the server signs
+        // with the repository's service, or with the service of a release,
+        // whenever the publication names none.
+        allowNone: (repository) =>
+          !repository.signing_service && !hasReleaseServices(repository),
+        note: (value, repository) => {
+          if (value) {
+            return value === repository.signing_service
+              ? t`The signing service of the repository signs this publication unless you pick another.`
+              : null;
+          }
+
+          return hasReleaseServices(repository)
+            ? t`The signing services of individual releases sign this publication unless you pick another service.`
+            : t`This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository.`;
+        },
       },
     ],
     // Turning one mode off while the other is off turns the other on, so the

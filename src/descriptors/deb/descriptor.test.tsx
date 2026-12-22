@@ -551,6 +551,24 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
       expect(descriptor.publication?.servesFromPublication).toBe(true);
     });
 
+    it('declares the signing service as a publication option that starts at the repository service and is always sent', () => {
+      const option = descriptor.publication?.options?.find(
+        ({ name }) => name === 'signing_service',
+      );
+      const href =
+        '/pulp/api/v3/signing-services/00000000-0000-4000-8000-000000000001/';
+
+      expect(option?.kind).toBe('signing-service');
+      expect(option?.alwaysSend).toBe(true);
+      expect(option?.initial(DEB_REPOSITORY as never)).toBeNull();
+      expect(
+        option?.start?.({ ...DEB_REPOSITORY, signing_service: href } as never),
+      ).toBe(href);
+      expect(
+        option?.start?.({ ...DEB_REPOSITORY, signing_service: null } as never),
+      ).toBeNull();
+    });
+
     it('is the descriptor of a plugin that is on the framework, with the permissions the deb viewsets check', () => {
       const manifest = PLUGIN_MANIFESTS.find(({ plugin }) => plugin === 'deb');
 
