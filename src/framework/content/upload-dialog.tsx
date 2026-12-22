@@ -46,6 +46,7 @@ import type {
   repositoryOf,
 } from '../descriptor';
 import type { FrameworkPlugin } from '../manifest';
+import { PublishNow } from '../publish/publish-now';
 import { type TaskEnd, readTaskToEnd } from '../task-end';
 import { useWatchTask } from '../watched-tasks';
 import { uploadDefaults } from './upload-defaults';
@@ -247,11 +248,13 @@ const isUploadable = (
 // when the server has finished with it, whether it was added or why not. An
 // administrator's files make one version together, unless the plugin needs
 // each file created with its repository; for everyone else each file makes a
-// version of its own. Closing the dialog while
+// version of its own. When files were added and the user may publish, the last
+// step offers to publish the new version. Closing the dialog while
 // files are on their way asks whether to cancel, and canceling stops what is
 // being sent.
 export const UploadDialog = ({
   plugin,
+  descriptor,
   repository,
   entity,
   types,
@@ -646,6 +649,14 @@ export const UploadDialog = ({
               })}
             </Tbody>
           </Table>
+        ) : null}
+        {finishedRun && added > 0 ? (
+          <PublishNow
+            plugin={plugin}
+            descriptor={descriptor}
+            repository={repository}
+            onDone={onClose}
+          />
         ) : null}
         {phase === 'choose' ? (
           <>
