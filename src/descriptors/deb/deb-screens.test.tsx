@@ -10,6 +10,7 @@ import { SyncDialog } from 'src/framework/sync/sync-dialog';
 import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
 import {
   corePublicationListHandler,
+  coreRepositoryListHandler,
   distributionListHandler,
   inSetOf,
   listOf,
@@ -115,6 +116,15 @@ function serveLab({
     lab.signingServices.handler,
     distributionListHandler('deb', distributions).handler,
     corePublicationListHandler(publications).handler,
+    coreRepositoryListHandler(repositories).handler,
+    http.get(`*${API}/publications/deb/apt/:id/`, ({ request }) => {
+      const { pathname } = new URL(request.url);
+      const row = publications.find(({ pulp_href }) => pulp_href === pathname);
+
+      return row
+        ? HttpResponse.json({ ...row, simple: true, structured: false })
+        : new HttpResponse(null, { status: 404 });
+    }),
     versionSummaryHandler({ patched: true, versions: [] }).handler,
     taskListHandler([]).handler,
     listOf(`${API}/remotes/`, remotes, {
@@ -532,6 +542,31 @@ describe(
       expect(await menu('synced')).toEqual(['Sync', 'Edit', 'Delete']);
       await user.keyboard('{Escape}');
       expect(await menu('alone')).toEqual(['Edit', 'Delete']);
+    });
+
+    it('names the suites and components of the publication a distribution serves in the APT sources', async () => {
+      const repository = manuals();
+      serveLab({
+        repositories: [repository],
+        distributions: [
+          pluginDistribution('deb', {
+            name: 'bookworm-dist',
+            base_path: 'bookworm',
+            base_url: 'https://pulp.example/pulp/content/bookworm/',
+            repository: repository.pulp_href,
+          }),
+        ],
+        publications: [
+          pluginPublication('deb', { repository: repository.pulp_href }),
+        ],
+      });
+      const { user } = render(
+        '/deb/repositories/bookworm-mirror/distributions',
+      );
+      await openSnippets(user, 'bookworm-dist', 'APT sources');
+
+      const text = await screen.findByText(/Suites: default/);
+      expect(text.textContent).toContain('Components: all');
     });
 
     it('shows the command line of a distribution with the suite left to fill in, quoted', async () => {

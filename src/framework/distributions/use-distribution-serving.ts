@@ -12,7 +12,11 @@ import { useSessionQuery } from 'src/query/use-session-query';
 import type { PluginDescriptor } from '../descriptor';
 import type { ColumnState } from '../list/derived-columns';
 import { type FrameworkPlugin, PLUGIN_MANIFESTS } from '../manifest';
-import { type ServedState, servedState } from '../serving/served-state';
+import {
+  type ServedState,
+  servedPublication,
+  servedState,
+} from '../serving/served-state';
 import type { Serves } from './use-distribution-columns';
 
 // What one distribution serves and whether that works, from single reads: the
@@ -27,6 +31,9 @@ export interface DistributionServing {
   // The repository the distribution serves from, or the one its publication was
   // made from; null while it is not known or when nothing is bound.
   repository: string | null;
+  // The publication served, with the version it was made from when that is
+  // known; null while it is not known or when none is served.
+  servedPublication: { href: string; repositoryVersion: string | null } | null;
   // The reason of the first read that failed, when one did.
   error: unknown;
   // Reads again what failed.
@@ -223,6 +230,41 @@ export function useDistributionServing({
     publicationRow,
   ]);
 
+  const servedRow = useMemo(() => {
+    if (distribution.checkpoint === true) {
+      return null;
+    }
+    if (publication) {
+      return {
+        href: publication,
+        repositoryVersion: publicationRow?.repository_version ?? null,
+      };
+    }
+    const row = servedPublication(
+      { repository, publication, repository_version },
+      (publishedRows ?? []).map((candidate) => ({
+        pulp_href: candidate.pulp_href,
+        repository_version: candidate.repository_version,
+        version: versionNumberOf(candidate.repository_version),
+        created: candidate.pulp_created,
+      })),
+    );
+
+    return row
+      ? {
+          href: row.pulp_href,
+          repositoryVersion: row.repository_version ?? null,
+        }
+      : null;
+  }, [
+    distribution.checkpoint,
+    publication,
+    publicationRow,
+    repository,
+    repository_version,
+    publishedRows,
+  ]);
+
   const { retry: retryRepositories } = repositories;
   const { retry: retryPublications } = publications;
   const { refetch: refetchPublished } = published;
@@ -252,6 +294,7 @@ export function useDistributionServing({
     serves: serving,
     served,
     repository: repositoryHref ?? null,
+    servedPublication: servedRow,
     error: repositories.error ?? publications.error ?? published.error,
     retry,
   };

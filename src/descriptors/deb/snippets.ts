@@ -11,6 +11,7 @@ import {
   readUrl,
 } from 'src/framework/snippets/urls';
 import { shellQuote } from 'src/utilities/shell-quote';
+import { type AptFacts } from './apt-facts';
 
 // The name of the files a distribution's configuration goes into: the
 // distribution's name reduced to what is safe in a file name.
@@ -20,15 +21,62 @@ const stemOf = ({ name }: SnippetInput): string => safeIdentifier(name);
 const keyringOf = (input: SnippetInput): string =>
   `/etc/apt/keyrings/${stemOf(input)}.asc`;
 
+// What the served publication publishes, when the facts were read and have the
+// shape this file writes from.
+const factsOf = ({ facts }: SnippetInput): AptFacts | null =>
+  facts !== null &&
+  typeof facts === 'object' &&
+  Array.isArray((facts as { suites?: unknown }).suites)
+    ? (facts as AptFacts)
+    : null;
+
 // The suite and components the deployment names for the repository; the reader
 // fills in the ones it does not.
-const suiteOf = ({ entry }: SnippetInput): string =>
+const entrySuite = ({ entry }: SnippetInput): string =>
   entry?.suite ? iniValue(entry.suite) : '<suite>';
 
-const componentsOf = ({ entry }: SnippetInput): string =>
-  entry?.components?.length
-    ? entry.components.map(iniValue).join(' ')
-    : '<component>';
+const entryComponents = ({ entry }: SnippetInput): string[] =>
+  entry?.components?.length ? entry.components.map(iniValue) : ['<component>'];
+
+interface Stanza {
+  suites: string[];
+  components: string[];
+}
+
+// The suites and components to write: those the publication publishes, with the
+// deployment's components where the publication does not say, else the
+// deployment's own suite and components.
+function stanzasOf(input: SnippetInput): Stanza[] {
+  const facts = factsOf(input);
+  if (!facts || facts.suites.length === 0) {
+    return [
+      { suites: [entrySuite(input)], components: entryComponents(input) },
+    ];
+  }
+  const rows = facts.suites.map((suite) => ({
+    suite: suite.name === null ? '<suite>' : iniValue(suite.name),
+    components:
+      suite.components === null || suite.components.length === 0
+        ? entryComponents(input)
+        : suite.components.map((name) =>
+            name === null ? '<component>' : iniValue(name),
+          ),
+  }));
+  const stanzas: Stanza[] = [];
+
+  for (const { suite, components } of rows) {
+    const same = stanzas.find(
+      (stanza) => stanza.components.join(' ') === components.join(' '),
+    );
+    if (same) {
+      same.suites.push(suite);
+    } else {
+      stanzas.push({ suites: [suite], components });
+    }
+  }
+
+  return stanzas;
+}
 
 // The client configuration of a deb distribution. The files are line-oriented,
 // so a value with a line break is refused, and every address is written with
@@ -41,11 +89,21 @@ export const debSnippets: SnippetDef[] = [
     build: (input) =>
       [
         `# /etc/apt/sources.list.d/${stemOf(input)}.sources`,
-        'Types: deb',
-        `URIs: ${urlValue(readUrl(input))}`,
-        `Suites: ${suiteOf(input)}`,
-        `Components: ${componentsOf(input)}`,
-        ...(input.entry?.signingKey ? [`Signed-By: ${keyringOf(input)}`] : []),
+        ...(input.factsFailed
+          ? [
+              '# The suites and components of the publication could not be read, so they are left for you to fill in.',
+            ]
+          : []),
+        ...stanzasOf(input).flatMap(({ suites, components }, position) => [
+          ...(position > 0 ? [''] : []),
+          'Types: deb',
+          `URIs: ${urlValue(readUrl(input))}`,
+          `Suites: ${suites.join(' ')}`,
+          `Components: ${components.join(' ')}`,
+          ...(input.entry?.signingKey
+            ? [`Signed-By: ${keyringOf(input)}`]
+            : []),
+        ]),
       ].join('\n'),
   },
   // The key that signs the repository is published at the address the
