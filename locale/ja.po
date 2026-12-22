@@ -975,7 +975,6 @@ msgstr ""
 #~ msgid "Alternative:"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "An armoured public key. When set, the signature on the upstream Release file is verified on every sync, which is what makes syncing over plain HTTP safe."
 msgstr "ASCII アーマー形式の公開鍵。設定すると、同期のたびに上流の Release ファイルの署名が検証されるため、プレーン HTTP 経由の同期でも安全になります。"
@@ -1162,7 +1161,6 @@ msgstr "アーキテクチャー"
 msgid "Architecture"
 msgstr "アーキテクチャー"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-groups.ts
 msgid "Architectures"
@@ -2045,7 +2043,6 @@ msgstr "完了: {when}"
 msgid "Component"
 msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
 msgstr "コンポーネント"
@@ -3071,7 +3068,6 @@ msgstr "ディストリビューションの詳細を読み取れませんでし
 #~ msgid "Distribution URL"
 #~ msgstr "Distribution URL"
 
-#: src/components/remote-form.tsx
 #: src/components/repository-form.tsx
 #: src/containers/ansible-repository/detail.tsx
 #: src/containers/ansible-repository/tab-distributions.tsx
@@ -4296,7 +4292,6 @@ msgstr "ログインページへ移動"
 msgid "Go to the start page"
 msgstr "スタートページへ移動"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "GPG key"
 msgstr "GPG 鍵"
@@ -4711,7 +4706,6 @@ msgstr "pip でインストール"
 #~ msgid "Installer files will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Installer files will be synchronized"
 msgstr "インストーラーファイルが同期されます"
@@ -4720,7 +4714,6 @@ msgstr "インストーラーファイルが同期されます"
 #~ msgid "Installer packages will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Installer packages will be synchronized"
 msgstr "インストーラーパッケージが同期されます"
@@ -8804,7 +8797,6 @@ msgstr "一部のリポジトリー一覧を検索できませんでした。"
 #~ msgid "Source packages will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Source packages will be synchronized"
 msgstr "ソースパッケージが同期されます"
@@ -9078,8 +9070,8 @@ msgstr "同期に失敗しました"
 #~ msgstr "Sync initiated for {name}"
 
 #: src/components/remote-form.tsx
-msgid "Sync installer"
-msgstr "インストーラーの同期"
+#~ msgid "Sync installer"
+#~ msgstr "インストーラーの同期"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Sync installer files"
@@ -9134,7 +9126,6 @@ msgstr "同期を実行中"
 msgid "Sync selected repositories"
 msgstr "選択したリポジトリーの同期"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Sync sources"
 msgstr "ソースの同期"
@@ -9183,8 +9174,8 @@ msgid "Sync this repository or upload packages to it."
 msgstr "このリポジトリーを同期するか、パッケージをアップロードしてください。"
 
 #: src/components/remote-form.tsx
-msgid "Sync udebs"
-msgstr "udeb の同期"
+#~ msgid "Sync udebs"
+#~ msgstr "udeb の同期"
 
 #: src/components/sync-modal.tsx
 #~ msgid "Sync will only add missing content"
@@ -11270,17 +11261,14 @@ msgstr "同期にプレリリースバージョンを含めるかどうか。"
 msgid "Whether to scan the new repository version for vulnerabilities after a sync."
 msgstr "同期後に新しいリポジトリーバージョンの脆弱性をスキャンするかどうか。"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of architectures to sync, for example \"amd64 arm64\". If none are supplied, all that are available will be synchronized."
 msgstr "同期するアーキテクチャーの空白区切りリスト (例: \"amd64 arm64\")。指定しない場合、利用可能なものがすべて同期されます。"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of components to sync, for example \"main contrib\". If none are supplied, all that are available will be synchronized."
 msgstr "同期するコンポーネントの空白区切りリスト (例: \"main contrib\")。指定しない場合、利用可能なものがすべて同期されます。"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of distributions (also known as suites) to sync, for example \"bookworm bookworm-updates\"."
 msgstr "同期するディストリビューション (スイートとも呼ばれます) の空白区切りリスト (例: \"bookworm bookworm-updates\")。"

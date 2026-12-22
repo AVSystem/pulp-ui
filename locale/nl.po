@@ -975,7 +975,6 @@ msgstr ""
 #~ msgid "Alternative:"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "An armoured public key. When set, the signature on the upstream Release file is verified on every sync, which is what makes syncing over plain HTTP safe."
 msgstr "Een publieke sleutel in ASCII-armor-indeling. Als deze is ingesteld, wordt de handtekening op het upstream Release-bestand bij elke synchronisatie gecontroleerd, waardoor synchroniseren via gewone HTTP veilig wordt."
@@ -1162,7 +1161,6 @@ msgstr "Architectuur"
 msgid "Architecture"
 msgstr "Architectuur"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-groups.ts
 msgid "Architectures"
@@ -2045,7 +2043,6 @@ msgstr "Voltooid: {when}"
 msgid "Component"
 msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
 msgstr "Componenten"
@@ -3071,7 +3068,6 @@ msgstr "Distributiegegevens konden niet worden gelezen."
 #~ msgid "Distribution URL"
 #~ msgstr "Distribution URL"
 
-#: src/components/remote-form.tsx
 #: src/components/repository-form.tsx
 #: src/containers/ansible-repository/detail.tsx
 #: src/containers/ansible-repository/tab-distributions.tsx
@@ -4296,7 +4292,6 @@ msgstr "Naar de inlogpagina"
 msgid "Go to the start page"
 msgstr "Naar de startpagina"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "GPG key"
 msgstr "GPG-sleutel"
@@ -4711,7 +4706,6 @@ msgstr "Installeren met pip"
 #~ msgid "Installer files will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Installer files will be synchronized"
 msgstr "Installatiebestanden worden gesynchroniseerd"
@@ -4720,7 +4714,6 @@ msgstr "Installatiebestanden worden gesynchroniseerd"
 #~ msgid "Installer packages will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Installer packages will be synchronized"
 msgstr "Installatiepakketten worden gesynchroniseerd"
@@ -8804,7 +8797,6 @@ msgstr "Sommige repositorylijsten konden niet worden doorzocht."
 #~ msgid "Source packages will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Source packages will be synchronized"
 msgstr "Broncodepakketten worden gesynchroniseerd"
@@ -9078,8 +9070,8 @@ msgstr "Synchronisatie mislukt"
 #~ msgstr "Sync initiated for {name}"
 
 #: src/components/remote-form.tsx
-msgid "Sync installer"
-msgstr "Installatieprogramma synchroniseren"
+#~ msgid "Sync installer"
+#~ msgstr "Installatieprogramma synchroniseren"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Sync installer files"
@@ -9134,7 +9126,6 @@ msgstr "Synchronisatie wordt uitgevoerd"
 msgid "Sync selected repositories"
 msgstr "Geselecteerde repository's synchroniseren"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Sync sources"
 msgstr "Bronnen synchroniseren"
@@ -9183,8 +9174,8 @@ msgid "Sync this repository or upload packages to it."
 msgstr "Synchroniseer deze repository of upload er pakketten naartoe."
 
 #: src/components/remote-form.tsx
-msgid "Sync udebs"
-msgstr "udebs synchroniseren"
+#~ msgid "Sync udebs"
+#~ msgstr "udebs synchroniseren"
 
 #: src/components/sync-modal.tsx
 #~ msgid "Sync will only add missing content"
@@ -11270,17 +11261,14 @@ msgstr "Of pre-releaseversies in de synchronisatie moeten worden opgenomen."
 msgid "Whether to scan the new repository version for vulnerabilities after a sync."
 msgstr "Of de nieuwe repositoryversie na een synchronisatie op kwetsbaarheden wordt gescand."
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of architectures to sync, for example \"amd64 arm64\". If none are supplied, all that are available will be synchronized."
 msgstr "Door spaties gescheiden lijst van te synchroniseren architecturen, bijvoorbeeld \"amd64 arm64\". Als er geen worden opgegeven, worden alle beschikbare gesynchroniseerd."
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of components to sync, for example \"main contrib\". If none are supplied, all that are available will be synchronized."
 msgstr "Door spaties gescheiden lijst van te synchroniseren componenten, bijvoorbeeld \"main contrib\". Als er geen worden opgegeven, worden alle beschikbare gesynchroniseerd."
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of distributions (also known as suites) to sync, for example \"bookworm bookworm-updates\"."
 msgstr "Door spaties gescheiden lijst van te synchroniseren distributies (ook wel suites genoemd), bijvoorbeeld \"bookworm bookworm-updates\"."

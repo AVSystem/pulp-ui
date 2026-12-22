@@ -53,7 +53,6 @@ beforeEach(() => {
   settings.reservedPrefixes = [];
   server.use(
     listOf(`${API}/remotes/file/file/`, []).handler,
-    listOf(`${API}/remotes/deb/apt/`, []).handler,
     listOf(`${API}/remotes/rpm/rpm/`, []).handler,
     listOf(`${API}/remotes/ansible/collection/`, []).handler,
     listOf(`${API}/remotes/python/python/`, []).handler,
@@ -85,7 +84,7 @@ function Harness({
   onSave: Save;
   errorMessages?: Record<string, string>;
   initial?: Record<string, unknown>;
-  plugin?: 'ansible' | 'deb' | 'file' | 'python' | 'rpm';
+  plugin?: 'ansible' | 'file' | 'python' | 'rpm';
 }) {
   const [repository, setRepository] = useState({
     name: isNew ? '' : 'existing',
@@ -531,7 +530,7 @@ describe('repository form, saving', () => {
 });
 
 describe('repository form, plugin specific fields', () => {
-  it.each(['file', 'deb', 'rpm'] as const)(
+  it.each(['file', 'rpm'] as const)(
     'offers no private checkbox for a %s repository',
     async (plugin) => {
       renderWithProviders(<Harness isNew onSave={vi.fn()} plugin={plugin} />);
@@ -552,7 +551,7 @@ describe('repository form, plugin specific fields', () => {
     ).toBeInTheDocument();
   });
 
-  it.each(['file', 'deb', 'rpm'] as const)(
+  it.each(['file', 'rpm'] as const)(
     'offers autopublish unticked on the add form of a %s repository, with a line explaining it',
     async (plugin) => {
       renderWithProviders(<Harness isNew onSave={vi.fn()} plugin={plugin} />);
@@ -784,7 +783,6 @@ describe('repository form after the same user signs in again', () => {
 describe('repository form, who is offered a distribution', () => {
   const PLUGINS = [
     ['file', 'file.add_filedistribution'],
-    ['deb', 'deb.add_aptdistribution'],
     ['rpm', 'rpm.add_rpmdistribution'],
     ['python', 'python.add_pythondistribution'],
     ['ansible', 'ansible.add_ansibledistribution'],

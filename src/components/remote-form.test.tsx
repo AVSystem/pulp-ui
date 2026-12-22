@@ -6,7 +6,7 @@ import { remote as remoteBuilder } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { RemoteForm } from './remote-form';
 
-type Plugin = 'ansible' | 'container' | 'deb' | 'file' | 'python' | 'rpm';
+type Plugin = 'ansible' | 'container' | 'file' | 'python' | 'rpm';
 
 const hiddenFields = [
   'client_key',
@@ -32,7 +32,6 @@ function Harness({
 }) {
   const [remote, setRemote] = useState({
     ...remoteBuilder({ name: 'tools', policy: 'on_demand' }),
-    ...(plugin === 'deb' ? { distributions: 'stable' } : {}),
     ...(plugin === 'ansible'
       ? {
           hidden_fields: hiddenFields,
@@ -128,7 +127,7 @@ describe('remote form, download policy', () => {
     );
   });
 
-  it.each(['deb', 'python', 'rpm'] as const)(
+  it.each(['python', 'rpm'] as const)(
     'offers the download policy for a %s remote',
     async (plugin) => {
       renderWithProviders(<Harness plugin={plugin} onSave={vi.fn()} />);
@@ -151,7 +150,7 @@ describe('remote form, download policy', () => {
 });
 
 describe('remote form, total timeout and retries', () => {
-  it.each(['ansible', 'deb', 'file', 'python', 'rpm'] as const)(
+  it.each(['ansible', 'file', 'python', 'rpm'] as const)(
     'offers total timeout and retries for a %s remote',
     async (plugin) => {
       const { user } = renderWithProviders(

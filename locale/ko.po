@@ -975,7 +975,6 @@ msgstr ""
 #~ msgid "Alternative:"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "An armoured public key. When set, the signature on the upstream Release file is verified on every sync, which is what makes syncing over plain HTTP safe."
 msgstr "ASCII 아머 형식의 공개 키입니다. 설정하면 동기화할 때마다 업스트림 Release 파일의 서명을 검증하며, 이로써 일반 HTTP를 통한 동기화도 안전해집니다."
@@ -1162,7 +1161,6 @@ msgstr "아키텍처"
 msgid "Architecture"
 msgstr "아키텍처"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-groups.ts
 msgid "Architectures"
@@ -2045,7 +2043,6 @@ msgstr "완료됨: {when}"
 msgid "Component"
 msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
 msgstr "구성 요소"
@@ -3071,7 +3068,6 @@ msgstr "배포 세부 정보를 읽을 수 없었습니다."
 #~ msgid "Distribution URL"
 #~ msgstr "Distribution URL"
 
-#: src/components/remote-form.tsx
 #: src/components/repository-form.tsx
 #: src/containers/ansible-repository/detail.tsx
 #: src/containers/ansible-repository/tab-distributions.tsx
@@ -4296,7 +4292,6 @@ msgstr "로그인 페이지로 이동"
 msgid "Go to the start page"
 msgstr "시작 페이지로 이동"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "GPG key"
 msgstr "GPG 키"
@@ -4711,7 +4706,6 @@ msgstr "pip로 설치"
 #~ msgid "Installer files will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Installer files will be synchronized"
 msgstr "설치 프로그램 파일이 동기화됩니다"
@@ -4720,7 +4714,6 @@ msgstr "설치 프로그램 파일이 동기화됩니다"
 #~ msgid "Installer packages will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Installer packages will be synchronized"
 msgstr "설치 프로그램 패키지가 동기화됩니다"
@@ -8804,7 +8797,6 @@ msgstr "일부 리포지토리 목록을 검색할 수 없습니다."
 #~ msgid "Source packages will be skipped"
 #~ msgstr ""
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Source packages will be synchronized"
 msgstr "소스 패키지가 동기화됩니다"
@@ -9078,8 +9070,8 @@ msgstr "동기화에 실패했습니다"
 #~ msgstr "Sync initiated for {name}"
 
 #: src/components/remote-form.tsx
-msgid "Sync installer"
-msgstr "설치 프로그램 동기화"
+#~ msgid "Sync installer"
+#~ msgstr "설치 프로그램 동기화"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Sync installer files"
@@ -9134,7 +9126,6 @@ msgstr "동기화 실행 중"
 msgid "Sync selected repositories"
 msgstr "선택한 리포지토리 동기화"
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Sync sources"
 msgstr "소스 동기화"
@@ -9183,8 +9174,8 @@ msgid "Sync this repository or upload packages to it."
 msgstr "이 리포지토리를 동기화하거나 패키지를 업로드하세요."
 
 #: src/components/remote-form.tsx
-msgid "Sync udebs"
-msgstr "udeb 동기화"
+#~ msgid "Sync udebs"
+#~ msgstr "udeb 동기화"
 
 #: src/components/sync-modal.tsx
 #~ msgid "Sync will only add missing content"
@@ -11270,17 +11261,14 @@ msgstr "동기화에 프리릴리스 버전을 포함할지 여부입니다."
 msgid "Whether to scan the new repository version for vulnerabilities after a sync."
 msgstr "동기화 후 새 리포지토리 버전의 취약점을 검사할지 여부입니다."
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of architectures to sync, for example \"amd64 arm64\". If none are supplied, all that are available will be synchronized."
 msgstr "동기화할 아키텍처의 공백으로 구분된 목록입니다. 예: \"amd64 arm64\". 지정하지 않으면 사용 가능한 모든 항목을 동기화합니다."
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of components to sync, for example \"main contrib\". If none are supplied, all that are available will be synchronized."
 msgstr "동기화할 구성 요소의 공백으로 구분된 목록입니다. 예: \"main contrib\". 지정하지 않으면 사용 가능한 모든 항목을 동기화합니다."
 
-#: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Whitespace separated list of distributions (also known as suites) to sync, for example \"bookworm bookworm-updates\"."
 msgstr "동기화할 배포(스위트라고도 함)의 공백으로 구분된 목록입니다. 예: \"bookworm bookworm-updates\"."

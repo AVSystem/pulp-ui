@@ -16,9 +16,6 @@ import {
 
 const FILE_DISTRIBUTIONS = '/pulp/api/v3/distributions/file/file/';
 const FILE_PUBLICATIONS = '/pulp/api/v3/publications/file/file/';
-const DEB_DISTRIBUTIONS = '/pulp/api/v3/distributions/deb/apt/';
-const DEB_APT_PUBLICATIONS = '/pulp/api/v3/publications/deb/apt/';
-const DEB_VERBATIM_PUBLICATIONS = '/pulp/api/v3/publications/deb/verbatim/';
 
 // the server's repository filter on a list endpoint
 const ofRepository = (row: { repository: string | null }, q: URLSearchParams) =>
@@ -246,87 +243,6 @@ describe('repositoryDistributions', () => {
     expect(distributionsLoadError(new Error('Network Error'))).toBe(
       'Network Error',
     );
-  });
-
-  describe('deb', () => {
-    function serveDeb(
-      distributions: IDistribution[],
-      aptPublications: IPublication[],
-      verbatimPublications: IPublication[],
-    ) {
-      server.use(
-        listOf(DEB_DISTRIBUTIONS, distributions, {
-          pageSize: 1000,
-          matching: (row, query) =>
-            query.has('repository') ? ofRepository(row, query) : true,
-        }).handler,
-        listOf(DEB_APT_PUBLICATIONS, aptPublications, {
-          pageSize: 1000,
-          matching: ofRepository,
-        }).handler,
-        listOf(DEB_VERBATIM_PUBLICATIONS, verbatimPublications, {
-          pageSize: 1000,
-          matching: ofRepository,
-        }).handler,
-      );
-    }
-
-    it('marks a repository-bound distribution not served while the repository has no publication', async () => {
-      const repo = repository();
-      serveDeb(
-        [
-          distribution({
-            base_path: 'unpublished',
-            repository: repo.pulp_href,
-          }),
-        ],
-        [],
-        [],
-      );
-
-      const found = await repositoryDistributions('deb', repo.pulp_href);
-
-      expect(found).toHaveLength(1);
-      expect(found[0].served).toBe(false);
-    });
-
-    it('marks it served once the repository has a verbatim publication', async () => {
-      const repo = repository();
-      serveDeb(
-        [distribution({ base_path: 'published', repository: repo.pulp_href })],
-        [],
-        [publication({ repository: repo.pulp_href })],
-      );
-
-      const found = await repositoryDistributions('deb', repo.pulp_href);
-
-      expect(found).toHaveLength(1);
-      expect(found[0].served).toBe(true);
-    });
-
-    it('marks a version-bound distribution not served when only another version is published', async () => {
-      const repo = repository();
-      serveDeb(
-        [
-          distribution({
-            base_path: 'pinned',
-            repository_version: `${repo.pulp_href}versions/2/`,
-          }),
-        ],
-        [
-          publication({
-            repository: repo.pulp_href,
-            repository_version: `${repo.pulp_href}versions/1/`,
-          }),
-        ],
-        [],
-      );
-
-      const found = await repositoryDistributions('deb', repo.pulp_href);
-
-      expect(found).toHaveLength(1);
-      expect(found[0].served).toBe(false);
-    });
   });
 
   describe('python', () => {

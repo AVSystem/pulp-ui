@@ -1,9 +1,6 @@
 import { AnsibleDistributionAPI } from '../api/ansible-distribution';
 import { AnsibleRemoteAPI } from '../api/ansible-remote';
 import { AnsibleRepositoryAPI } from '../api/ansible-repository';
-import { DebDistributionAPI } from '../api/deb-distribution';
-import { DebRemoteAPI } from '../api/deb-remote';
-import { DebRepositoryAPI } from '../api/deb-repository';
 import { FileDistributionAPI } from '../api/file-distribution';
 import { FileRemoteAPI } from '../api/file-remote';
 import { FileRepositoryAPI } from '../api/file-repository';
@@ -23,12 +20,6 @@ export function plugin2api(plugin) {
         DistributionAPI: AnsibleDistributionAPI,
         RemoteAPI: AnsibleRemoteAPI,
         RepositoryAPI: AnsibleRepositoryAPI,
-      };
-    case 'deb':
-      return {
-        DistributionAPI: DebDistributionAPI,
-        RemoteAPI: DebRemoteAPI,
-        RepositoryAPI: DebRepositoryAPI,
       };
     case 'file':
       return {

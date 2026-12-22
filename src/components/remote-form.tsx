@@ -46,13 +46,13 @@ const REMOTE_MODAL_TITLE_ID = 'remote-form-modal-title';
 // Plugins whose remotes offer a download policy in this form. Ansible
 // collection remotes accept only immediate, and container registries have no
 // policy, so neither is listed and neither ever sends one.
-const PLUGINS_WITH_POLICY = ['deb', 'file', 'python', 'rpm'];
+const PLUGINS_WITH_POLICY = ['file', 'python', 'rpm'];
 
 interface IProps {
   allowEditName?: boolean;
   closeModal: () => void;
   errorMessages: ErrorMessagesType;
-  plugin: 'ansible' | 'container' | 'deb' | 'file' | 'python' | 'rpm';
+  plugin: 'ansible' | 'container' | 'file' | 'python' | 'rpm';
   remote: RemoteType;
   saveRemote: () => void;
   showMain?: boolean;
@@ -189,10 +189,7 @@ export class RemoteForm extends Component<IProps, IState> {
       return null;
     }
 
-    // pulp_deb rejects a remote with no suites to sync, so unlike every other
-    // plugin `distributions` is required rather than merely available.
-    const requiredFields =
-      plugin === 'deb' ? ['name', 'url', 'distributions'] : ['name', 'url'];
+    const requiredFields = ['name', 'url'];
     let disabledFields = allowEditName ? [] : ['name'];
 
     const isCommunityRemote =
@@ -204,7 +201,6 @@ export class RemoteForm extends Component<IProps, IState> {
         break;
 
       case 'container':
-      case 'deb':
       case 'file':
       case 'python':
       case 'rpm':
@@ -563,159 +559,6 @@ export class RemoteForm extends Component<IProps, IState> {
                   this.updateRemote(value, 'provenance')
                 }
                 label={t`Sync package provenance`}
-              />
-            </FormGroup>
-          </>
-        ) : null}
-
-        {plugin === 'deb' ? (
-          <>
-            <FormGroup
-              fieldId={'distributions'}
-              label={t`Distributions`}
-              labelHelp={
-                <HelpButton
-                  content={t`Whitespace separated list of distributions (also known as suites) to sync, for example "bookworm bookworm-updates".`}
-                />
-              }
-              isRequired={requiredFields.includes('distributions')}
-            >
-              <TextInput
-                validated={
-                  'distributions' in errorMessages ? 'error' : 'default'
-                }
-                isRequired={requiredFields.includes('distributions')}
-                isDisabled={disabledFields.includes('distributions')}
-                id='distributions'
-                type='text'
-                value={remote.distributions || ''}
-                onChange={(_event, value) =>
-                  this.updateRemote(value, 'distributions')
-                }
-              />
-              <FormFieldHelper
-                variant={'distributions' in errorMessages ? 'error' : 'default'}
-              >
-                {errorMessages['distributions']}
-              </FormFieldHelper>
-            </FormGroup>
-
-            <FormGroup
-              fieldId={'components'}
-              label={t`Components`}
-              labelHelp={
-                <HelpButton
-                  content={t`Whitespace separated list of components to sync, for example "main contrib". If none are supplied, all that are available will be synchronized.`}
-                />
-              }
-            >
-              <TextInput
-                validated={'components' in errorMessages ? 'error' : 'default'}
-                id='components'
-                type='text'
-                value={remote.components || ''}
-                onChange={(_event, value) =>
-                  this.updateRemote(value, 'components')
-                }
-              />
-              <FormFieldHelper
-                variant={'components' in errorMessages ? 'error' : 'default'}
-              >
-                {errorMessages['components']}
-              </FormFieldHelper>
-            </FormGroup>
-
-            <FormGroup
-              fieldId={'architectures'}
-              label={t`Architectures`}
-              labelHelp={
-                <HelpButton
-                  content={t`Whitespace separated list of architectures to sync, for example "amd64 arm64". If none are supplied, all that are available will be synchronized.`}
-                />
-              }
-            >
-              <TextInput
-                validated={
-                  'architectures' in errorMessages ? 'error' : 'default'
-                }
-                id='architectures'
-                type='text'
-                value={remote.architectures || ''}
-                onChange={(_event, value) =>
-                  this.updateRemote(value, 'architectures')
-                }
-              />
-              <FormFieldHelper
-                variant={'architectures' in errorMessages ? 'error' : 'default'}
-              >
-                {errorMessages['architectures']}
-              </FormFieldHelper>
-            </FormGroup>
-
-            <FormGroup
-              fieldId={'gpgkey'}
-              label={t`GPG key`}
-              labelHelp={
-                <HelpButton
-                  content={t`An armoured public key. When set, the signature on the upstream Release file is verified on every sync, which is what makes syncing over plain HTTP safe.`}
-                />
-              }
-            >
-              <FileUpload
-                validated={'gpgkey' in errorMessages ? 'error' : 'default'}
-                id='gpgkey'
-                type='text'
-                filename={filename('gpgkey')}
-                value={remote.gpgkey || ''}
-                hideDefaultPreview
-                onFileInputChange={fileOnChange('gpgkey')}
-                onClearClick={() => {
-                  this.setState({
-                    filenames: {
-                      ...filenames,
-                      gpgkey: { name: '', original: false },
-                    },
-                  });
-                  this.updateRemote(null, 'gpgkey');
-                }}
-              />
-              <FormFieldHelper
-                variant={'gpgkey' in errorMessages ? 'error' : 'default'}
-              >
-                {errorMessages['gpgkey']}
-              </FormFieldHelper>
-            </FormGroup>
-
-            <FormGroup fieldId={'sync_sources'} label={t`Sync sources`}>
-              <Switch
-                id='sync_sources'
-                isChecked={!!remote.sync_sources}
-                onChange={(_event, value) =>
-                  this.updateRemote(value, 'sync_sources')
-                }
-                label={t`Source packages will be synchronized`}
-              />
-            </FormGroup>
-
-            <FormGroup fieldId={'sync_udebs'} label={t`Sync udebs`}>
-              <Switch
-                id='sync_udebs'
-                isChecked={!!remote.sync_udebs}
-                onChange={(_event, value) =>
-                  this.updateRemote(value, 'sync_udebs')
-                }
-                label={t`Installer packages will be synchronized`}
-              />
-            </FormGroup>
-
-            <FormGroup fieldId={'sync_installer'} label={t`Sync installer`}>
-              <Switch
-                id='sync_installer'
-                isChecked={!!remote.sync_installer}
-                onChange={(_event, value) =>
-                  this.updateRemote(value, 'sync_installer')
-                }
-                label={t`Installer files will be synchronized`}
               />
             </FormGroup>
           </>
