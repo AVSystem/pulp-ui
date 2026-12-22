@@ -93,7 +93,7 @@ msgstr "{0} (beschermd door een contentguard)"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "{absent, plural, one {# name is not in this version.} other {# names are not in this version.}}"
-msgstr ""
+msgstr "{absent, plural, one {# naam staat niet in deze versie.} other {# namen staan niet in deze versie.}}"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{added} of {total} files added"
@@ -133,7 +133,7 @@ msgstr "{count, plural, one {# actieve taak} other {# actieve taken}}"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "{count, plural, one {Copy # selected item from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.} other {Copy # selected items from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.}}"
-msgstr ""
+msgstr "{count, plural, one {Kopieer # geselecteerd item van \"{sourceName}\" naar een andere repository. Het doel krijgt een nieuwe laatste versie met de inhoud die het nu heeft en de inhoud die u kopieert.} other {Kopieer # geselecteerde items van \"{sourceName}\" naar een andere repository. Het doel krijgt een nieuwe laatste versie met de inhoud die het nu heeft en de inhoud die u kopieert.}}"
 
 #: src/components/numeric-label.tsx
 #~ msgid "{count, plural, one {Dependency} other {Dependencies}}"
@@ -229,7 +229,7 @@ msgstr "{label} is voltooid."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{label} is required."
-msgstr ""
+msgstr "{label} is verplicht."
 
 #: src/framework/watched-tasks.tsx
 msgid "{label} was canceled."
@@ -309,7 +309,7 @@ msgstr "{retained, plural, one {Deze repository bewaart alleen de nieuwste versi
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "{skipped, plural, one {# name was not checked: the hint looks for at most {MAX_NAMES} names.} other {# names were not checked: the hint looks for at most {MAX_NAMES} names.}}"
-msgstr ""
+msgstr "{skipped, plural, one {# naam is niet gecontroleerd: de hint zoekt naar maximaal {MAX_NAMES} namen.} other {# namen zijn niet gecontroleerd: de hint zoekt naar maximaal {MAX_NAMES} namen.}}"
 
 #: src/components/role-header.tsx
 #~ msgid "{subTitle}"
@@ -335,7 +335,7 @@ msgstr "{total, plural, one {# bestand toegevoegd} other {# bestanden toegevoegd
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "{total, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{total, plural, one {# item toevoegen} other {# items toevoegen}}"
 
 #: src/framework/detail/version-content.tsx
 msgid "{type} added"
@@ -538,7 +538,7 @@ msgstr "Een labelwaarde mag geen haakjes bevatten."
 
 #: src/framework/detail/content-tab.test.tsx
 msgid "A note."
-msgstr ""
+msgstr "Een notitie."
 
 #: src/framework/form/remote-fields.ts
 msgid "A PEM encoded CA certificate used to check the certificate of the server."
@@ -578,7 +578,7 @@ msgstr "Een repository die u niet mag zien"
 #: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "A structured publication does not publish this package."
-msgstr ""
+msgstr "Een gestructureerde publicatie publiceert dit pakket niet."
 
 #: src/framework/bulk/sync-bulk-dialog.tsx
 msgid "A sync is started for every selected repository that has a remote, with the options below. Each sync runs as a task of its own."
@@ -612,7 +612,7 @@ msgstr "Een waarde mag geen haakjes bevatten."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
-msgstr ""
+msgstr "Een letterlijke publicatie publiceert de Release-bestanden van de bron opnieuw, precies zoals de repository ze na een synchronisatie heeft. Hier wordt niets ondertekend en er geldt geen publicatiemodus."
 
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
@@ -782,7 +782,7 @@ msgstr "Inhoud toevoegen of verwijderen"
 #: src/framework/content/copy-dialog.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 msgid "Add packages from another repository"
-msgstr ""
+msgstr "Pakketten toevoegen vanuit een andere repository"
 
 #: src/actions/ansible-remote-create.tsx
 #: src/framework/list/remote-list.tsx
@@ -969,7 +969,7 @@ msgstr "Al de huidige versie"
 #. placeholder {0}: Array.from(added.values()).join(', ')
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Also copied: {0}"
-msgstr ""
+msgstr "Ook gekopieerd: {0}"
 
 #: src/components/render-plugin-doc.tsx
 #~ msgid "Alternative:"
@@ -1147,7 +1147,7 @@ msgstr "APT-inloggegevens"
 
 #: src/descriptors/deb/snippets.ts
 msgid "APT source line"
-msgstr ""
+msgstr "APT-bronregel"
 
 #: src/descriptors/deb/snippets.ts
 msgid "APT sources"
@@ -1392,15 +1392,15 @@ msgstr "Bulkacties"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By digest"
-msgstr ""
+msgstr "Op digest"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By name"
-msgstr ""
+msgstr "Op naam"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By name and by digest"
-msgstr ""
+msgstr "Op naam en op digest"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -2041,7 +2041,7 @@ msgstr "Voltooid: {when}"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Component"
-msgstr ""
+msgstr "Component"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
@@ -2262,26 +2262,26 @@ msgstr "CLI-configuratie kopiëren"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copy it too"
-msgstr ""
+msgstr "Ook kopiëren"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copy it too: {label}"
-msgstr ""
+msgstr "Ook kopiëren: {label}"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
 #: src/framework/content/copy-dialog.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 msgid "Copy of packages to {name}"
-msgstr ""
+msgstr "Kopie van pakketten naar {name}"
 
 #: src/descriptors/deb/sha256-cell.tsx
 msgid "Copy the SHA256 checksum"
-msgstr ""
+msgstr "SHA256-controlesom kopiëren"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "Copy to another repository"
-msgstr ""
+msgstr "Naar een andere repository kopiëren"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-copy-button.tsx
@@ -2290,7 +2290,7 @@ msgstr "Gekopieerd naar klembord"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Copy to..."
-msgstr ""
+msgstr "Kopiëren naar..."
 
 #: src/components/collection-dropdown.tsx
 #~ msgid "Copy version {version} to repositories"
@@ -2303,7 +2303,7 @@ msgstr "Kopieerbare invoer"
 #. placeholder {0}: requestErrorText(failure.error)
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copying does not depend on it. Select the packages the copy needs yourself. {0}"
-msgstr ""
+msgstr "Kopiëren hangt hier niet van af. Selecteer zelf de pakketten die de kopie nodig heeft. {0}"
 
 #: src/components/import-console.tsx
 #~ msgid "could not be determined yet"
@@ -2909,7 +2909,7 @@ msgstr "Verwijdering gestart voor versie {number} van repository \"{repositoryNa
 #: src/framework/content/add-content-dialog.test.tsx
 #: src/framework/content/copy-dialog.test.tsx
 msgid "Dependencies are not copied: select the packages they need yourself."
-msgstr ""
+msgstr "Afhankelijkheden worden niet gekopieerd: selecteer zelf de pakketten die ze nodig hebben."
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
@@ -2917,7 +2917,7 @@ msgstr ""
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Dependencies of the selected packages (advice only)"
-msgstr ""
+msgstr "Afhankelijkheden van de geselecteerde pakketten (alleen als advies)"
 
 #: src/components/collection-header.tsx
 #~ msgid "Dependent collections"
@@ -3283,7 +3283,7 @@ msgstr "Elk bestand maakt een eigen repositoryversie"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Each file is added in a version of its own"
-msgstr ""
+msgstr "Elk bestand wordt in een eigen versie toegevoegd"
 
 #: src/framework/form/labels-field.tsx
 msgid "Each label key can be used once."
@@ -3724,7 +3724,7 @@ msgstr "Zijbalk uitvouwen"
 
 #: src/framework/detail/content-tab.test.tsx
 msgid "Extra"
-msgstr ""
+msgstr "Extra"
 
 #: src/components/repository-form.tsx
 #: src/descriptors/python/descriptor.tsx
@@ -3781,11 +3781,11 @@ msgstr "Inhoud toevoegen aan repository \"{repositoryName}\" is mislukt"
 #. placeholder {0}: target.name
 #: src/framework/content/copy-dialog.tsx
 msgid "Failed to copy to repository \"{0}\""
-msgstr ""
+msgstr "Kopiëren naar repository \"{0}\" is mislukt"
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Failed to copy to repository \"{repositoryName}\""
-msgstr ""
+msgstr "Kopiëren naar repository \"{repositoryName}\" is mislukt"
 
 #: src/components/role-import-form.tsx
 #: src/components/role-namespace-modal.tsx
@@ -4070,7 +4070,7 @@ msgstr "Bestandsinhoud synchroniseren"
 
 #: src/framework/detail/content-tab.tsx
 msgid "File list"
-msgstr ""
+msgstr "Bestandslijst"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "File upload"
@@ -4090,7 +4090,7 @@ msgstr "Bestanden kunnen niet worden weergegeven."
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Files of {name}"
-msgstr ""
+msgstr "Bestanden van {name}"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Files that have not been sent will not be uploaded. Files that were already added stay in the repository."
@@ -4394,7 +4394,7 @@ msgstr "Groepsnaam"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Grouped"
-msgstr ""
+msgstr "Gegroepeerd"
 
 #: src/components/access-tab.tsx
 #: src/components/user-form.tsx
@@ -4976,7 +4976,7 @@ msgstr "Bewaarde nieuwste versies per pakket"
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/detail/content-tab.tsx
 msgid "Layout"
-msgstr ""
+msgstr "Indeling"
 
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
@@ -5017,7 +5017,7 @@ msgstr "Laat leeg om de standaardwaarde van 10 verbindingen te gebruiken."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Legacy release files"
-msgstr ""
+msgstr "Oude Release-bestanden"
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -5107,11 +5107,11 @@ msgstr "Distributies laden"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Loading files"
-msgstr ""
+msgstr "Bestanden laden"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Loading package"
-msgstr ""
+msgstr "Pakket laden"
 
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
@@ -5123,7 +5123,7 @@ msgstr "Repository's laden"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Loading signing services..."
-msgstr ""
+msgstr "Ondertekeningsservices laden..."
 
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Loading..."
@@ -5164,7 +5164,7 @@ msgstr "Afmelden"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Looking for dependencies of the selected packages."
-msgstr ""
+msgstr "Afhankelijkheden van de geselecteerde pakketten zoeken."
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Looking for distributions that serve an older publication."
@@ -5484,11 +5484,11 @@ msgstr "Nooit gesynchroniseerd"
 
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Newest"
-msgstr ""
+msgstr "Nieuwste"
 
 #: src/descriptors/deb/package-groups.ts
 msgid "Newest version"
-msgstr ""
+msgstr "Nieuwste versie"
 
 #: src/components/wizard-modal.tsx
 msgid "Next"
@@ -5570,7 +5570,7 @@ msgstr "Geen inhoud om te tonen"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "No default service"
-msgstr ""
+msgstr "Geen standaardservice"
 
 #: src/components/collection-dependencies-list.tsx
 #: src/containers/collection-detail/collection-dependencies.tsx
@@ -5601,7 +5601,7 @@ msgstr "Nog geen distributies"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "No download path can be worked out for this package"
-msgstr ""
+msgstr "Voor dit pakket kan geen downloadpad worden bepaald"
 
 #: src/framework/detail/version-content.tsx
 msgid "No earlier version"
@@ -5816,7 +5816,7 @@ msgstr "Nog geen taken"
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
-msgstr ""
+msgstr "Niets"
 
 #: src/components/list-page.test.tsx
 msgid "No things yet"
@@ -5939,7 +5939,7 @@ msgstr "Niet geladen"
 #: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Not loaded: more than {bound} release components in this version"
-msgstr ""
+msgstr "Niet geladen: meer dan {bound} release-componenten in deze versie"
 
 #: src/framework/bulk/bulk-dialog.tsx
 msgid "Not permitted"
@@ -5947,7 +5947,7 @@ msgstr "Niet toegestaan"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Not recorded"
-msgstr ""
+msgstr "Niet vastgelegd"
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -5998,7 +5998,7 @@ msgstr "Niet gebruikt"
 
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Note"
-msgstr ""
+msgstr "Notitie"
 
 #: src/containers/token/token-insights.tsx
 #~ msgid "Note: this URL contains all collections in Hub. To connect to your"
@@ -6042,7 +6042,7 @@ msgstr "Niets komt overeen met \"{text}\". Controleer de spelling of probeer een
 
 #: src/framework/content/copy-result.tsx
 msgid "Nothing new was added: the target already holds these packages."
-msgstr ""
+msgstr "Er is niets nieuws toegevoegd: het doel bevat deze pakketten al."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Nothing was added to the repository"
@@ -6063,7 +6063,7 @@ msgstr "Er is niets verwijderd."
 
 #: src/framework/content/copy-result.tsx
 msgid "Nothing was replaced."
-msgstr ""
+msgstr "Er is niets vervangen."
 
 #: src/shell/notifications.tsx
 msgid "Notifications"
@@ -6159,7 +6159,7 @@ msgstr "Voer de synchronisatie alleen uit als de remote server wijzigingen meldt
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Only the first {offered} signing services are offered."
-msgstr ""
+msgstr "Alleen de eerste {offered} ondertekeningsservices worden aangeboden."
 
 #. placeholder {0}: rows.length
 #: src/framework/distributions/serves-field.tsx
@@ -6176,7 +6176,7 @@ msgstr "Navigatie openen"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Open the package from a repository to get a download link"
-msgstr ""
+msgstr "Open het pakket vanuit een repository om een downloadlink te krijgen"
 
 #: src/menu.tsx
 msgid "Operations"
@@ -6555,7 +6555,7 @@ msgstr "Aanwezig"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Press Publish now to try again, or skip and publish from the repository."
-msgstr ""
+msgstr "Druk op Nu publiceren om het opnieuw te proberen, of sla over en publiceer vanuit de repository."
 
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
@@ -6697,7 +6697,7 @@ msgstr "Publicatie van versie {version}"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publication type"
-msgstr ""
+msgstr "Publicatietype"
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"
@@ -6737,7 +6737,7 @@ msgstr "Een platte indeling publiceren waarin alle pakketten in één release-co
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish a Release file for each component and architecture"
-msgstr ""
+msgstr "Een Release-bestand publiceren voor elke component en architectuur"
 
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
@@ -6768,7 +6768,7 @@ msgstr "Nieuwe versies automatisch publiceren"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Publish now"
-msgstr ""
+msgstr "Nu publiceren"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
@@ -6792,7 +6792,7 @@ msgstr "Publicatie wordt uitgevoerd"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
-msgstr ""
+msgstr "Publiceert de Release-bestanden per component en per architectuur die oude apt-clients lezen. Huidige clients hebben ze niet nodig."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -6832,7 +6832,7 @@ msgstr "Publiceren met npm"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Published path"
-msgstr ""
+msgstr "Gepubliceerd pad"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "Publishing is not available."
@@ -7264,7 +7264,7 @@ msgstr "Relatief pad van {name}"
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-panel.tsx
 msgid "Release / component"
-msgstr ""
+msgstr "Release / component"
 
 #: src/components/headers/collection-header.tsx
 #~ msgid "released {0}"
@@ -7551,7 +7551,7 @@ msgstr "Vervang <user> en <token> door een account dat deze distributie mag leze
 
 #: src/framework/content/copy-result.tsx
 msgid "Replaced"
-msgstr ""
+msgstr "Vervangen"
 
 #: src/components/collection-header.tsx
 #~ msgid "Repo"
@@ -7674,7 +7674,7 @@ msgstr "Repository kan niet worden weergegeven."
 
 #: src/framework/sync/sync-dialog.tsx
 msgid "Repository default (name not readable)"
-msgstr ""
+msgstr "Standaard van de repository (naam niet leesbaar)"
 
 #: src/descriptors/rpm/snippets.ts
 msgid "Repository file"
@@ -7701,7 +7701,7 @@ msgstr "Naam repository"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "Repository to copy to"
-msgstr ""
+msgstr "Repository om naar te kopiëren"
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Repository to take content from"
@@ -8419,7 +8419,7 @@ msgstr "Biedt versie {served} aan, de nieuwste is {latest}"
 #: src/framework/form/signing-service-field.tsx
 #: src/framework/signing/signing-service-name.tsx
 msgid "Set (name not readable)"
-msgstr ""
+msgstr "Ingesteld (naam niet leesbaar)"
 
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
@@ -8449,7 +8449,7 @@ msgstr "sha256"
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-panel.tsx
 msgid "SHA256"
-msgstr ""
+msgstr "SHA256"
 
 #: src/descriptors/file/descriptor.tsx
 msgid "SHA256SUMS files"
@@ -8507,7 +8507,7 @@ msgstr "Inhoud tonen"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Show files"
-msgstr ""
+msgstr "Bestanden tonen"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-code-block.tsx
@@ -8556,7 +8556,7 @@ msgstr "Wachtwoord tonen"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Showing the first {shown} of {total} files. Filter the list or use the file list to see the others."
-msgstr ""
+msgstr "De eerste {shown} van {total} bestanden worden getoond. Filter de lijst of gebruik de bestandslijst om de andere te zien."
 
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
@@ -8564,11 +8564,11 @@ msgstr ""
 
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Shown for the content a version holds"
-msgstr ""
+msgstr "Getoond voor de inhoud van een versie"
 
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Shown in a repository's Content tab"
-msgstr ""
+msgstr "Getoond op het tabblad Inhoud van een repository"
 
 #: src/components/sign-single-certificate-modal.tsx
 #: src/containers/execution-environment-detail/base.tsx
@@ -8689,7 +8689,7 @@ msgstr "Ondertekeningssleutel"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Signing service"
-msgstr ""
+msgstr "Ondertekeningsservice"
 
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
@@ -8698,7 +8698,7 @@ msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Signing service per release"
-msgstr ""
+msgstr "Ondertekeningsservice per release"
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Signing service selector:"
@@ -8710,11 +8710,11 @@ msgstr "Ondertekeningsservices"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Signing services cannot be listed with this account"
-msgstr ""
+msgstr "Ondertekeningsservices kunnen met dit account niet worden weergegeven"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Signing services could not be loaded: {reason}"
-msgstr ""
+msgstr "Ondertekeningsservices konden niet worden geladen: {reason}"
 
 #. placeholder {0}: namespace.name
 #: src/containers/namespace-detail/namespace-detail.tsx
@@ -8765,7 +8765,7 @@ msgstr "Maat"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Skip"
-msgstr ""
+msgstr "Overslaan"
 
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
@@ -9445,15 +9445,15 @@ msgstr "De configuratie kan niet naar het klembord worden gekopieerd."
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy failed"
-msgstr ""
+msgstr "Het kopiëren is mislukt"
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy may still be running or may have finished. Its task is listed under Tasks."
-msgstr ""
+msgstr "Het kopiëren loopt mogelijk nog of is klaar. De taak staat onder Taken."
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy went through the repository's own change."
-msgstr ""
+msgstr "Het kopiëren verliep via de eigen wijziging van de repository."
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-repository-dialog.tsx
@@ -9470,7 +9470,7 @@ msgstr "Het verwijderen is gestopt door een onverwachte fout. De remote is mogel
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "The dependency hint is not available"
-msgstr ""
+msgstr "De afhankelijkheidshint is niet beschikbaar"
 
 #: src/framework/distributions/distribution-form.tsx
 msgid "The distribution \"{trimmedName}\" is still being created and is not served yet."
@@ -9482,23 +9482,23 @@ msgstr "De distributie {name} biedt deze repository aan via haar publicaties, du
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution publishes this package in no release component"
-msgstr ""
+msgstr "De distributie publiceert dit pakket in geen enkele release-component"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves a verbatim publication"
-msgstr ""
+msgstr "De distributie serveert een letterlijke publicatie"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves a version without this package"
-msgstr ""
+msgstr "De distributie serveert een versie zonder dit pakket"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves by timestamp, which has no download link here"
-msgstr ""
+msgstr "De distributie serveert op tijdstip, wat hier geen downloadlink heeft"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves no publication"
-msgstr ""
+msgstr "De distributie serveert geen publicatie"
 
 #: src/framework/distributions/protection-choice.tsx
 msgid "The distribution will have no content guard: anyone who can reach this server can download its content without signing in."
@@ -9536,7 +9536,7 @@ msgstr "De distributies van deze repository konden niet worden gelezen, dus er k
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distributions of this repository could not be read."
-msgstr ""
+msgstr "De distributies van deze repository konden niet worden gelezen."
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -9607,7 +9607,7 @@ msgstr "De laatste synchronisatie kon niet worden gelezen."
 
 #: src/framework/content/copy-result.tsx
 msgid "The list could not be read."
-msgstr ""
+msgstr "De lijst kon niet worden gelezen."
 
 #: src/components/external-sign-in-incomplete.tsx
 msgid "The login page returned without a signed-in session."
@@ -9619,7 +9619,7 @@ msgstr "De naam van het bestand dat elk gepubliceerd bestand met checksum en gro
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "The names in Depends and Pre-Depends of the selected packages. Dependencies are not selected for you: tick the ones to copy too."
-msgstr ""
+msgstr "De namen in Depends en Pre-Depends van de geselecteerde pakketten. Afhankelijkheden worden niet voor u geselecteerd: vink de pakketten aan die ook gekopieerd moeten worden."
 
 #: src/framework/content/delete-version-dialog.tsx
 msgid "The only version of the repository."
@@ -9652,7 +9652,7 @@ msgstr "Het resultaat van het terugzetten van repository \"{repositoryName}\" is
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The package could not be displayed."
-msgstr ""
+msgstr "Het pakket kon niet worden weergegeven."
 
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
@@ -9703,11 +9703,11 @@ msgstr "De publicatie is geaccepteerd en wordt uitgevoerd. De distributies die u
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The release components of this version could not be read."
-msgstr ""
+msgstr "De release-componenten van deze versie konden niet worden gelezen."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The release, also called suite, the package is published in."
-msgstr ""
+msgstr "De release, ook suite genoemd, waarin het pakket wordt gepubliceerd."
 
 #: src/actions/ansible-remote-delete.tsx
 msgid "The removal of remote {name} is still running."
@@ -9740,7 +9740,7 @@ msgstr "De inhoud van de repository kan niet worden gelezen"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "The repository could not be read"
-msgstr ""
+msgstr "De repository kon niet worden gelezen"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "The repository could not be read, so it cannot be published from here."
@@ -9832,7 +9832,7 @@ msgstr "De rollen die u op afzonderlijke objecten hebt, konden niet worden gelez
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The section of the release the package belongs to."
-msgstr ""
+msgstr "De sectie van de release waartoe het pakket behoort."
 
 #: src/framework/bulk/remote-bulk.tsx
 msgid "The selected remotes are deleted. The repositories that use them are kept and are left without a remote."
@@ -9893,11 +9893,11 @@ msgstr "De server heeft de distributie beschermd met {guard}."
 #. placeholder {0}: listOf(fieldDefs.map(({ label }) => i18n._(label)))
 #: src/framework/content/upload-dialog.tsx
 msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
-msgstr ""
+msgstr "De server legt {0} alleen vast wanneer een bestand wordt toegevoegd aan de repository op het moment dat die wordt aangemaakt, dus elk bestand wordt samen met de repository verzonden."
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The server reports no address to download from for this distribution"
-msgstr ""
+msgstr "De server meldt geen downloadadres voor deze distributie"
 
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."
@@ -9909,11 +9909,11 @@ msgstr "De server was nog bezig met dit bestand toen het wachten eindigde."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
-msgstr ""
+msgstr "De service die de Release-bestanden van een publicatie ondertekent, tenzij het publicatiedialoogvenster een andere kiest. Alleen een service die voor apt Release-bestanden is geregistreerd wordt geaccepteerd."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The service that signs the Release files of this publication."
-msgstr ""
+msgstr "De service die de Release-bestanden van deze publicatie ondertekent."
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"
@@ -9952,23 +9952,23 @@ msgstr "De sessie is beëindigd terwijl dit item werd verzonden."
 
 #: src/framework/publish/publish-now.tsx
 msgid "The settings of the last publication could not be read"
-msgstr ""
+msgstr "De instellingen van de laatste publicatie konden niet worden gelezen"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
-msgstr ""
+msgstr "De ondertekeningsservice van de repository ondertekent deze publicatie, tenzij u een andere kiest."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing services of individual releases sign this publication unless you pick another service."
-msgstr ""
+msgstr "De ondertekeningsservices van afzonderlijke releases ondertekenen deze publicatie, tenzij u een andere service kiest."
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The size could not be read."
-msgstr ""
+msgstr "De grootte kon niet worden gelezen."
 
 #: src/framework/content/copy-result.tsx
 msgid "The state of the copy is not known"
-msgstr ""
+msgstr "De status van het kopiëren is onbekend"
 
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
@@ -10032,7 +10032,7 @@ msgstr "De versie kon niet worden gelezen: {0}"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The version the distribution serves has more release components than are read"
-msgstr ""
+msgstr "De versie die de distributie serveert heeft meer release-componenten dan er worden gelezen"
 
 #: src/shell/theme-menu.tsx
 msgid "Theme"
@@ -10091,7 +10091,7 @@ msgstr "Er zijn geen remotes verbonden aan deze repository."
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
-msgstr ""
+msgstr "Er zijn er geen."
 
 #: src/components/import-list.tsx
 #~ msgid "There have not been any imports on this namespace."
@@ -10177,7 +10177,7 @@ msgstr "Items kunnen niet worden weergegeven."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "This account may not add content outside a repository, so each file was added in a version of its own."
-msgstr ""
+msgstr "Dit account mag geen inhoud buiten een repository toevoegen, dus elk bestand is in een eigen versie toegevoegd."
 
 #: src/components/signing/sign-all-certificates-modal.tsx
 #~ msgid "This action will affect <0>{numberOfAffected}</0> version(s)."
@@ -10249,7 +10249,7 @@ msgstr "Dit is de nieuwste gepubliceerde versie, die een distributie aanbiedt di
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "This package no longer exists"
-msgstr ""
+msgstr "Dit pakket bestaat niet meer"
 
 #: src/app-routes.tsx
 #~ msgid "This page is under construction and some features may be broken. You can contribute at"
@@ -10265,15 +10265,15 @@ msgstr "Dit project is een poging om de codebase van de Ansible Galaxy UI te upc
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
-msgstr ""
+msgstr "Deze publicatie wordt niet ondertekend. apt weigert een niet-ondertekende repository, tenzij de client de bron als vertrouwd markeert, waardoor de controle dat pakketten van deze repository komen wordt uitgeschakeld."
 
 #: src/framework/publish/publish-now.tsx
 msgid "This repository has a new version that no distribution serves until it is published."
-msgstr ""
+msgstr "Deze repository heeft een nieuwe versie die geen enkele distributie serveert totdat die is gepubliceerd."
 
 #: src/framework/publish/publish-now.tsx
 msgid "This repository has no earlier publication, so the default settings are offered."
-msgstr ""
+msgstr "Deze repository heeft geen eerdere publicatie, dus de standaardinstellingen worden aangeboden."
 
 #: src/framework/distributions/serves-field.tsx
 msgid "This repository has no publication"
@@ -10380,7 +10380,7 @@ msgstr "Token voor verificatie naar de server-URL."
 
 #: src/framework/detail/content-tab.tsx
 msgid "Too many packages to group here ({listed}); filter the list or use the file list"
-msgstr ""
+msgstr "Te veel pakketten om hier te groeperen ({listed}); filter de lijst of gebruik de bestandslijst"
 
 #: src/framework/serving/served-label.tsx
 msgid "Too many publications to check here."
@@ -10648,11 +10648,11 @@ msgstr "Uploaden"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Upstream path"
-msgstr ""
+msgstr "Pad van de bron"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Upstream release fields"
-msgstr ""
+msgstr "Release-velden van de bron"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
@@ -10966,7 +10966,7 @@ msgstr "Gebruikers verschijnen zodra ze zijn aangemaakt"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Uses the settings of the last publication"
-msgstr ""
+msgstr "Gebruikt de instellingen van de laatste publicatie"
 
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
@@ -11172,7 +11172,7 @@ msgstr "Wachten tot een worker de taak oppakt."
 
 #: src/framework/content/copy-result.tsx
 msgid "Waiting for the copy to finish."
-msgstr ""
+msgstr "Wachten tot het kopiëren klaar is."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Waiting for the other files"
@@ -11216,11 +11216,11 @@ msgstr "Wat ze aanbiedt blijft behouden. Clients verliezen het adres waarop ze b
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "What the distribution serves cannot be checked with your permissions"
-msgstr ""
+msgstr "Wat de distributie serveert kan met uw rechten niet worden gecontroleerd"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "What this distribution serves could not be read."
-msgstr ""
+msgstr "Wat deze distributie serveert kon niet worden gelezen."
 
 #: src/session/reauth-dialog.tsx
 msgid "What you have entered on this page is kept."
@@ -11237,7 +11237,7 @@ msgstr "Wanneer pakketten worden geweigerd"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
-msgstr ""
+msgstr "Waar de pakketbestanden onder pool/ terechtkomen: in een map met de naam van het pakket, in een map met het begin van hun controlesom, of in beide."
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."
