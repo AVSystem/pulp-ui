@@ -7,7 +7,10 @@ import type {
   DebRepository,
 } from 'src/entities/deb/model';
 import { debPackage } from 'src/entities/deb/package';
-import { debPublication } from 'src/entities/deb/publication';
+import {
+  createVerbatimPublication,
+  debPublication,
+} from 'src/entities/deb/publication';
 import { debRemote } from 'src/entities/deb/remote';
 import { debRepository } from 'src/entities/deb/repository';
 import type { RemoteBase } from 'src/entities/plugin/model';
@@ -370,6 +373,20 @@ const descriptor: PluginDescriptor<DebRepository> = {
               none={t`Not recorded`}
             />
           ),
+      },
+    ],
+    // An apt publication is made by this plugin's own entity and takes the
+    // options below. A verbatim publication republishes the release files as a
+    // sync stored them, so it takes no option: nothing is signed and no mode
+    // applies.
+    variants: [
+      { id: 'apt', label: msg`Apt` },
+      {
+        id: 'verbatim',
+        label: msg`Verbatim`,
+        help: msg`A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies.`,
+        create: createVerbatimPublication,
+        options: [],
       },
     ],
     // The two modes are what the server uses when it is told nothing: it

@@ -1,4 +1,6 @@
-import { t } from '@lingui/core/macro';
+import { i18n } from '@lingui/core';
+import type { MessageDescriptor } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
 import {
   AlertActionLink,
   Button,
@@ -6,6 +8,8 @@ import {
   Content,
   Form,
   FormGroup,
+  FormSelect,
+  FormSelectOption,
   Label,
   List,
   ListItem,
@@ -24,7 +28,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Alert, Spinner } from 'src/components';
+import { Alert, FormFieldHelper, Spinner } from 'src/components';
 import { versionNumberOf } from 'src/entities/href';
 import type { DistributionBase } from 'src/entities/plugin/distribution';
 import { useDistributionIndex } from 'src/entities/plugin/distribution';
@@ -36,6 +40,8 @@ import type {
   DistributionKind,
   PluginDescriptor,
   PublicationKind,
+  PublishPreset,
+  SyncOptionDef,
 } from '../descriptor';
 import { saveFailure } from '../form/save-errors';
 import { OptionField, initialValues } from '../sync/sync-dialog';
@@ -65,6 +71,47 @@ interface Props {
   // A line above the options that says why the dialog was opened, for a caller
   // that opens it to repair something.
   intro?: ReactNode;
+  // The settings to open with, for a caller that repeats an earlier publication:
+  // the kind of publication and the value of each option. Each is taken as the
+  // user's own choice, so it is sent whether or not it equals what the server
+  // would use.
+  preset?: PublishPreset;
+}
+
+// One kind of publication as the dialog works with it: what the plugin
+// declared, with what it leaves to the kind filled in.
+interface Variant {
+  id: string;
+  label: MessageDescriptor;
+  help?: MessageDescriptor;
+  create: PublicationKind['entity']['create'];
+  options: SyncOptionDef<RepositoryBase>[];
+  adjust?: PublicationKind['adjust'];
+}
+
+// The kinds of publication a plugin makes: the variants it declares, or the
+// one kind its entity and options describe.
+function variantsOf(kind: PublicationKind): Variant[] {
+  if (!kind.variants || kind.variants.length === 0) {
+    return [
+      {
+        id: 'default',
+        label: msg`Publication`,
+        create: kind.entity.create,
+        options: kind.options ?? [],
+        adjust: kind.adjust,
+      },
+    ];
+  }
+
+  return kind.variants.map((variant) => ({
+    id: variant.id,
+    label: variant.label,
+    help: variant.help,
+    create: variant.create ?? kind.entity.create,
+    options: variant.options ?? kind.options ?? [],
+    adjust: variant.options ? variant.adjust : (variant.adjust ?? kind.adjust),
+  }));
 }
 
 // What happens after the server accepted a publish for which the user chose
@@ -115,6 +162,7 @@ const PublishDialogScreen = ({
   onClose,
   onStarted,
   intro,
+  preset,
   kind,
   distribution,
 }: Props & {
@@ -122,24 +170,68 @@ const PublishDialogScreen = ({
   distribution: DistributionKind<DistributionBase>;
 }) => {
   const labelId = useId();
+  const typeId = useId();
   const queryClient = useQueryClient();
   const { name } = repository;
-  const options = kind.options ?? [];
-  // What the options hold before the user touches them, kept for the life of
-  // the dialog: it is what an option is compared with to tell whether the user
-  // changed it.
-  const [initial] = useState(() => initialValues(options, repository));
-  // What the user is shown first: an option that starts from the repository's
-  // own value (`start`) opens with it, every other with what the server uses.
-  const [values, setValues] = useState(() =>
+  const variants = useMemo(() => variantsOf(kind), [kind]);
+  const [variantId, setVariantId] = useState(
+    () =>
+      variants.find(({ id }) => id === preset?.variant)?.id ??
+      variants[0]?.id ??
+      '',
+  );
+  const variant = variants.find(({ id }) => id === variantId) ?? variants[0];
+  const options = variant?.options ?? [];
+  // What the options of each kind hold before the user touches them, kept for
+  // the life of the dialog: it is what an option is compared with to tell
+  // whether the user changed it.
+  const [initials] = useState(() =>
     Object.fromEntries(
-      options.map(({ name: option, start: from }) => [
-        option,
-        from ? from(repository) : initial[option],
+      variants.map((each) => [
+        each.id,
+        initialValues(each.options, repository),
       ]),
     ),
   );
-  const start = usePublish<PublishBody>(kind.entity);
+  const initial = initials[variantId] ?? {};
+  // The kind a preset named and the options of it that it holds a value for:
+  // the user is taken to have chosen each, so each is sent.
+  const [given] = useState(() => ({
+    variantId,
+    names: new Set(
+      Object.keys(preset?.values ?? {}).filter((option) =>
+        variant?.options.some(({ name }) => name === option),
+      ),
+    ),
+  }));
+  // What the user is shown first, per kind: an option that starts from the
+  // repository's own value (`start`) opens with it, every other with what the
+  // server uses, and a preset replaces either for the kind it names.
+  const [valuesOf, setValuesOf] = useState(() =>
+    Object.fromEntries(
+      variants.map((each) => [
+        each.id,
+        {
+          ...Object.fromEntries(
+            each.options.map(({ name: option, start: from }) => [
+              option,
+              from ? from(repository) : initials[each.id]?.[option],
+            ]),
+          ),
+          ...(each.id === variantId
+            ? Object.fromEntries(
+                Object.entries(preset?.values ?? {}).filter(([option]) =>
+                  each.options.some(({ name }) => name === option),
+                ),
+              )
+            : {}),
+        },
+      ]),
+    ),
+  );
+  const values = valuesOf[variantId] ?? {};
+  const create = useMemo(() => ({ create: variant?.create }), [variant]);
+  const start = usePublish<PublishBody>(create);
   const { watch } = useWatchTask();
   // Pressing Publish twice before the screen has drawn the first press must
   // still send one request, and so must a press after the server accepted the
@@ -255,7 +347,9 @@ const PublishDialogScreen = ({
         options
           .filter(
             ({ name: option, alwaysSend }) =>
-              alwaysSend || values[option] !== initial[option],
+              alwaysSend ||
+              (given.variantId === variantId && given.names.has(option)) ||
+              values[option] !== initial[option],
           )
           .map(({ name: option }) => [option, values[option]]),
       ),
@@ -335,6 +429,27 @@ const PublishDialogScreen = ({
                 event.preventDefault();
               }}
             >
+              {variants.length > 1 ? (
+                <FormGroup label={t`Publication type`} fieldId={typeId}>
+                  <FormSelect
+                    id={typeId}
+                    value={variantId}
+                    isDisabled={start.isPending}
+                    onChange={(_event, chosenType) => setVariantId(chosenType)}
+                  >
+                    {variants.map(({ id, label }) => (
+                      <FormSelectOption
+                        key={id}
+                        value={id}
+                        label={i18n._(label)}
+                      />
+                    ))}
+                  </FormSelect>
+                  {variant?.help ? (
+                    <FormFieldHelper>{i18n._(variant.help)}</FormFieldHelper>
+                  ) : null}
+                </FormGroup>
+              ) : null}
               {options.map((option) => (
                 <OptionField
                   key={option.name}
@@ -343,11 +458,17 @@ const PublishDialogScreen = ({
                   value={values[option.name]}
                   isDisabled={start.isPending}
                   onChange={(value) =>
-                    setValues((current) => {
-                      const next = { ...current, [option.name]: value };
-                      return kind.adjust
-                        ? kind.adjust(next, option.name)
-                        : next;
+                    setValuesOf((current) => {
+                      const own = {
+                        ...current[variantId],
+                        [option.name]: value,
+                      };
+                      return {
+                        ...current,
+                        [variantId]: variant?.adjust
+                          ? variant.adjust(own, option.name)
+                          : own,
+                      };
                     })
                   }
                 />

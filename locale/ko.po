@@ -581,6 +581,10 @@ msgstr "확인란을 선택하면 새 버전이 모두 게시되므로 이 리�
 msgid "A value may not contain parentheses."
 msgstr "값에는 괄호를 사용할 수 없습니다."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -6454,6 +6458,7 @@ msgid "Public only"
 msgstr "공개만"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "퍼블리케이션"
 
@@ -6472,6 +6477,10 @@ msgstr "버전 {number}의 퍼블리케이션을 삭제했습니다"
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "버전 {version}의 퍼블리케이션"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr ""
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"

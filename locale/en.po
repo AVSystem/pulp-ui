@@ -582,6 +582,10 @@ msgstr "A ticked box publishes every new version, so any distribution serving th
 msgid "A value may not contain parentheses."
 msgstr "A value may not contain parentheses."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -6455,6 +6459,7 @@ msgid "Public only"
 msgstr "Public only"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "Publication"
 
@@ -6473,6 +6478,10 @@ msgstr "Publication of version {number} deleted"
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "Publication of version {version}"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr "Publication type"
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"

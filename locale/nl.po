@@ -581,6 +581,10 @@ msgstr "Als dit selectievakje is aangevinkt, wordt elke nieuwe versie gepublicee
 msgid "A value may not contain parentheses."
 msgstr "Een waarde mag geen haakjes bevatten."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -6454,6 +6458,7 @@ msgid "Public only"
 msgstr "Alleen openbaar"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "Publicatie"
 
@@ -6472,6 +6477,10 @@ msgstr "Publicatie van versie {number} verwijderd"
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "Publicatie van versie {version}"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr ""
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"

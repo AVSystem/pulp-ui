@@ -581,6 +581,10 @@ msgstr "Si la casilla está marcada, se publica cada versión nueva, de modo que
 msgid "A value may not contain parentheses."
 msgstr "Un valor no puede contener paréntesis."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -6454,6 +6458,7 @@ msgid "Public only"
 msgstr "Solo públicas"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "Publicación"
 
@@ -6472,6 +6477,10 @@ msgstr "Se eliminó la publicación de la versión {number}"
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "Publicación de la versión {version}"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr ""
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"

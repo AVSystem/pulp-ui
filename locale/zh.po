@@ -581,6 +581,10 @@ msgstr "勾选后会发布每个新版本，因此任何提供此仓库的分发
 msgid "A value may not contain parentheses."
 msgstr "值不能包含括号。"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "A whole number. Leave empty to use the server default."
@@ -6454,6 +6458,7 @@ msgid "Public only"
 msgstr "仅公开"
 
 #: src/framework/distributions/serves-field.tsx
+#: src/framework/publish/publish-dialog.tsx
 msgid "Publication"
 msgstr "发布"
 
@@ -6472,6 +6477,10 @@ msgstr "版本 {number} 的发布已删除"
 #: src/framework/distributions/distribution-columns.tsx
 msgid "Publication of version {version}"
 msgstr "版本 {version} 的发布"
+
+#: src/framework/publish/publish-dialog.tsx
+msgid "Publication type"
+msgstr ""
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"

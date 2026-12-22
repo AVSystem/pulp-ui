@@ -345,6 +345,25 @@ describe('Unit: the deb descriptor', { tags: ['unit'] }, () => {
     });
   });
 
+  describe('the publication types', () => {
+    const { publication } = descriptor;
+
+    it('declares apt first, which uses the options of the publication, and verbatim, which has none', () => {
+      expect(publication?.variants?.map(({ id }) => id)).toEqual([
+        'apt',
+        'verbatim',
+      ]);
+      const [apt, verbatim] = publication?.variants ?? [];
+      expect(apt?.options).toBeUndefined();
+      expect(apt?.create).toBeUndefined();
+      expect(verbatim?.options).toEqual([]);
+      expect(verbatim?.create).toBeTypeOf('function');
+      expect(text(verbatim?.help as MessageDescriptor)).toMatch(
+        /republishes the upstream release files exactly as the repository holds them from a sync/,
+      );
+    });
+  });
+
   describe('the tabs', () => {
     it('adds the Versions, Content, Publications and Distributions tabs, each at its sub-path, and no packages tab', () => {
       expect((repository.tabs ?? []).map(({ id }) => id)).toEqual([
