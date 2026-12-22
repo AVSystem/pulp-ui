@@ -13,7 +13,15 @@ import {
   PermissionsKnown,
   servePermissions,
 } from 'src/test-utils/permissions';
-import { pluginRepository, uploadLab } from 'src/test-utils/pulp';
+import {
+  distributionListHandler,
+  pluginPublication,
+  pluginRepository,
+  publicationListHandler,
+  signingServiceListHandler,
+  uploadLab,
+  verbatimPublicationListHandler,
+} from 'src/test-utils/pulp';
 import { createTestQueryClient } from 'src/test-utils/query';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
@@ -895,6 +903,196 @@ describe(
         const dialog = await choose(user, fileOf('a.rpm'));
 
         expect(within(dialog).queryByText('Distribution')).toBeNull();
+      });
+    });
+
+    describe('publishing after the upload', () => {
+      // What the Publish dialog needs besides the upload: the publications of
+      // the repository, its distributions and the signing services.
+      const servePublishSide = (publications: unknown[] = []) =>
+        server.use(
+          distributionListHandler('deb', []).handler,
+          signingServiceListHandler([]).handler,
+          verbatimPublicationListHandler([]).handler,
+          publicationListHandler(
+            'deb',
+            publications as ReturnType<typeof pluginPublication>[],
+          ).handler,
+        );
+      const publishNow = (dialog: HTMLElement) =>
+        within(dialog).findByRole('button', { name: 'Publish now' });
+
+      it('offers Publish now once the files of a deb upload are added, and opens the publish dialog with the last publication settings', async () => {
+        const lab = uploadLab({ contentPath: CONTENT_PATH.deb });
+        server.use(...lab.handlers);
+        const { user, repository } = render({ plugin: 'deb' });
+        servePublishSide([
+          pluginPublication('deb', {
+            repository: repository.pulp_href,
+            pulp_created: '2004-01-01T00:00:00Z',
+            simple: true,
+            structured: true,
+            layout: 'nested_by_digest',
+            publish_legacy_release_files: false,
+            publish_upstream_release_fields: true,
+          }),
+        ]);
+        const dialog = await choose(user, fileOf('a.deb'), fileOf('b.deb'));
+
+        expect(
+          within(dialog).queryByRole('button', { name: 'Publish now' }),
+        ).toBeNull();
+
+        await user.click(upload(dialog));
+        await user.click(await publishNow(dialog));
+
+        expect(
+          await screen.findByText('Uses the settings of the last publication'),
+        ).toBeVisible();
+        expect(await screen.findByLabelText('Layout')).toHaveValue(
+          'nested_by_digest',
+        );
+      });
+
+      it('closes the upload dialog on Skip', async () => {
+        const lab = uploadLab({ contentPath: CONTENT_PATH.deb });
+        server.use(...lab.handlers);
+        const { user, onClose } = render({ plugin: 'deb' });
+        servePublishSide();
+        const dialog = await choose(user, fileOf('a.deb'));
+
+        await user.click(upload(dialog));
+        await publishNow(dialog);
+        expect(onClose).not.toHaveBeenCalled();
+        await user.click(within(dialog).getByRole('button', { name: 'Skip' }));
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+      });
+
+      it('offers Publish now when only some of the files were added', async () => {
+        const lab = uploadLab({
+          failTask: ({ fields }) =>
+            fields['relative_path'] === 'b.txt' ? 'Damaged.' : undefined,
+        });
+        server.use(...lab.handlers);
+        const { user } = render({
+          user: {
+            id: 8,
+            isStaff: false,
+            own: [
+              [
+                'file.modify_filerepository',
+                'core.add_upload',
+                'file.add_filepublication',
+              ],
+            ],
+          },
+        });
+        const dialog = await choose(user, fileOf('a.txt'), fileOf('b.txt'));
+
+        await user.click(upload(dialog));
+
+        expect(
+          await within(rowOf(dialog, 'b.txt')).findByText('Failed'),
+        ).toBeVisible();
+        expect(await publishNow(dialog)).toBeVisible();
+      });
+
+      it('offers none when the server refused the only file', async () => {
+        const lab = uploadLab({
+          contentPath: CONTENT_PATH.deb,
+          refuseCreate: () => 'Refused.',
+        });
+        server.use(...lab.handlers);
+        const { user } = render({ plugin: 'deb' });
+        servePublishSide();
+        const dialog = await choose(user, fileOf('a.deb'));
+
+        await user.click(upload(dialog));
+
+        expect(
+          await within(rowOf(dialog, 'a.deb')).findByText('Failed'),
+        ).toBeVisible();
+        await within(dialog).findByRole('button', { name: 'Done' });
+        expect(
+          within(dialog).queryByRole('button', { name: 'Publish now' }),
+        ).toBeNull();
+      });
+
+      it('offers none when every file failed', async () => {
+        const lab = uploadLab({
+          contentPath: CONTENT_PATH.deb,
+          failTask: () => 'The package is damaged.',
+        });
+        server.use(...lab.handlers);
+        const { user } = render({ plugin: 'deb' });
+        servePublishSide();
+        const dialog = await choose(user, fileOf('a.deb'), fileOf('b.deb'));
+
+        await user.click(upload(dialog));
+
+        expect(
+          await within(dialog).findByRole('button', { name: 'Done' }),
+        ).toBeVisible();
+        expect(
+          within(rowOf(dialog, 'a.deb')).getByText('Failed'),
+        ).toBeVisible();
+        expect(
+          within(dialog).queryByRole('button', { name: 'Publish now' }),
+        ).toBeNull();
+      });
+
+      it('offers none to a user who may not add publications', async () => {
+        const lab = uploadLab({ contentPath: CONTENT_PATH.deb });
+        server.use(...lab.handlers);
+        const { user } = render({
+          plugin: 'deb',
+          user: {
+            id: 8,
+            isStaff: false,
+            own: [['deb.modify_content_aptrepository', 'core.add_upload']],
+          },
+        });
+        servePublishSide();
+        const dialog = await choose(user, fileOf('a.deb'));
+
+        await user.click(upload(dialog));
+
+        expect(
+          await within(rowOf(dialog, 'a.deb')).findByText('Added'),
+        ).toBeVisible();
+        await within(dialog).findByRole('button', { name: 'Done' });
+        expect(
+          within(dialog).queryByRole('button', { name: 'Publish now' }),
+        ).toBeNull();
+      });
+
+      it('offers Publish now after a file upload as well, where the plugin publishes from the screens', async () => {
+        const lab = uploadLab();
+        server.use(...lab.handlers);
+        const { user } = render();
+        const dialog = await choose(user, fileOf('a.txt'));
+
+        await user.click(upload(dialog));
+
+        expect(await publishNow(dialog)).toBeVisible();
+      });
+
+      it('offers none for python, which publishes nothing from the screens', async () => {
+        const lab = uploadLab({ contentPath: CONTENT_PATH.python });
+        server.use(...lab.handlers);
+        const { user } = render({ plugin: 'python' });
+        const dialog = await choose(user, fileOf('tool-1.0.tar.gz'));
+
+        await user.click(upload(dialog));
+
+        expect(
+          await within(rowOf(dialog, 'tool-1.0.tar.gz')).findByText('Added'),
+        ).toBeVisible();
+        await within(dialog).findByRole('button', { name: 'Done' });
+        expect(
+          within(dialog).queryByRole('button', { name: 'Publish now' }),
+        ).toBeNull();
       });
     });
 
