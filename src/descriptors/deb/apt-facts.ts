@@ -137,7 +137,7 @@ async function signingOf(
   repository: string | null,
   options?: { signal?: AbortSignal },
 ): Promise<Pick<AptFacts, 'signed' | 'keyText'>> {
-  let services: string[] = [];
+  let services: string[];
 
   if (publication.signing_service) {
     services = [publication.signing_service];
