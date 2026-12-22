@@ -13,10 +13,6 @@ const COLLECTIONS = {
     repository: 'repositories/ansible/ansible/',
     distribution: 'distributions/ansible/ansible/',
   },
-  deb: {
-    repository: 'repositories/deb/apt/',
-    distribution: 'distributions/deb/apt/',
-  },
   file: {
     repository: 'repositories/file/file/',
     distribution: 'distributions/file/file/',
