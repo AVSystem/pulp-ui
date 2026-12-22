@@ -521,7 +521,7 @@ describe(
     it('has the columns of a repository version and says in the release / component column that it is shown in a repository', async () => {
       const lab = serveDeb();
       const requests = recordRequests();
-      renderDeb('/deb/content');
+      renderDeb('/deb/content?view=flat');
 
       const grid = await table();
       await within(grid).findByText('pkg-1');
@@ -553,9 +553,43 @@ describe(
       requests.stop();
     });
 
+    it('opens grouped by package name and shows the file list through the switch', async () => {
+      const lab = serveDeb();
+      const { user } = renderDeb('/deb/content');
+
+      const grid = await table();
+      expect(
+        within(grid)
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent?.trim())
+          .slice(1),
+      ).toEqual([
+        'Package',
+        'Newest version',
+        'Versions',
+        'Files',
+        'Architectures',
+      ]);
+      expect(await within(grid).findByText('pkg-1')).toBeVisible();
+      expect(lab.queries[0]?.has('repository_version')).toBe(false);
+      expect(lab.queries[0]?.get('limit')).toBe('1000');
+
+      await user.click(screen.getByRole('button', { name: 'File list' }));
+
+      await waitFor(() =>
+        expect(screen.getByTestId('location')).toHaveTextContent(
+          '/deb/content?view=flat',
+        ),
+      );
+      const flat = await table();
+      expect(
+        await within(flat).findByRole('columnheader', { name: 'SHA256' }),
+      ).toBeVisible();
+    });
+
     it('offers no release / component filter and ignores one in the address', async () => {
       const lab = serveDeb();
-      renderDeb('/deb/content?release_component=%2Fa%2F&version=1.2');
+      renderDeb('/deb/content?release_component=%2Fa%2F&version=1.2&view=flat');
 
       const grid = await table();
       await within(grid).findByText('pkg-2');
@@ -583,7 +617,7 @@ describe(
     it('filters by the SHA256 without a version', async () => {
       const lab = serveDeb();
       const checksum = debRow(2).sha256;
-      renderDeb(`/deb/content?sha256=${checksum}`);
+      renderDeb(`/deb/content?sha256=${checksum}&view=flat`);
 
       const grid = await table();
       await within(grid).findByText('pkg-2');

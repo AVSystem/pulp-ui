@@ -1122,6 +1122,7 @@ msgstr "아키텍처"
 
 #: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-groups.ts
 msgid "Architectures"
 msgstr "아키텍처"
 
@@ -3977,17 +3978,28 @@ msgstr "파일 콘텐츠 게시"
 msgid "File content sync"
 msgstr "파일 콘텐츠 동기화"
 
+#: src/framework/detail/content-tab.tsx
+msgid "File list"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "File upload"
 msgstr "파일 업로드"
 
+#: src/descriptors/deb/package-groups.ts
 #: src/descriptors/file/descriptor.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Files"
 msgstr "파일"
 
 #: src/descriptors/file/descriptor.tsx
+#: src/framework/detail/grouped-content.tsx
 msgid "Files could not be displayed."
 msgstr "파일을 표시할 수 없습니다."
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Files of {name}"
+msgstr ""
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Files that have not been sent will not be uploaded. Files that were already added stay in the repository."
@@ -4289,6 +4301,10 @@ msgstr "그룹 목록"
 #: src/containers/group-management/group-list.tsx
 msgid "Group name"
 msgstr "그룹 이름"
+
+#: src/framework/detail/content-tab.tsx
+msgid "Grouped"
+msgstr ""
 
 #: src/components/access-tab.tsx
 #: src/components/user-form.tsx
@@ -4869,6 +4885,7 @@ msgstr "패키지당 유지할 최신 버전 수"
 #~ msgstr "레이어"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/framework/detail/content-tab.tsx
 msgid "Layout"
 msgstr ""
 
@@ -4998,6 +5015,10 @@ msgstr "배포를 불러오는 중..."
 #: src/framework/publish/delete-publication-dialog.tsx
 msgid "Loading distributions"
 msgstr "배포를 불러오는 중"
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Loading files"
+msgstr ""
 
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
@@ -5218,6 +5239,7 @@ msgstr "내 프로필"
 #: src/framework/bulk/bulk-dialog.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/distributions-tab.tsx
+#: src/framework/detail/grouped-content.test.tsx
 #: src/framework/distributions/distribution-fields.tsx
 #: src/framework/distributions/distribution-filters.tsx
 #: src/framework/distributions/distribution-list.tsx
@@ -5361,6 +5383,14 @@ msgstr "동기화된 적 없음"
 #: src/components/import-modal.tsx
 #~ msgid "New version of {namespace}.{0}"
 #~ msgstr ""
+
+#: src/framework/detail/grouped-content.test.tsx
+msgid "Newest"
+msgstr ""
+
+#: src/descriptors/deb/package-groups.ts
+msgid "Newest version"
+msgstr ""
 
 #: src/components/wizard-modal.tsx
 msgid "Next"
@@ -5680,6 +5710,7 @@ msgid "No tasks yet"
 msgstr "아직 작업이 없습니다"
 
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
 msgstr ""
 
@@ -5858,6 +5889,10 @@ msgstr "동기화되지 않음"
 #: src/framework/list/used-by.tsx
 msgid "Not used"
 msgstr "사용되지 않음"
+
+#: src/framework/detail/grouped-content.test.tsx
+msgid "Note"
+msgstr ""
 
 #: src/containers/token/token-insights.tsx
 #~ msgid "Note: this URL contains all collections in Hub. To connect to your"
@@ -6123,6 +6158,7 @@ msgstr "결과를 알 수 없습니다. 작업을 확인하세요"
 #~ msgstr "Owners"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-groups.ts
 msgid "Package"
 msgstr "패키지"
 
@@ -8333,6 +8369,10 @@ msgstr "고급 옵션 표시"
 msgid "Show content"
 msgstr "콘텐츠 표시"
 
+#: src/framework/detail/grouped-content.tsx
+msgid "Show files"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-code-block.tsx
 msgid "Show less"
@@ -8377,6 +8417,10 @@ msgstr "비밀번호 표시"
 #: src/components/download-signature-grid-item.tsx
 #~ msgid "Show the signature"
 #~ msgstr "서명 표시"
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Showing the first {shown} of {total} files. Filter the list or use the file list to see the others."
+msgstr ""
 
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
@@ -9833,6 +9877,7 @@ msgstr "이 리포지토리와 연결된 원격은 없습니다."
 #~ msgstr "There are no repos associated with this remote."
 
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
 msgstr ""
 
@@ -9898,6 +9943,7 @@ msgstr "항목을 표시할 수 없습니다."
 
 #: src/components/list-page.test.tsx
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Things"
 msgstr "항목"
 
@@ -9907,6 +9953,7 @@ msgstr "항목이 생성되면 여기에 표시됩니다."
 
 #: src/components/list-page.test.tsx
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Things could not be displayed."
 msgstr "항목을 표시할 수 없습니다."
 
@@ -10112,6 +10159,10 @@ msgstr "서버 URL을 인증하는 데 사용되는 토큰입니다."
 #: src/containers/token/token-standalone.tsx
 #~ msgid "Token management"
 #~ msgstr "Token management"
+
+#: src/framework/detail/content-tab.tsx
+msgid "Too many packages to group here ({listed}); filter the list or use the file list"
+msgstr ""
 
 #: src/framework/serving/served-label.tsx
 msgid "Too many publications to check here."
@@ -10732,6 +10783,7 @@ msgstr "체크섬 검증"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/detail/grouped-content.test.tsx
 #: src/framework/detail/publications-tab.tsx
 msgid "Version"
 msgstr "버전"
@@ -10760,6 +10812,7 @@ msgstr "버전 번호"
 
 #: src/containers/ansible-repository/detail.tsx
 #: src/containers/pulp-status.tsx
+#: src/descriptors/deb/package-groups.ts
 #: src/framework/detail/versions-tab.tsx
 msgid "Versions"
 msgstr "버전"

@@ -1122,6 +1122,7 @@ msgstr "架构"
 
 #: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-groups.ts
 msgid "Architectures"
 msgstr "架构"
 
@@ -3977,17 +3978,28 @@ msgstr "文件内容发布"
 msgid "File content sync"
 msgstr "文件内容同步"
 
+#: src/framework/detail/content-tab.tsx
+msgid "File list"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "File upload"
 msgstr "文件上传"
 
+#: src/descriptors/deb/package-groups.ts
 #: src/descriptors/file/descriptor.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Files"
 msgstr "文件"
 
 #: src/descriptors/file/descriptor.tsx
+#: src/framework/detail/grouped-content.tsx
 msgid "Files could not be displayed."
 msgstr "无法显示文件。"
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Files of {name}"
+msgstr ""
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Files that have not been sent will not be uploaded. Files that were already added stay in the repository."
@@ -4289,6 +4301,10 @@ msgstr "组列表"
 #: src/containers/group-management/group-list.tsx
 msgid "Group name"
 msgstr "组名称"
+
+#: src/framework/detail/content-tab.tsx
+msgid "Grouped"
+msgstr ""
 
 #: src/components/access-tab.tsx
 #: src/components/user-form.tsx
@@ -4869,6 +4885,7 @@ msgstr "每个软件包保留的最新版本数"
 #~ msgstr "层"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/framework/detail/content-tab.tsx
 msgid "Layout"
 msgstr ""
 
@@ -4998,6 +5015,10 @@ msgstr "正在加载分发..."
 #: src/framework/publish/delete-publication-dialog.tsx
 msgid "Loading distributions"
 msgstr "正在加载分发"
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Loading files"
+msgstr ""
 
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
@@ -5218,6 +5239,7 @@ msgstr "我的配置集"
 #: src/framework/bulk/bulk-dialog.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/distributions-tab.tsx
+#: src/framework/detail/grouped-content.test.tsx
 #: src/framework/distributions/distribution-fields.tsx
 #: src/framework/distributions/distribution-filters.tsx
 #: src/framework/distributions/distribution-list.tsx
@@ -5361,6 +5383,14 @@ msgstr "从未同步"
 #: src/components/import-modal.tsx
 #~ msgid "New version of {namespace}.{0}"
 #~ msgstr ""
+
+#: src/framework/detail/grouped-content.test.tsx
+msgid "Newest"
+msgstr ""
+
+#: src/descriptors/deb/package-groups.ts
+msgid "Newest version"
+msgstr ""
 
 #: src/components/wizard-modal.tsx
 msgid "Next"
@@ -5680,6 +5710,7 @@ msgid "No tasks yet"
 msgstr "还没有任务"
 
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
 msgstr ""
 
@@ -5858,6 +5889,10 @@ msgstr "未同步"
 #: src/framework/list/used-by.tsx
 msgid "Not used"
 msgstr "未使用"
+
+#: src/framework/detail/grouped-content.test.tsx
+msgid "Note"
+msgstr ""
 
 #: src/containers/token/token-insights.tsx
 #~ msgid "Note: this URL contains all collections in Hub. To connect to your"
@@ -6123,6 +6158,7 @@ msgstr "结果未知，请检查任务"
 #~ msgstr "Owners"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-groups.ts
 msgid "Package"
 msgstr "软件包"
 
@@ -8333,6 +8369,10 @@ msgstr "显示高级选项"
 msgid "Show content"
 msgstr "显示内容"
 
+#: src/framework/detail/grouped-content.tsx
+msgid "Show files"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-code-block.tsx
 msgid "Show less"
@@ -8377,6 +8417,10 @@ msgstr "显示密码"
 #: src/components/download-signature-grid-item.tsx
 #~ msgid "Show the signature"
 #~ msgstr "显示签名"
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Showing the first {shown} of {total} files. Filter the list or use the file list to see the others."
+msgstr ""
 
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
@@ -9833,6 +9877,7 @@ msgstr "没有与此仓库关联的远程。"
 #~ msgstr "There are no repos associated with this remote."
 
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
 msgstr ""
 
@@ -9898,6 +9943,7 @@ msgstr "无法显示条目。"
 
 #: src/components/list-page.test.tsx
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Things"
 msgstr "条目"
 
@@ -9907,6 +9953,7 @@ msgstr "条目创建后将显示。"
 
 #: src/components/list-page.test.tsx
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Things could not be displayed."
 msgstr "无法显示条目。"
 
@@ -10112,6 +10159,10 @@ msgstr "用于向服务器 URL 进行身份验证的令牌。"
 #: src/containers/token/token-standalone.tsx
 #~ msgid "Token management"
 #~ msgstr "Token management"
+
+#: src/framework/detail/content-tab.tsx
+msgid "Too many packages to group here ({listed}); filter the list or use the file list"
+msgstr ""
 
 #: src/framework/serving/served-label.tsx
 msgid "Too many publications to check here."
@@ -10732,6 +10783,7 @@ msgstr "验证校验和"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/detail/grouped-content.test.tsx
 #: src/framework/detail/publications-tab.tsx
 msgid "Version"
 msgstr "版本"
@@ -10760,6 +10812,7 @@ msgstr "版本号"
 
 #: src/containers/ansible-repository/detail.tsx
 #: src/containers/pulp-status.tsx
+#: src/descriptors/deb/package-groups.ts
 #: src/framework/detail/versions-tab.tsx
 msgid "Versions"
 msgstr "版本"

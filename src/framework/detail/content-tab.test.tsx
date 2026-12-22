@@ -270,6 +270,9 @@ describe(
         'aria-current',
         'page',
       );
+      // a type that declares no grouping has no layout switch
+      expect(screen.queryByRole('button', { name: 'File list' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Grouped' })).toBeNull();
     });
 
     it('shows the empty state and sends no content request for a repository that has no version', async () => {

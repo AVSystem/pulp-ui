@@ -1122,6 +1122,7 @@ msgstr "アーキテクチャー"
 
 #: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-groups.ts
 msgid "Architectures"
 msgstr "アーキテクチャー"
 
@@ -3977,17 +3978,28 @@ msgstr "ファイルコンテンツのパブリッシュ"
 msgid "File content sync"
 msgstr "ファイルコンテンツの同期"
 
+#: src/framework/detail/content-tab.tsx
+msgid "File list"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "File upload"
 msgstr "ファイルのアップロード"
 
+#: src/descriptors/deb/package-groups.ts
 #: src/descriptors/file/descriptor.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Files"
 msgstr "ファイル"
 
 #: src/descriptors/file/descriptor.tsx
+#: src/framework/detail/grouped-content.tsx
 msgid "Files could not be displayed."
 msgstr "ファイルを表示できませんでした。"
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Files of {name}"
+msgstr ""
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Files that have not been sent will not be uploaded. Files that were already added stay in the repository."
@@ -4289,6 +4301,10 @@ msgstr "グループリスト"
 #: src/containers/group-management/group-list.tsx
 msgid "Group name"
 msgstr "グループ名"
+
+#: src/framework/detail/content-tab.tsx
+msgid "Grouped"
+msgstr ""
 
 #: src/components/access-tab.tsx
 #: src/components/user-form.tsx
@@ -4869,6 +4885,7 @@ msgstr "パッケージごとに保持する最新バージョン数"
 #~ msgstr "レイヤー"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/framework/detail/content-tab.tsx
 msgid "Layout"
 msgstr ""
 
@@ -4998,6 +5015,10 @@ msgstr "ディストリビューションを読み込んでいます..."
 #: src/framework/publish/delete-publication-dialog.tsx
 msgid "Loading distributions"
 msgstr "ディストリビューションを読み込んでいます"
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Loading files"
+msgstr ""
 
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
@@ -5218,6 +5239,7 @@ msgstr "自分のプロファイル"
 #: src/framework/bulk/bulk-dialog.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/distributions-tab.tsx
+#: src/framework/detail/grouped-content.test.tsx
 #: src/framework/distributions/distribution-fields.tsx
 #: src/framework/distributions/distribution-filters.tsx
 #: src/framework/distributions/distribution-list.tsx
@@ -5361,6 +5383,14 @@ msgstr "未同期"
 #: src/components/import-modal.tsx
 #~ msgid "New version of {namespace}.{0}"
 #~ msgstr ""
+
+#: src/framework/detail/grouped-content.test.tsx
+msgid "Newest"
+msgstr ""
+
+#: src/descriptors/deb/package-groups.ts
+msgid "Newest version"
+msgstr ""
 
 #: src/components/wizard-modal.tsx
 msgid "Next"
@@ -5680,6 +5710,7 @@ msgid "No tasks yet"
 msgstr "まだタスクはありません"
 
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
 msgstr ""
 
@@ -5858,6 +5889,10 @@ msgstr "未同期"
 #: src/framework/list/used-by.tsx
 msgid "Not used"
 msgstr "未使用"
+
+#: src/framework/detail/grouped-content.test.tsx
+msgid "Note"
+msgstr ""
 
 #: src/containers/token/token-insights.tsx
 #~ msgid "Note: this URL contains all collections in Hub. To connect to your"
@@ -6123,6 +6158,7 @@ msgstr "結果は不明です。タスクを確認してください"
 #~ msgstr "Owners"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-groups.ts
 msgid "Package"
 msgstr "パッケージ"
 
@@ -8333,6 +8369,10 @@ msgstr "詳細オプションの表示"
 msgid "Show content"
 msgstr "コンテンツの表示"
 
+#: src/framework/detail/grouped-content.tsx
+msgid "Show files"
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-code-block.tsx
 msgid "Show less"
@@ -8377,6 +8417,10 @@ msgstr "パスワードを表示"
 #: src/components/download-signature-grid-item.tsx
 #~ msgid "Show the signature"
 #~ msgstr "署名の表示"
+
+#: src/framework/detail/grouped-content.tsx
+msgid "Showing the first {shown} of {total} files. Filter the list or use the file list to see the others."
+msgstr ""
 
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
@@ -9833,6 +9877,7 @@ msgstr "このリポジトリーに関連付けられたリモートはありま
 #~ msgstr "There are no repos associated with this remote."
 
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
 msgstr ""
 
@@ -9898,6 +9943,7 @@ msgstr "項目を表示できませんでした。"
 
 #: src/components/list-page.test.tsx
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Things"
 msgstr "項目"
 
@@ -9907,6 +9953,7 @@ msgstr "項目は作成後に表示されます。"
 
 #: src/components/list-page.test.tsx
 #: src/framework/detail/content-tab.test.tsx
+#: src/framework/detail/grouped-content.test.tsx
 msgid "Things could not be displayed."
 msgstr "項目を表示できませんでした。"
 
@@ -10112,6 +10159,10 @@ msgstr "サーバー URL に対する認証に使用するトークンです。"
 #: src/containers/token/token-standalone.tsx
 #~ msgid "Token management"
 #~ msgstr "Token management"
+
+#: src/framework/detail/content-tab.tsx
+msgid "Too many packages to group here ({listed}); filter the list or use the file list"
+msgstr ""
 
 #: src/framework/serving/served-label.tsx
 msgid "Too many publications to check here."
@@ -10732,6 +10783,7 @@ msgstr "チェックサムの検証"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/detail/grouped-content.test.tsx
 #: src/framework/detail/publications-tab.tsx
 msgid "Version"
 msgstr "バージョン"
@@ -10760,6 +10812,7 @@ msgstr "バージョンナンバー"
 
 #: src/containers/ansible-repository/detail.tsx
 #: src/containers/pulp-status.tsx
+#: src/descriptors/deb/package-groups.ts
 #: src/framework/detail/versions-tab.tsx
 msgid "Versions"
 msgstr "バージョン"

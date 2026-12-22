@@ -16,6 +16,7 @@ import type { ReactNode } from 'react';
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
+  Alert,
   type AlertType,
   AppliedFilters,
   CompoundFilter,
@@ -43,6 +44,7 @@ import { usePageSelection } from '../bulk/selection';
 import { ContentLabels } from '../content/content-labels';
 import { RemoveContentDialog } from '../content/remove-content-dialog';
 import {
+  type ContentGroupBy,
   type ContentTypeDef,
   type PluginDescriptor,
   type TabDef,
@@ -56,6 +58,12 @@ import {
   searchOf,
 } from '../list/list-params';
 import type { FrameworkPlugin } from '../manifest';
+import {
+  GroupedContent,
+  groupRows,
+  useGroupedRows,
+  withoutPaging,
+} from './grouped-content';
 import { useRepositoryPermission } from './use-repository-permission';
 
 // The upload dialog is loaded when it is first opened.
@@ -180,6 +188,8 @@ export interface ContentListConfig<Row extends { pulp_href: string }> {
   useRowExtras?: UseRowExtras<Row>;
   // The plugin's own reads of the choices its select filters offer.
   useFilterChoices?: UseFilterChoices;
+  // How the units can be shown grouped. A list that has it opens grouped.
+  groupBy?: ContentGroupBy<Row>;
 }
 
 // What a list that declares no extras has: every column settled at once.
@@ -205,6 +215,23 @@ const FILTER_OF_SECTION = {
   added: 'repository_version_added',
   removed: 'repository_version_removed',
 } as const;
+
+// The query parameter that says which layout a list that can be grouped shows:
+// the plain list of units when it is `flat`, the groups when it is absent.
+const VIEW_PARAMETER = 'view';
+const FLAT = 'flat';
+
+// The address of a list with its layout: the page, order and filters as the
+// list writes them, then the layout.
+function withView(search: string, flat: boolean): string {
+  if (!flat) {
+    return search;
+  }
+
+  return search
+    ? `${search}&${VIEW_PARAMETER}=${FLAT}`
+    : `?${VIEW_PARAMETER}=${FLAT}`;
+}
 
 // Where a list keeps its page, order and filters when the address is not its
 // to use: a page of several lists keeps each one's own.
@@ -310,8 +337,10 @@ export function ContentList<Row extends { pulp_href: string }>({
   const filterIsSet = options.filters.some(
     (param) => params[param] !== undefined,
   );
+  const groupBy = config.groupBy;
+  const flat = new URLSearchParams(search).get(VIEW_PARAMETER) === FLAT;
   const updateParams = (next: object) => {
-    const to = searchOf(next as ListParams, options);
+    const to = withView(searchOf(next as ListParams, options), flat);
     if (address) {
       address.onChange(to);
     } else {
@@ -338,8 +367,26 @@ export function ContentList<Row extends { pulp_href: string }>({
     ...(unscoped ? {} : { [FILTER_OF_SECTION[section]]: version ?? '' }),
     fields: [...fields],
   } as ContentListParams;
+  const readable = unscoped || !!version;
+  // A list that can be grouped opens grouped; above the bound of the grouped
+  // read it shows the plain list of units instead.
+  const grouped = useGroupedRows(
+    entity,
+    groupBy,
+    withoutPaging(request),
+    readable && groupBy !== undefined && !flat,
+  );
+  const tooMany = grouped.data?.tooMany === true;
+  const showGrouped = groupBy !== undefined && !flat && !tooMany;
+  const groups = useMemo(
+    () =>
+      showGrouped && grouped.data
+        ? groupRows(groupBy, grouped.data.rows)
+        : undefined,
+    [showGrouped, grouped.data, groupBy],
+  );
   const query = useEntityList(entity, request, {
-    enabled: unscoped || !!version,
+    enabled: readable && !showGrouped,
   });
 
   // The rows ticked for an action: those of this page of this list, and none
@@ -380,20 +427,31 @@ export function ContentList<Row extends { pulp_href: string }>({
     );
   }
 
-  const data = query.data;
-  if (!data) {
+  const count = showGrouped ? groups?.length : query.data?.count;
+  if (count === undefined) {
+    const failed = showGrouped ? grouped : query;
     // A session that ended keeps the spinner: the sign-in dialog explains it
     // and the read runs again afterwards.
-    return query.isError && !isSessionEnd(query.error) && !query.isFetching ? (
+    return failed.isError &&
+      !isSessionEnd(failed.error) &&
+      !failed.isFetching ? (
       <ListErrorState
         title={i18n._(config.errorTitle)}
-        message={requestErrorDescription(query.error)}
-        onRetry={() => query.refetch()}
+        message={requestErrorDescription(failed.error)}
+        onRetry={() => failed.refetch()}
       />
     ) : (
       <LoadingSpinner />
     );
   }
+  const fileRows = query.data?.results ?? [];
+  // The groups are paged in the browser; a page past the last shows the last.
+  const lastPage = Math.max(1, Math.ceil(count / params.page_size));
+  const groupPage = Math.min(params.page, lastPage);
+  const shownGroups = groups?.slice(
+    (groupPage - 1) * params.page_size,
+    groupPage * params.page_size,
+  );
 
   const filterConfig = filters.map(({ param, label, kind }) => {
     const offered = kind === 'select' ? choices[param] : undefined;
@@ -430,6 +488,23 @@ export function ContentList<Row extends { pulp_href: string }>({
     title: i18n._(label),
     type: sortField ? 'alpha' : 'none',
   }));
+  const listed = new Intl.NumberFormat(i18n.locale).format(
+    grouped.data?.count ?? 0,
+  );
+  const tooManyNote = t`Too many packages to group here (${listed}); filter the list or use the file list`;
+  // The switch between the groups and the plain list keeps the filters and
+  // starts at the first page, which means something else in the other layout.
+  const chooseLayout = (toFlat: boolean) => {
+    const to = withView(
+      searchOf({ ...params, page: 1 } as ListParams, options),
+      toFlat,
+    );
+    if (address) {
+      address.onChange(to);
+    } else {
+      navigate({ search: to });
+    }
+  };
   const clearFilters = () => {
     setInputText('');
     updateParams({
@@ -439,7 +514,7 @@ export function ContentList<Row extends { pulp_href: string }>({
     });
   };
 
-  if (data.count === 0 && !filterIsSet) {
+  if (count === 0 && !filterIsSet) {
     return (
       <EmptyStateNoData
         title={i18n._(config.emptyTitle)}
@@ -467,7 +542,27 @@ export function ContentList<Row extends { pulp_href: string }>({
                 />
               </ToolbarItem>
             </ToolbarGroup>
-            {selecting ? (
+            {groupBy && !tooMany ? (
+              <ToolbarGroup>
+                <ToolbarItem>
+                  <ToggleGroup aria-label={t`Layout`}>
+                    <ToggleGroupItem
+                      text={t`Grouped`}
+                      buttonId='content-layout-grouped'
+                      isSelected={showGrouped}
+                      onChange={() => chooseLayout(false)}
+                    />
+                    <ToggleGroupItem
+                      text={t`File list`}
+                      buttonId='content-layout-flat'
+                      isSelected={!showGrouped}
+                      onChange={() => chooseLayout(true)}
+                    />
+                  </ToggleGroup>
+                </ToolbarItem>
+              </ToolbarGroup>
+            ) : null}
+            {selecting && !showGrouped ? (
               <ToolbarGroup>
                 <ToolbarItem>
                   <Content component='small' aria-live='polite'>
@@ -486,11 +581,12 @@ export function ContentList<Row extends { pulp_href: string }>({
         <PulpPagination
           params={params}
           updateParams={updateParams}
-          count={data.count}
+          count={count}
           perPageOptions={PAGE_SIZES}
           isTop
         />
       </div>
+      {tooMany ? <Alert variant='info' isInline title={tooManyNote} /> : null}
       <div>
         <AppliedFilters
           updateParams={(next) => {
@@ -505,8 +601,22 @@ export function ContentList<Row extends { pulp_href: string }>({
           niceValues={niceValues}
         />
       </div>
-      {data.count === 0 ? (
+      {count === 0 ? (
         <EmptyStateFilter clearAllFilters={clearFilters} />
+      ) : showGrouped && groupBy && shownGroups ? (
+        <GroupedContent
+          groupBy={groupBy}
+          groups={shownGroups ?? []}
+          label={label ?? i18n._(config.title)}
+          columns={columns}
+          fields={fields}
+          entity={entity}
+          scope={withoutPaging(request)}
+          defaultSort={defaultSort}
+          useRowExtras={useRowExtras}
+          version={unscoped ? undefined : version}
+          section={unscoped ? undefined : section}
+        />
       ) : (
         <Table
           aria-label={label ?? i18n._(config.title)}
@@ -532,7 +642,7 @@ export function ContentList<Row extends { pulp_href: string }>({
             }
           />
           <Tbody>
-            {data.results.map((row, position) => (
+            {fileRows.map((row, position) => (
               <Tr
                 key={row.pulp_href}
                 isRowSelected={selected.has(row.pulp_href)}
@@ -561,11 +671,11 @@ export function ContentList<Row extends { pulp_href: string }>({
           </Tbody>
         </Table>
       )}
-      {data.count > 0 ? (
+      {count > 0 ? (
         <PulpPagination
           params={params}
           updateParams={updateParams}
-          count={data.count}
+          count={count}
           perPageOptions={PAGE_SIZES}
         />
       ) : null}
@@ -593,6 +703,7 @@ export function tabConfig(
     nameOf: type.nameOf,
     useRowExtras: type.useRowExtras,
     useFilterChoices: type.useFilterChoices,
+    groupBy: type.groupBy,
   };
 }
 
