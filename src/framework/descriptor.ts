@@ -608,6 +608,10 @@ export interface PublicationKind<Row extends RepositoryBase = RepositoryBase> {
   // has no such options) is drawn from the cross-plugin row alone. Absent for
   // a plugin whose publications have nothing to show.
   columns?: ColumnDef<PublicationBase>[];
+  // The entity the columns read their rows from, for a plugin whose `entity`
+  // lists through the cross-plugin endpoint and so answers without the options
+  // of a publication. Absent: the columns read from `entity`.
+  optionEntity?: PublicationEntity<PublicationBase>;
   // The options the publish dialog offers beyond what is published, in order.
   // The initial value of each is what the server would use when the option is
   // left out; only an option that differs from it is sent.
