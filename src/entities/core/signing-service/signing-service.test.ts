@@ -223,9 +223,7 @@ describe(
           ),
         );
 
-        await expect(SigningServiceClient.publicKeyOf(href)).resolves.toBe(
-          KEY,
-        );
+        await expect(SigningServiceClient.publicKeyOf(href)).resolves.toBe(KEY);
       },
     );
 
