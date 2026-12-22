@@ -15,6 +15,7 @@ import { type LabelRow, type SecretValue, isSecret } from './form-values';
 import { LabelsField } from './labels-field';
 import { RemoteField } from './remote-field';
 import { SecretField } from './secret-field';
+import { SigningServiceField } from './signing-service-field';
 
 interface Props {
   field: FieldDef;
@@ -218,6 +219,16 @@ export const FieldInput = ({
           onChange={onChange}
         />
       ) : null;
+    case 'signing-service':
+      return (
+        <SigningServiceField
+          id={id}
+          value={(value as string | null) ?? null}
+          isDisabled={isDisabled}
+          hasError={hasError}
+          onChange={onChange}
+        />
+      );
     default:
       return (
         <TextInput

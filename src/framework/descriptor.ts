@@ -65,7 +65,8 @@ export type SyncBody = { remote?: string } & Record<string, unknown>;
 // The kind of a field is the kind of value it holds: `integer` is a whole
 // number that may be left blank, `decimal` a number with an optional fraction
 // that may be left blank, `labels` the pairs of a key and an optional value,
-// `remote` the address of a remote or none, `secret` a value the server keeps
+// `remote` the address of a remote or none, `signing-service` the address of a
+// signing service or none, `secret` a value the server keeps
 // and never returns (a password), `certificate` a PEM text that is typed,
 // pasted or taken from a file, `lines` a list of texts typed one to a line
 // and `choices` a set of the values of `options`, each with a box of its own.
@@ -82,7 +83,8 @@ export type FieldKind =
   | 'url'
   | 'secret'
   | 'labels'
-  | 'remote';
+  | 'remote'
+  | 'signing-service';
 
 // What a plugin's own input of a field is given. `value` and `onChange` use the
 // representation of the field's kind in a form (see form-values).
@@ -144,6 +146,10 @@ export interface DetailRow<Row> {
   // Called while the screen renders, so it may translate with the message
   // macro.
   render: (row: Row) => ReactNode;
+  // Whether the row is drawn for this object. A row with no condition is always
+  // drawn; a row that applies only to some objects (a setting that is empty for
+  // most of them) names the ones it applies to, and is left out for the rest.
+  isShown?: (row: Row) => boolean;
 }
 
 // One column of a list.

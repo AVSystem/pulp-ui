@@ -103,12 +103,12 @@ export const DetailsTab = ({ plugin, descriptor, repository }: Props) => {
       fields={[
         { label: t`Repository name`, value: repository.name },
         { label: t`Description`, value: repository.description || t`None` },
-        ...(repositoryOf(descriptor).detailRows ?? []).map(
-          ({ label, render }) => ({
+        ...(repositoryOf(descriptor).detailRows ?? [])
+          .filter(({ isShown }) => isShown?.(repository) ?? true)
+          .map(({ label, render }) => ({
             label: i18n._(label),
             value: render(repository),
-          }),
-        ),
+          })),
         {
           label: t`Repository URL`,
           value: (

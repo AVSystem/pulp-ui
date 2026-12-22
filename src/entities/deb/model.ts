@@ -3,9 +3,13 @@ import { remoteSchema, repositorySchema } from 'src/entities/plugin/model';
 
 // A deb repository: the fields every repository has and the ones only this
 // plugin adds. As in every model, a field not named here is kept as it came.
+// The signing service is held by its address; the overrides name the service
+// that signs the Release file of a release, by the release's distribution.
 const debRepositorySchema = repositorySchema.extend({
   autopublish: z.boolean().nullish(),
   publish_upstream_release_fields: z.boolean().nullish(),
+  signing_service: z.string().nullish(),
+  signing_service_release_overrides: z.record(z.string(), z.string()).nullish(),
 });
 
 // A deb remote: the suites, components and architectures it syncs, the

@@ -99,6 +99,7 @@ function formValue(
         }),
       );
     case 'remote':
+    case 'signing-service':
       return typeof value === 'string' && value !== '' ? value : null;
     case 'lines':
       return textsOf(value).join('\n');
@@ -226,6 +227,12 @@ export function toCreateBody(
   for (const { name, kind } of fields) {
     if (TEXT_KINDS.includes(kind) && body[name] === '') {
       body[name] = null;
+    }
+    // A new repository has no signing service until one is named. A form that
+    // could not read the services holds none and names none, so it sends
+    // nothing for the field.
+    if (kind === 'signing-service' && body[name] === null) {
+      delete body[name];
     }
   }
 

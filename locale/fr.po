@@ -4958,6 +4958,10 @@ msgstr "Chargement des publications"
 msgid "Loading repositories"
 msgstr "Chargement des référentiels"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Loading signing services..."
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Loading..."
 msgstr "Chargement..."
@@ -5664,6 +5668,7 @@ msgstr "Aucun utilisateur existant"
 #: src/framework/distributions/distribution-columns.tsx
 #: src/framework/distributions/distribution-list.tsx
 #: src/framework/form/labels-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/labels/label-chips.tsx
 #: src/framework/labels/label-editor.tsx
 #: src/framework/list/derived-columns.tsx
@@ -5931,6 +5936,10 @@ msgstr "Ne synchroniser que si le serveur distant signale des modifications. Pou
 #: src/actions/ansible-repository-sync.tsx
 #~ msgid "Only perform the sync if no changes are reported by the remote server. To force a sync to happen, deselect this option."
 #~ msgstr ""
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Only the first {offered} signing services are offered."
+msgstr ""
 
 #. placeholder {0}: rows.length
 #: src/framework/distributions/serves-field.tsx
@@ -7555,6 +7564,7 @@ msgstr "Nouvelles tentatives"
 #: src/framework/distributions/guard-field.tsx
 #: src/framework/distributions/serves-field.tsx
 #: src/framework/form/remote-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/list/list-frame.tsx
 #: src/framework/publish/delete-publication-dialog.tsx
 #: src/framework/publish/publish-dialog.tsx
@@ -8136,6 +8146,10 @@ msgstr "Sert la publication de la version {bound}"
 msgid "Serves version {served}, latest is {latest}"
 msgstr "Sert la version {served}, la dernière est {latest}"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Set (name not readable)"
+msgstr ""
+
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
 msgid "Setting a remote allows a repository to sync from elsewhere."
@@ -8381,10 +8395,18 @@ msgstr "Déconnecté"
 msgid "Signing key"
 msgstr "Clé de signature"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service"
+msgstr ""
+
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
 #~ msgid "Signing service {signingServiceName} not found"
 #~ msgstr "Le service de signature {signingServiceName} n’a pas été trouvé"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service per release"
+msgstr ""
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Signing service selector:"
@@ -8393,6 +8415,14 @@ msgstr "Clé de signature"
 #: src/menu.tsx
 msgid "Signing services"
 msgstr "Services de signature"
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Signing services cannot be listed with this account"
+msgstr ""
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Signing services could not be loaded: {reason}"
+msgstr ""
 
 #. placeholder {0}: namespace.name
 #: src/containers/namespace-detail/namespace-detail.tsx
@@ -9504,6 +9534,10 @@ msgstr "Le serveur ne signale aucune URL client pour cette distribution : il n'y
 #: src/framework/content/upload-dialog.tsx
 msgid "The server was still working on this file when the wait ended."
 msgstr "Le serveur traitait encore ce fichier lorsque l'attente a pris fin."
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
+msgstr ""
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"

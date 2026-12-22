@@ -6,6 +6,7 @@ export const signingServiceKeys = {
   all: ['pulp', 'core', 'signing-service'] as const,
   list: (params: SigningServiceListParams) =>
     [...signingServiceKeys.all, 'list', params] as const,
+  choices: ['pulp', 'core', 'signing-service', 'choices'] as const,
 };
 
 const SAME_LIST = ['sort', 'page_size', 'name'] as const;
@@ -35,5 +36,16 @@ export function useSigningServices(params: SigningServiceListParams) {
 
       return before && samePagesOfList(before, params) ? previous : undefined;
     },
+  });
+}
+
+// The signing services to choose from, read once for every field and label that
+// needs them. A failure is the query's error; it is never an empty list, so a
+// choice cannot read a refused or failed read as "no services".
+export function useSigningServiceChoices() {
+  return useSessionQuery({
+    queryKey: signingServiceKeys.choices,
+    queryFn: ({ signal }) => SigningServiceClient.choices({ signal }),
+    staleTime: 30_000,
   });
 }

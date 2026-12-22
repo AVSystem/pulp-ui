@@ -4959,6 +4959,10 @@ msgstr "Loading publications"
 msgid "Loading repositories"
 msgstr "Loading repositories"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Loading signing services..."
+msgstr "Loading signing services..."
+
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Loading..."
 msgstr "Loading..."
@@ -5665,6 +5669,7 @@ msgstr "No users yet"
 #: src/framework/distributions/distribution-columns.tsx
 #: src/framework/distributions/distribution-list.tsx
 #: src/framework/form/labels-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/labels/label-chips.tsx
 #: src/framework/labels/label-editor.tsx
 #: src/framework/list/derived-columns.tsx
@@ -5932,6 +5937,10 @@ msgstr "Only perform the sync if changes are reported by the remote server. To f
 #: src/actions/ansible-repository-sync.tsx
 #~ msgid "Only perform the sync if no changes are reported by the remote server. To force a sync to happen, deselect this option."
 #~ msgstr "Only perform the sync if no changes are reported by the remote server. To force a sync to happen, deselect this option."
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Only the first {offered} signing services are offered."
+msgstr "Only the first {offered} signing services are offered."
 
 #. placeholder {0}: rows.length
 #: src/framework/distributions/serves-field.tsx
@@ -7556,6 +7565,7 @@ msgstr "Retries"
 #: src/framework/distributions/guard-field.tsx
 #: src/framework/distributions/serves-field.tsx
 #: src/framework/form/remote-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/list/list-frame.tsx
 #: src/framework/publish/delete-publication-dialog.tsx
 #: src/framework/publish/publish-dialog.tsx
@@ -8137,6 +8147,10 @@ msgstr "Serves the publication of version {bound}"
 msgid "Serves version {served}, latest is {latest}"
 msgstr "Serves version {served}, latest is {latest}"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Set (name not readable)"
+msgstr "Set (name not readable)"
+
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
 msgid "Setting a remote allows a repository to sync from elsewhere."
@@ -8382,10 +8396,18 @@ msgstr "Signed out"
 msgid "Signing key"
 msgstr "Signing key"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service"
+msgstr "Signing service"
+
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
 #~ msgid "Signing service {signingServiceName} not found"
 #~ msgstr "Signing service {signingServiceName} not found"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service per release"
+msgstr "Signing service per release"
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Signing service selector:"
@@ -8394,6 +8416,14 @@ msgstr "Signing key"
 #: src/menu.tsx
 msgid "Signing services"
 msgstr "Signing services"
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Signing services cannot be listed with this account"
+msgstr "Signing services cannot be listed with this account"
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Signing services could not be loaded: {reason}"
+msgstr "Signing services could not be loaded: {reason}"
 
 #. placeholder {0}: namespace.name
 #: src/containers/namespace-detail/namespace-detail.tsx
@@ -9505,6 +9535,10 @@ msgstr "The server reports no client URL for this distribution, so there is no c
 #: src/framework/content/upload-dialog.tsx
 msgid "The server was still working on this file when the wait ended."
 msgstr "The server was still working on this file when the wait ended."
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
+msgstr "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"

@@ -1197,6 +1197,28 @@ export function signingService(
   };
 }
 
+// The signing services as the server lists them: sorted by the ordering the
+// query asks for, cut to the fields it asks for and paged, so what a screen
+// reads is only what it names. The query of every request is recorded in
+// queries.
+export function signingServiceListHandler(
+  rows: ISigningService[],
+  { pageSize = 1000 }: { pageSize?: number } = {},
+) {
+  return listOf('/pulp/api/v3/signing-services/', rows, {
+    pageSize,
+    projected: projectedBy,
+    ordered: (selected, query) => {
+      const ordering = query.get('ordering') ?? 'name';
+      const field = ordering.replace(/^-/, '') as keyof ISigningService;
+      const sorted = [...selected].sort((a, b) =>
+        String(a[field]).localeCompare(String(b[field])),
+      );
+      return ordering.startsWith('-') ? sorted.reverse() : sorted;
+    },
+  });
+}
+
 // What an upload lab saw of one content create: the text fields of the
 // multipart body and the size of the file it carried, if any.
 export interface LabCreate {

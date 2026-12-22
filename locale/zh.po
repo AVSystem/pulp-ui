@@ -4958,6 +4958,10 @@ msgstr "正在加载发布"
 msgid "Loading repositories"
 msgstr "正在加载仓库"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Loading signing services..."
+msgstr ""
+
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Loading..."
 msgstr "加载中..."
@@ -5664,6 +5668,7 @@ msgstr "还没有用户"
 #: src/framework/distributions/distribution-columns.tsx
 #: src/framework/distributions/distribution-list.tsx
 #: src/framework/form/labels-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/labels/label-chips.tsx
 #: src/framework/labels/label-editor.tsx
 #: src/framework/list/derived-columns.tsx
@@ -5931,6 +5936,10 @@ msgstr "仅在远程服务器报告有更改时才执行同步。要强制执行
 #: src/actions/ansible-repository-sync.tsx
 #~ msgid "Only perform the sync if no changes are reported by the remote server. To force a sync to happen, deselect this option."
 #~ msgstr ""
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Only the first {offered} signing services are offered."
+msgstr ""
 
 #. placeholder {0}: rows.length
 #: src/framework/distributions/serves-field.tsx
@@ -7555,6 +7564,7 @@ msgstr "重试次数"
 #: src/framework/distributions/guard-field.tsx
 #: src/framework/distributions/serves-field.tsx
 #: src/framework/form/remote-field.tsx
+#: src/framework/form/signing-service-field.tsx
 #: src/framework/list/list-frame.tsx
 #: src/framework/publish/delete-publication-dialog.tsx
 #: src/framework/publish/publish-dialog.tsx
@@ -8136,6 +8146,10 @@ msgstr "提供版本 {bound} 的发布"
 msgid "Serves version {served}, latest is {latest}"
 msgstr "提供版本 {served}，最新版本为 {latest}"
 
+#: src/framework/form/signing-service-field.tsx
+msgid "Set (name not readable)"
+msgstr ""
+
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
 msgid "Setting a remote allows a repository to sync from elsewhere."
@@ -8381,10 +8395,18 @@ msgstr "已退出"
 msgid "Signing key"
 msgstr "签名密钥"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service"
+msgstr ""
+
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
 #~ msgid "Signing service {signingServiceName} not found"
 #~ msgstr "签名服务 {signingServiceName} 未找到"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Signing service per release"
+msgstr ""
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Signing service selector:"
@@ -8393,6 +8415,14 @@ msgstr "签名密钥"
 #: src/menu.tsx
 msgid "Signing services"
 msgstr "签名服务"
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Signing services cannot be listed with this account"
+msgstr ""
+
+#: src/framework/form/signing-service-field.tsx
+msgid "Signing services could not be loaded: {reason}"
+msgstr ""
 
 #. placeholder {0}: namespace.name
 #: src/containers/namespace-detail/namespace-detail.tsx
@@ -9504,6 +9534,10 @@ msgstr "服务器未报告此分发的客户端 URL，因此没有可显示的�
 #: src/framework/content/upload-dialog.tsx
 msgid "The server was still working on this file when the wait ended."
 msgstr "等待结束时，服务器仍在处理此文件。"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
+msgstr ""
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"
