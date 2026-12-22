@@ -7,12 +7,15 @@ import {
   getContentDebPackagesListUrl,
 } from '@pulp-ui/sdk/deb/content-packages';
 import type { DebPackage } from '@pulp-ui/sdk/deb/models/content-packages/deb-package.zod';
+import { chunkByUrl, runBounded } from 'src/entities/batch';
 import { makeContentEntity } from 'src/entities/plugin/content';
 import { type Options, asParams } from 'src/entities/plugin/request';
 import { parseResponse } from 'src/entities/response-shape';
 import {
+  type DebPackage as DebPackageRow,
   type DebPackageDetail,
   debPackageDetailSchema,
+  debPackagePageSchema,
   debPackageSchema,
   packageHrefPageSchema,
 } from './model';
@@ -107,4 +110,42 @@ export async function packageInVersion(
   return parseResponse(packageHrefPageSchema, data).results.some(
     (row) => row.pulp_href === href,
   );
+}
+
+// The most packages one name may match in a version, across its versions and
+// architectures.
+const NAMED_PACKAGES_LIMIT = 1000;
+
+// How many reads of names are in flight at once.
+const NAME_READS_AT_ONCE = 4;
+
+// The packages of a repository version that carry one of these names: their
+// address, name, version and architecture. The names travel in the request
+// address, so they are split into reads that each stay within the address
+// budget. A failed read is thrown.
+export async function packagesNamedInVersion(
+  version: string,
+  names: readonly string[],
+  options?: Options,
+): Promise<DebPackageRow[]> {
+  const request = (group: readonly string[]) =>
+    asParams<Parameters<typeof contentDebPackagesList>[0]>({
+      repository_version: version,
+      package__in: [...group],
+      offset: 0,
+      limit: NAMED_PACKAGES_LIMIT,
+      fields: ['pulp_href', 'package', 'version', 'architecture'],
+    });
+  const groups = chunkByUrl(
+    (group) => getContentDebPackagesListUrl(request(group)),
+    names,
+  );
+  const pages = await runBounded(groups, NAME_READS_AT_ONCE, async (group) =>
+    parseResponse(
+      debPackagePageSchema,
+      await contentDebPackagesList(request(group), options),
+    ),
+  );
+
+  return pages.flatMap((page) => page.results);
 }

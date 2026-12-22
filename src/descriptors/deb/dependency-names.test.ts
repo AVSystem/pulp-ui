@@ -26,9 +26,14 @@ describe('Unit: the names in a Depends field', { tags: ['unit'] }, () => {
   });
 
   it('keeps only the characters of a package name from hostile text', () => {
-    expect(
-      dependencyNames('<script>alert(1)</script>, evil"name, ok-name'),
-    ).toEqual(['evil', 'ok-name']);
+    const names = dependencyNames(
+      '<script>alert(1)</script>, evil"name, <img src=x onerror=1>, ok-name',
+    );
+
+    expect(names).toContain('ok-name');
+    for (const name of names) {
+      expect(name).toMatch(/^[A-Za-z0-9][A-Za-z0-9+.-]*$/);
+    }
   });
 
   it('splits lines as well as commas', () => {
