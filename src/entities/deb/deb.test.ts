@@ -1,5 +1,6 @@
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { URL_BUDGET } from 'src/entities/batch';
 import {
   listOf,
   pluginDistribution,
@@ -7,6 +8,7 @@ import {
   pluginPublication,
   pluginRemote,
   pluginRepository,
+  projectedBy,
   publicationListHandler,
   verbatimPublicationListHandler,
 } from 'src/test-utils/pulp';
@@ -19,6 +21,12 @@ import {
 } from './publication';
 import { debRemote } from './remote';
 import { debRepository } from './repository';
+import {
+  RELEASE_COMPONENT_BOUND,
+  packagesInReleaseComponent,
+  releaseArchitecturesOfVersion,
+  releaseComponentsOfVersion,
+} from './structure';
 
 const API = '/pulp/api/v3';
 const TASK = '/pulp/api/v3/tasks/00000000-0000-4000-8000-00000000d001/';
@@ -404,6 +412,184 @@ describe('Unit: the deb entities', { tags: ['unit'] }, () => {
       );
 
       await expect(lastPublicationSettings(repository)).rejects.toBeDefined();
+    });
+  });
+  describe('the release structure of a version', () => {
+    const VERSION = `${API}/repositories/deb/apt/00000000-0000-4000-8000-0000000000a1/versions/3/`;
+    const RELEASE_COMPONENTS = `${API}/content/deb/release_components/`;
+    const RELEASE_ARCHITECTURES = `${API}/content/deb/release_architectures/`;
+    const PACKAGES = `${API}/content/deb/packages/`;
+    const rc = (n: number) => `${RELEASE_COMPONENTS}${rcId(n)}/`;
+    const rcId = (n: number) =>
+      `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+    const packageHref = (n: number) =>
+      `${PACKAGES}00000000-0000-4000-9000-${String(n).padStart(12, '0')}/`;
+
+    it('bounds the release components a column reads at ten', () => {
+      expect(RELEASE_COMPONENT_BOUND).toBe(10);
+    });
+
+    it('reads the release components of the version with the fields the column needs, and keeps the count', async () => {
+      const lab = listOf(
+        RELEASE_COMPONENTS,
+        [
+          {
+            pulp_href: rc(1),
+            distribution: 'stable',
+            component: 'main',
+            plain_component: 'main',
+          },
+          { pulp_href: rc(2), distribution: 'testing', component: 'main' },
+        ],
+        {
+          matching: (_row, query) =>
+            query.get('repository_version') === VERSION,
+        },
+      );
+      server.use(lab.handler);
+
+      const answer = await releaseComponentsOfVersion(VERSION);
+
+      expect(answer.count).toBe(2);
+      expect(answer.results.map((each) => each.pulp_href)).toEqual([
+        rc(1),
+        rc(2),
+      ]);
+      expect(lab.queries).toHaveLength(1);
+      const query = lab.queries[0] as URLSearchParams;
+      expect(query.get('repository_version')).toBe(VERSION);
+      expect(query.getAll('fields').sort()).toEqual([
+        'component',
+        'distribution',
+        'pulp_href',
+      ]);
+      expect(query.get('limit')).toBe('1000');
+    });
+
+    it('throws when the read fails or the answer has another shape, and never answers an empty page', async () => {
+      server.use(
+        http.get(`*${RELEASE_COMPONENTS}`, () =>
+          HttpResponse.json({ detail: 'no' }, { status: 403 }),
+        ),
+      );
+      await expect(releaseComponentsOfVersion(VERSION)).rejects.toBeDefined();
+
+      server.use(
+        http.get(`*${RELEASE_COMPONENTS}`, () =>
+          HttpResponse.json({
+            count: 1,
+            next: null,
+            previous: null,
+            results: [{ pulp_href: rc(1), component: 'main' }],
+          }),
+        ),
+      );
+      await expect(releaseComponentsOfVersion(VERSION)).rejects.toBeDefined();
+    });
+
+    it('reads the release architectures of the version', async () => {
+      const lab = listOf(
+        RELEASE_ARCHITECTURES,
+        [
+          {
+            pulp_href: `${RELEASE_ARCHITECTURES}a/`,
+            architecture: 'amd64',
+            distribution: 'stable',
+          },
+          {
+            pulp_href: `${RELEASE_ARCHITECTURES}b/`,
+            architecture: 'all',
+            distribution: 'stable',
+          },
+        ],
+        { projected: (row, query) => projectedBy(row, query) },
+      );
+      server.use(lab.handler);
+
+      const answer = await releaseArchitecturesOfVersion(VERSION);
+
+      expect(answer.results.map((each) => each.architecture)).toEqual([
+        'amd64',
+        'all',
+      ]);
+      const query = lab.queries[0] as URLSearchParams;
+      expect(query.get('repository_version')).toBe(VERSION);
+      expect(query.getAll('fields').sort()).toEqual([
+        'architecture',
+        'distribution',
+        'pulp_href',
+      ]);
+    });
+
+    it('asks which of the given packages are in a release component, with the release component and the version in one filter', async () => {
+      const members = new Set([packageHref(1), packageHref(3)]);
+      const lab = listOf(
+        PACKAGES,
+        [1, 2, 3].map((n) => ({ pulp_href: packageHref(n) })),
+        {
+          matching: (row, query) =>
+            query.get('release_component') === `${rc(1)},${VERSION}` &&
+            query.get('repository_version') === VERSION &&
+            (query.get('pulp_href__in') ?? '')
+              .split(',')
+              .includes(row.pulp_href) &&
+            members.has(row.pulp_href),
+        },
+      );
+      server.use(lab.handler);
+
+      const found = await packagesInReleaseComponent(VERSION, rc(1), [
+        packageHref(1),
+        packageHref(2),
+        packageHref(3),
+      ]);
+
+      expect(found).toEqual([packageHref(1), packageHref(3)]);
+      expect(lab.queries).toHaveLength(1);
+      const query = lab.queries[0] as URLSearchParams;
+      expect(query.getAll('fields')).toEqual(['pulp_href']);
+      expect(query.get('limit')).toBe('3');
+    });
+
+    it('splits the hrefs into reads whose addresses stay within the budget, and reads each href once', async () => {
+      const hrefs = Array.from({ length: 150 }, (_, n) => packageHref(n + 1));
+      const urls: string[] = [];
+      server.use(
+        http.get(`*${PACKAGES}`, ({ request }) => {
+          urls.push(
+            new URL(request.url).pathname + new URL(request.url).search,
+          );
+          const asked = (
+            new URL(request.url).searchParams.get('pulp_href__in') ?? ''
+          )
+            .split(',')
+            .filter(Boolean);
+          return HttpResponse.json({
+            count: asked.length,
+            next: null,
+            previous: null,
+            results: asked.map((pulp_href) => ({ pulp_href })),
+          });
+        }),
+      );
+
+      const found = await packagesInReleaseComponent(VERSION, rc(1), hrefs);
+
+      expect(urls.length).toBeGreaterThan(1);
+      for (const url of urls) {
+        expect(url.length).toBeLessThanOrEqual(URL_BUDGET);
+      }
+      expect([...found].sort()).toEqual([...hrefs].sort());
+    });
+
+    it('sends no read for no hrefs', async () => {
+      const lab = listOf(PACKAGES, []);
+      server.use(lab.handler);
+
+      await expect(
+        packagesInReleaseComponent(VERSION, rc(1), []),
+      ).resolves.toEqual([]);
+      expect(lab.queries).toHaveLength(0);
     });
   });
 });

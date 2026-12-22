@@ -1,9 +1,12 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { msg } from '@lingui/core/macro';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
+import { useEffect, useState } from 'react';
 import { useLocation, useRoutes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AppContextProvider } from 'src/app-context';
 import { guardRoutes } from 'src/app-routes';
+import type { ContentEntity } from 'src/entities/plugin/content';
 import { resetSessionEvents } from 'src/session/session-events';
 import { type IIntervals, trackIntervals } from 'src/test-utils/intervals';
 import { PermissionsKnown, servePermissions } from 'src/test-utils/permissions';
@@ -23,6 +26,11 @@ import { server } from 'src/test-utils/server';
 import { PLUGIN_MANIFESTS, type PluginManifest } from '../manifest';
 import { frameworkRoutes } from '../routes';
 import { WATCH_POLL_MS, WatchedTasksProvider } from '../watched-tasks';
+import {
+  ContentList,
+  type ContentListConfig,
+  type RowExtras,
+} from './content-tab';
 
 // The Content tab of a file repository as a user meets it: routed from the
 // manifest, drawn from the file descriptor and answered by a server that holds
@@ -688,6 +696,146 @@ describe(
           'team=ops',
         ),
       ).toBeVisible();
+    });
+  },
+);
+
+interface ListRow {
+  pulp_href: string;
+  name: string;
+}
+
+const LIST_ROWS: ListRow[] = [
+  { pulp_href: '/pulp/api/v3/content/x/y/1/', name: 'one' },
+  { pulp_href: '/pulp/api/v3/content/x/y/2/', name: 'two' },
+];
+
+// An entity that answers the rows it holds, and records what it was asked.
+function stubEntity(rows: ListRow[]) {
+  const asked: object[] = [];
+  const entity: ContentEntity<ListRow> = {
+    app: 'x',
+    object: 'y',
+    list: async (params) => {
+      asked.push(params);
+      return { count: rows.length, next: null, previous: null, results: rows };
+    },
+    urlOf: () => '/stub',
+  };
+  return { entity, asked };
+}
+
+describe(
+  'Integration: columns a content list fills from reads of its own',
+  { tags: ['integration'] },
+  () => {
+    function listConfig(
+      entity: ContentEntity<ListRow>,
+      useRowExtras: ContentListConfig<ListRow>['useRowExtras'],
+      render: ContentListConfig<ListRow>['columns'][number]['render'],
+    ): ContentListConfig<ListRow> {
+      return {
+        entity,
+        fields: ['pulp_href', 'name'],
+        columns: [
+          { id: 'name', label: msg`Name`, render: ({ name }) => name },
+          { id: 'extra', label: msg`Extra`, render },
+        ],
+        filters: [],
+        title: msg`Things`,
+        errorTitle: msg`Things could not be displayed.`,
+        emptyTitle: msg`No things`,
+        emptyDescription: msg`There are none.`,
+        defaultPageSize: 20,
+        defaultSort: 'name',
+        useRowExtras,
+      };
+    }
+
+    function renderList(config: ContentListConfig<ListRow>, version = '/v/1/') {
+      const Host = () => {
+        const [search, setSearch] = useState('');
+        return (
+          <ContentList
+            config={config}
+            version={version}
+            address={{ search, onChange: setSearch }}
+          />
+        );
+      };
+      return renderWithProviders(<Host />, { signedIn: true });
+    }
+
+    it('hands the rows of the page and the version to the hook, and each column the entry of its row with the state of the read', async () => {
+      const { entity } = stubEntity(LIST_ROWS);
+      const calls: { rows: string[]; version: unknown }[] = [];
+      const useRowExtras = (
+        rows: readonly ListRow[],
+        version: string | null | undefined,
+      ): RowExtras => {
+        calls.push({ rows: rows.map(({ name }) => name), version });
+        return {
+          state: 'ready',
+          byHref: new Map(
+            rows.map(({ pulp_href, name }) => [pulp_href, `${name}!`]),
+          ),
+        };
+      };
+      renderList(
+        listConfig(entity, useRowExtras, (_row, extra) =>
+          extra.state === 'ready' ? String(extra.value) : 'waiting',
+        ),
+      );
+
+      const grid = await screen.findByRole('grid', { name: 'Things' });
+      expect(within(grid).getByText('one!')).toBeVisible();
+      expect(within(grid).getByText('two!')).toBeVisible();
+      expect(
+        calls.some(
+          ({ rows, version }) =>
+            rows.join() === 'one,two' && version === '/v/1/',
+        ),
+      ).toBe(true);
+    });
+
+    it('says the rows are loaded as soon as they are shown and the columns when the hook says it has settled', async () => {
+      const { entity } = stubEntity(LIST_ROWS);
+      let settle: () => void = () => undefined;
+      const useRowExtras = (): RowExtras => {
+        const [settled, setSettled] = useState(false);
+        useEffect(() => {
+          settle = () => setSettled(true);
+        }, []);
+        return {
+          state: settled ? 'ready' : 'loading',
+          byHref: new Map(),
+        };
+      };
+      renderList(
+        listConfig(entity, useRowExtras, (_row, extra) => extra.state),
+      );
+
+      const grid = await screen.findByRole('grid', { name: 'Things' });
+      expect(grid).toHaveAttribute('data-rows-loaded', 'true');
+      expect(grid).toHaveAttribute('data-columns-loaded', 'false');
+      expect(within(grid).getAllByText('loading')).toHaveLength(2);
+
+      act(() => settle());
+
+      await waitFor(() =>
+        expect(grid).toHaveAttribute('data-columns-loaded', 'true'),
+      );
+      expect(within(grid).getAllByText('ready')).toHaveLength(2);
+    });
+
+    it('has columns settled at once when the config declares no hook', async () => {
+      const { entity } = stubEntity(LIST_ROWS);
+      renderList(listConfig(entity, undefined, (_row, extra) => extra.state));
+
+      const grid = await screen.findByRole('grid', { name: 'Things' });
+      expect(grid).toHaveAttribute('data-rows-loaded', 'true');
+      expect(grid).toHaveAttribute('data-columns-loaded', 'true');
+      expect(within(grid).getAllByText('ready')).toHaveLength(2);
     });
   },
 );
