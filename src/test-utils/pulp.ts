@@ -1444,3 +1444,26 @@ export function uploadLab({
     state,
   };
 }
+
+// A GET handler for the read of single objects under one collection path, to
+// pass to server.use. It answers the row whose address is the one asked for
+// and a 404 for any other address, as the server does for an object that is
+// gone. The path of every request it answers is recorded in reads, in order.
+export function readOf<T extends { pulp_href: string }>(
+  collectionPath: string,
+  rows: T[],
+) {
+  const reads: string[] = [];
+
+  const handler = http.get(`*${collectionPath}:id/`, ({ request }) => {
+    const { pathname } = new URL(request.url);
+    reads.push(pathname);
+    const found = rows.find((row) => row.pulp_href === pathname);
+
+    return found
+      ? HttpResponse.json(found)
+      : HttpResponse.json({ detail: 'Not found.' }, { status: 404 });
+  });
+
+  return { handler, reads };
+}
