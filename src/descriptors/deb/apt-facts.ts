@@ -105,6 +105,7 @@ const PUBLICATION_FIELDS = [
   'structured',
   'signing_service',
   'layout',
+  'repository',
 ] as const;
 
 // The suites of a structured publication: each release of the version with the
@@ -128,7 +129,9 @@ async function structuredSuites(
 
 // Whether the publication is signed, and the key that checks it. The
 // publication signs with the service it names, else with the one of its
-// repository, else with a service of one release; with none of them it is
+// repository (the repository the distribution serves from, or, for a
+// distribution bound to one publication, the repository the publication was
+// made from), else with a service of one release; with none of them it is
 // unsigned. When the repository cannot be read nothing is said either way, and
 // a key that cannot be read is left out: both only take away what the snippet
 // could have written.
@@ -214,6 +217,10 @@ export async function aptFacts(
 
   return {
     ...safeSuites(suites),
-    ...(await signingOf(publication, served.repository, options)),
+    ...(await signingOf(
+      publication,
+      served.repository ?? publication.repository ?? null,
+      options,
+    )),
   };
 }

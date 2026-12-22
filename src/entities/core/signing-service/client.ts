@@ -68,8 +68,10 @@ async function choices(
   return parseResponse(signingServiceChoicePageSchema, data);
 }
 
+// The collection segment is spelled with a hyphen by current servers and with
+// an underscore by older ones; both address the same resource.
 const SIGNING_SERVICE_HREF =
-  /^(?:\/[A-Za-z0-9_-]+)+\/api\/v3\/signing_services\/[A-Za-z0-9-]+\/$/;
+  /^(?:\/[A-Za-z0-9_-]+)+\/api\/v3\/signing[_-]services\/[A-Za-z0-9-]+\/$/;
 
 const publicKeySchema = z.looseObject({ public_key: z.string().nullish() });
 

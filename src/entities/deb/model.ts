@@ -89,6 +89,7 @@ const aptPublicationFactsSchema = z.looseObject({
   simple: z.boolean().nullish(),
   structured: z.boolean().nullish(),
   signing_service: z.string().nullish(),
+  repository: pulpHrefSchema.nullish(),
   repository_version: pulpHrefSchema.nullish(),
   pulp_href: pulpHrefSchema.nullish(),
 });
