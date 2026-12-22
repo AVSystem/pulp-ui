@@ -16,21 +16,27 @@ import {
   Title,
 } from '@patternfly/react-core';
 import { type ReactNode, useMemo } from 'react';
-import { ListErrorState, Spinner } from 'src/components';
+import { ListErrorState, PulpCopyButton, Spinner } from 'src/components';
 import type { DebPackageDetail } from 'src/entities/deb/model';
 import { isDebPackageHref, readPackage } from 'src/entities/deb/package';
 import { usePackageReleaseComponents } from 'src/entities/deb/queries';
 import { RELEASE_COMPONENT_BOUND } from 'src/entities/deb/structure';
 import type { ContentDetailProps } from 'src/framework/descriptor';
 import { LabelChips } from 'src/framework/labels/label-chips';
+import {
+  TOKEN_PLACEHOLDER,
+  USER_PLACEHOLDER,
+} from 'src/framework/snippets/urls';
 import { useSessionQuery } from 'src/query/use-session-query';
 import {
   isSessionEnd,
   requestErrorDescription,
   requestErrorStatus,
 } from 'src/utilities/request-error';
+import { shellQuote } from 'src/utilities/shell-quote';
 import {
   type DistributionServing,
+  type NoLinkReason,
   type PackageServing,
   type ServingScope,
   UNSCOPED,
@@ -171,8 +177,29 @@ const publishedPathsOf = ({ serving }: PanelContext): string[] =>
 const addressOf = (base: string, path: string): string =>
   `${base}${path.split('/').map(encodeURIComponent).join('/')}`;
 
+// Why a distribution gives no link, in words for the person looking at the
+// package.
+const NO_LINK: Record<NoLinkReason, MessageDescriptor> = {
+  'no-publication': msg`The distribution serves no publication`,
+  'cannot-check': msg`What the distribution serves cannot be checked with your permissions`,
+  'by-timestamp': msg`The distribution serves by timestamp, which has no download link here`,
+  verbatim: msg`The distribution serves a verbatim publication`,
+  absent: msg`The distribution serves a version without this package`,
+  'no-component': msg`The distribution publishes this package in no release component`,
+  'too-many-components': msg`The version the distribution serves has more release components than are read`,
+  unknown: msg`No download path can be worked out for this package`,
+};
+
+// The line a command-line client uses to fetch a file of a guarded
+// distribution. The account and the token are placeholders for the reader to
+// replace: no credential is ever read or written here.
+const curlLine = (address: string): string =>
+  `curl -fsSLO -u ${shellQuote(`${USER_PLACEHOLDER}:${TOKEN_PLACEHOLDER}`)} ${shellQuote(address)}`;
+
 // What one distribution gives for the package: a link to the file when it is
-// published and the distribution is public.
+// published and the distribution is public; the address and a command with
+// placeholders where credentials are needed, because the content app ignores
+// the session and a plain link would fail; the reason there is none otherwise.
 const DownloadLine = ({ line }: { line: DistributionServing }) => {
   const { state, url, guarded } = line;
 
@@ -189,17 +216,32 @@ const DownloadLine = ({ line }: { line: DistributionServing }) => {
       </>
     );
   }
-  if (state.kind === 'published' && url !== null && !guarded) {
-    const path = state.paths[0] as string;
-
+  if (state.kind === 'none') {
+    return <>{i18n._(NO_LINK[state.reason])}</>;
+  }
+  if (url === null) {
     return (
-      <a href={addressOf(url, path)} download>
+      <>{t`The server reports no address to download from for this distribution`}</>
+    );
+  }
+  const path = state.paths[0] as string;
+  const address = addressOf(url, path);
+
+  if (!guarded) {
+    return (
+      <a href={address} download>
         {path.split('/').pop()}
       </a>
     );
   }
 
-  return null;
+  return (
+    <>
+      <span>{address}</span> <PulpCopyButton text={address} />
+      <br />
+      <code>{curlLine(address)}</code>
+    </>
+  );
 };
 
 // The download link of the package: one line for each distribution that serves
@@ -222,10 +264,17 @@ const DownloadValue = ({ serving }: PanelContext) => {
     );
   }
 
+  if (serving.lines.length === 0) {
+    return <>{t`No distribution serves this repository`}</>;
+  }
+  const named = serving.lines.length > 1;
+
   return (
     <>
       {serving.lines.map((line) => (
-        <div key={line.href}>
+        <div key={line.href} data-cy='DownloadLine'>
+          {named ? <strong>{line.name}</strong> : null}
+          {named ? <br /> : null}
           <DownloadLine line={line} />
         </div>
       ))}
