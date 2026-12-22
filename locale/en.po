@@ -1342,6 +1342,18 @@ msgstr "Built-in roles cannot be edited."
 msgid "Bulk actions"
 msgstr "Bulk actions"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "By digest"
+msgstr "By digest"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name"
+msgstr "By name"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name and by digest"
+msgstr "By name and by digest"
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
 #: src/framework/detail/remote-detail.tsx
@@ -4832,6 +4844,10 @@ msgstr "Latest versions kept per package"
 #~ msgid "Layers"
 #~ msgstr "Layers"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Layout"
+msgstr "Layout"
+
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
 #~ msgstr "Learn more"
@@ -4868,6 +4884,10 @@ msgstr "Leave empty to use the default of 10 connections."
 #: src/loaders/standalone/menu.tsx
 #~ msgid "Legacy Namespaces"
 #~ msgstr "Legacy Namespaces"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Legacy release files"
+msgstr "Legacy release files"
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -6519,6 +6539,10 @@ msgstr "Publish a collection"
 msgid "Publish a flat layout where all packages are in a single release component."
 msgstr "Publish a flat layout where all packages are in a single release component."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish a Release file for each component and architecture"
+msgstr "Publish a Release file for each component and architecture"
+
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
 msgstr "Publish canceled"
@@ -6565,6 +6589,10 @@ msgstr "Publish repository \"{name}\""
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish running"
 msgstr "Publish running"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
+msgstr "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -10250,6 +10278,10 @@ msgstr "Uploading"
 #~ msgid "Upstream name"
 #~ msgstr "Upstream name"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Upstream release fields"
+msgstr "Upstream release fields"
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -10811,6 +10843,10 @@ msgstr "When on, a rejected package fails the whole repository version and nothi
 #: src/descriptors/python/descriptor.tsx
 msgid "When packages are rejected"
 msgstr "When packages are rejected"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
+msgstr "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."

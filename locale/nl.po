@@ -1341,6 +1341,18 @@ msgstr "Ingebouwde rollen kunnen niet worden bewerkt."
 msgid "Bulk actions"
 msgstr "Bulkacties"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "By digest"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name and by digest"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
 #: src/framework/detail/remote-detail.tsx
@@ -4831,6 +4843,10 @@ msgstr "Bewaarde nieuwste versies per pakket"
 #~ msgid "Layers"
 #~ msgstr "Lagen"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Layout"
+msgstr ""
+
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
 #~ msgstr "Meer lezen"
@@ -4867,6 +4883,10 @@ msgstr "Laat leeg om de standaardwaarde van 10 verbindingen te gebruiken."
 #: src/loaders/standalone/menu.tsx
 #~ msgid "Legacy Namespaces"
 #~ msgstr "Verouderde namespaces"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Legacy release files"
+msgstr ""
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -6518,6 +6538,10 @@ msgstr "Een collectie publiceren"
 msgid "Publish a flat layout where all packages are in a single release component."
 msgstr "Een platte indeling publiceren waarin alle pakketten in één release-component zitten."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish a Release file for each component and architecture"
+msgstr ""
+
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
 msgstr "Publicatie geannuleerd"
@@ -6564,6 +6588,10 @@ msgstr "Repository \"{name}\" publiceren"
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish running"
 msgstr "Publicatie wordt uitgevoerd"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
+msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -10249,6 +10277,10 @@ msgstr "Uploaden"
 #~ msgid "Upstream name"
 #~ msgstr "Naam stroomopwaarts"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Upstream release fields"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -10810,6 +10842,10 @@ msgstr "Indien ingeschakeld, laat een geweigerd pakket de hele repositoryversie 
 #: src/descriptors/python/descriptor.tsx
 msgid "When packages are rejected"
 msgstr "Wanneer pakketten worden geweigerd"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
+msgstr ""
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."

@@ -408,6 +408,43 @@ const descriptor: PluginDescriptor<DebRepository> = {
         help: msg`Publish the release components and architectures that the packages of the repository declare. At least one of the two modes stays on.`,
         initial: () => true,
       },
+      // Where package files go under pool/: the server's own layout is by
+      // package name, and it is sent only when another is chosen.
+      {
+        name: 'layout',
+        label: msg`Layout`,
+        kind: 'select',
+        options: [
+          { value: 'nested_alphabetically', label: msg`By name` },
+          { value: 'nested_by_digest', label: msg`By digest` },
+          { value: 'nested_by_both', label: msg`By name and by digest` },
+        ],
+        help: msg`Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both.`,
+        initial: () => 'nested_alphabetically',
+      },
+      {
+        name: 'publish_legacy_release_files',
+        label: msg`Legacy release files`,
+        kind: 'boolean',
+        boxLabel: msg`Publish a Release file for each component and architecture`,
+        help: msg`Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them.`,
+        initial: () => false,
+      },
+      // The publication has no default of its own for these: the server takes
+      // them from nowhere when they are left out, so the choice starts at the
+      // repository's setting and is always sent, which records it with the
+      // publication.
+      {
+        name: 'publish_upstream_release_fields',
+        label: msg`Upstream release fields`,
+        kind: 'boolean',
+        boxLabel: msg`Publish the release fields of the upstream repository`,
+        help: msg`Take the version, origin, label and description of the Release file from the upstream repository that was synced, instead of values of Pulp's own.`,
+        initial: () => true,
+        start: (repository) =>
+          repository.publish_upstream_release_fields ?? true,
+        alwaysSend: true,
+      },
       // The server signs a publication that names no service with the
       // repository's own, so no service sent would still sign: the choice
       // starts at the repository's service and is always sent, which is also

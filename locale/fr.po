@@ -1341,6 +1341,18 @@ msgstr "Les rôles intégrés ne peuvent pas être modifiés."
 msgid "Bulk actions"
 msgstr "Actions groupées"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "By digest"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name and by digest"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
 #: src/framework/detail/remote-detail.tsx
@@ -4831,6 +4843,10 @@ msgstr "Dernières versions conservées par paquet"
 #~ msgid "Layers"
 #~ msgstr "Couches"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Layout"
+msgstr ""
+
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
 #~ msgstr "En savoir plus"
@@ -4867,6 +4883,10 @@ msgstr "Laissez vide pour utiliser la valeur par défaut de 10 connexions."
 #: src/loaders/standalone/menu.tsx
 #~ msgid "Legacy Namespaces"
 #~ msgstr "Mes espaces de noms hérités"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Legacy release files"
+msgstr ""
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -6518,6 +6538,10 @@ msgstr "Publier une collection"
 msgid "Publish a flat layout where all packages are in a single release component."
 msgstr "Publier une structure à plat où tous les paquets sont dans un seul composant de version."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish a Release file for each component and architecture"
+msgstr ""
+
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
 msgstr "Publication annulée"
@@ -6564,6 +6588,10 @@ msgstr "Publier le référentiel \"{name}\""
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish running"
 msgstr "Publication en cours"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
+msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -10249,6 +10277,10 @@ msgstr "Téléversement en cours"
 #~ msgid "Upstream name"
 #~ msgstr "Nom en amont"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Upstream release fields"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -10810,6 +10842,10 @@ msgstr "Si l'option est activée, un paquet rejeté fait échouer toute la versi
 #: src/descriptors/python/descriptor.tsx
 msgid "When packages are rejected"
 msgstr "Lorsque des paquets sont rejetés"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
+msgstr ""
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."

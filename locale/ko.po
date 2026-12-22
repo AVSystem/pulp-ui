@@ -1341,6 +1341,18 @@ msgstr "기본 제공 역할은 편집할 수 없습니다."
 msgid "Bulk actions"
 msgstr "일괄 작업"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "By digest"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name"
+msgstr ""
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "By name and by digest"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
 #: src/framework/detail/remote-detail.tsx
@@ -4831,6 +4843,10 @@ msgstr "패키지당 유지할 최신 버전 수"
 #~ msgid "Layers"
 #~ msgstr "레이어"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Layout"
+msgstr ""
+
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
 #~ msgstr "더 알아보기"
@@ -4867,6 +4883,10 @@ msgstr "비워 두면 기본값인 연결 10개를 사용합니다."
 #: src/loaders/standalone/menu.tsx
 #~ msgid "Legacy Namespaces"
 #~ msgstr "레거시 네임스페이스"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Legacy release files"
+msgstr ""
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -6518,6 +6538,10 @@ msgstr "컬렉션 게시"
 msgid "Publish a flat layout where all packages are in a single release component."
 msgstr "모든 패키지가 하나의 릴리스 구성 요소에 있는 평면 레이아웃을 게시합니다."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish a Release file for each component and architecture"
+msgstr ""
+
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
 msgstr "게시가 취소되었습니다"
@@ -6564,6 +6588,10 @@ msgstr "리포지토리 \"{name}\" 게시"
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish running"
 msgstr "게시 실행 중"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
+msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -10249,6 +10277,10 @@ msgstr "업로드 중"
 #~ msgid "Upstream name"
 #~ msgstr "업스트림 이름"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Upstream release fields"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -10810,6 +10842,10 @@ msgstr "켜면 거부된 패키지가 하나라도 있을 때 리포지토리 �
 #: src/descriptors/python/descriptor.tsx
 msgid "When packages are rejected"
 msgstr "패키지가 거부될 때"
+
+#: src/descriptors/deb/descriptor.tsx
+msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
+msgstr ""
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."

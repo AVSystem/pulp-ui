@@ -314,6 +314,7 @@ describe(
       expect(lab.publishes[0]).toEqual({
         repository: lab.repository.pulp_href,
         signing_service: null,
+        publish_upstream_release_fields: true,
       });
     });
 
@@ -347,6 +348,7 @@ describe(
         simple: true,
         structured: false,
         signing_service: null,
+        publish_upstream_release_fields: true,
       });
     });
 
@@ -492,6 +494,7 @@ describe(
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
         signing_service: null,
+        publish_upstream_release_fields: true,
       });
     });
 
@@ -714,6 +717,7 @@ describe(
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
         signing_service: release.pulp_href,
+        publish_upstream_release_fields: true,
       });
     });
 
@@ -729,6 +733,7 @@ describe(
       expect(lab.publishes[0]).toStrictEqual({
         repository: lab.repository.pulp_href,
         signing_service: other.pulp_href,
+        publish_upstream_release_fields: true,
       });
     });
 
@@ -752,6 +757,7 @@ describe(
         expect(lab.publishes[0]).toStrictEqual({
           repository: lab.repository.pulp_href,
           signing_service: null,
+          publish_upstream_release_fields: true,
         });
       });
 
@@ -805,6 +811,7 @@ describe(
         expect(lab.publishes[0]).toStrictEqual({
           repository: lab.repository.pulp_href,
           signing_service: null,
+          publish_upstream_release_fields: true,
         });
       });
     });
@@ -838,6 +845,7 @@ describe(
         expect(lab.publishes[0]).toStrictEqual({
           repository: lab.repository.pulp_href,
           signing_service: release.pulp_href,
+          publish_upstream_release_fields: true,
         });
       });
     });
