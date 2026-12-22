@@ -219,6 +219,10 @@ msgstr "{label} falló."
 msgid "{label} finished."
 msgstr "{label} terminó."
 
+#: src/framework/content/upload-dialog.tsx
+msgid "{label} is required."
+msgstr ""
+
 #: src/framework/watched-tasks.tsx
 msgid "{label} was canceled."
 msgstr "{label} se canceló."
@@ -1986,6 +1990,10 @@ msgstr "Completado"
 msgid "Completed {when}"
 msgstr "Completada {when}"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Component"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
@@ -2924,9 +2932,9 @@ msgstr "Detalles"
 msgid "Disabled"
 msgstr "Deshabilitados"
 
-#: src/containers/ansible-repository/tab-details.tsx
-#~ msgid "Distribution"
-#~ msgstr "Distribución"
+#: src/descriptors/deb/descriptor.tsx
+msgid "Distribution"
+msgstr "Distribución"
 
 #: src/framework/distributions/distribution-edit.tsx
 msgid "Distribution \"{distributionName}\" could not be updated"
@@ -3182,6 +3190,10 @@ msgstr "Desplegable"
 #: src/framework/content/upload-dialog.tsx
 msgid "Each file creates its own repository version"
 msgstr "Cada archivo crea su propia versión del repositorio"
+
+#: src/framework/content/upload-dialog.tsx
+msgid "Each file is added in a version of its own"
+msgstr ""
 
 #: src/framework/form/labels-field.tsx
 msgid "Each label key can be used once."
@@ -9417,6 +9429,10 @@ msgstr "La publicación terminó, pero no se encontró la nueva publicación. No
 msgid "The publish was accepted and is running. The distributions you chose are moved to the new publication when it exists. If you close this window now, they stay where they are."
 msgstr "La publicación se aceptó y está en ejecución. Las distribuciones que eligió se mueven a la nueva publicación cuando exista. Si cierra esta ventana ahora, permanecen donde están."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The release, also called suite, the package is published in."
+msgstr ""
+
 #: src/actions/ansible-remote-delete.tsx
 msgid "The removal of remote {name} is still running."
 msgstr "La eliminación del remoto {name} sigue en curso."
@@ -9534,6 +9550,10 @@ msgstr "La reversión del repositorio \"{repositoryName}\" sigue en ejecución."
 msgid "The roles you hold on single objects could not be read."
 msgstr "No se han podido leer los roles que tiene sobre objetos individuales."
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The section of the release the package belongs to."
+msgstr ""
+
 #: src/framework/bulk/remote-bulk.tsx
 msgid "The selected remotes are deleted. The repositories that use them are kept and are left without a remote."
 msgstr "Se eliminan los remotos seleccionados. Los repositorios que los usan se conservan y se quedan sin remoto."
@@ -9589,6 +9609,11 @@ msgstr "El servidor gestiona la protección de contenido de esta distribución. 
 #: src/framework/form/create-flow.ts
 msgid "The server protected the distribution with {guard}."
 msgstr "El servidor protegió la distribución con {guard}."
+
+#. placeholder {0}: listOf(fieldDefs.map(({ label }) => i18n._(label)))
+#: src/framework/content/upload-dialog.tsx
+msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
+msgstr ""
 
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."

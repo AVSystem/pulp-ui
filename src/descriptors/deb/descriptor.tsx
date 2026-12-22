@@ -272,8 +272,29 @@ const descriptor: PluginDescriptor<DebRepository> = {
         },
       ],
     },
-    // A package needs no path from the user: the server names it from the package.
-    upload: { contentType: 'deb.package', relativePath: 'none' },
+    // A package needs no path from the user: the server names it from the
+    // package. It does need the release and component it belongs to, and the
+    // server records them only when the package is created together with its
+    // repository, so each package makes a version of its own.
+    upload: {
+      contentType: 'deb.package',
+      relativePath: 'none',
+      fields: [
+        {
+          name: 'distribution',
+          label: msg`Distribution`,
+          help: msg`The release, also called suite, the package is published in.`,
+          fallback: 'stable',
+        },
+        {
+          name: 'component',
+          label: msg`Component`,
+          help: msg`The section of the release the package belongs to.`,
+          fallback: 'main',
+        },
+      ],
+      oneVersionPerFile: true,
+    },
     filters: REPOSITORY_FILTERS,
     columns: repositoryColumns<DebRepository>('deb'),
   },

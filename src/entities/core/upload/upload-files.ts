@@ -1,6 +1,9 @@
 import { runBounded } from 'src/entities/batch';
 import { apiPathOfHref } from 'src/entities/href';
-import type { UploadableContent } from 'src/entities/plugin/content';
+import type {
+  ContentFields,
+  UploadableContent,
+} from 'src/entities/plugin/content';
 import type { ModifyBody } from 'src/entities/plugin/repository';
 import {
   isSessionEnd,
@@ -85,6 +88,13 @@ export interface UploadFilesParams {
   // Whether the user may create content without naming a repository. Only a
   // superuser may, and only then do several files make one version.
   superuser: boolean;
+  // Fields the plugin asks the user for, sent with the create of every file.
+  fields?: Readonly<Record<string, string>>;
+  // True for a plugin whose fields the server records only when a file is
+  // created together with its repository (a deb package's distribution and
+  // component). Every file is then created with the repository and makes a
+  // version of its own, for a superuser too.
+  oneVersionPerFile?: boolean;
   // Whether the user may create uploads.
   mayChunk: boolean;
   waitForTask: WaitForTask;
@@ -117,7 +127,8 @@ function contentOf(created: readonly string[]): string[] {
 // repository, and the result says which file failed and why.
 //
 // Everyone else creates each file with the repository, so every file makes a
-// version of its own and one that fails does not stop the others.
+// version of its own and one that fails does not stop the others. So does a
+// superuser when `oneVersionPerFile` is set.
 //
 // The function never rejects for the failure of a file or of the final
 // request; each is reported in the result. At most two files are on their way
@@ -128,13 +139,17 @@ export async function uploadFiles({
   repository,
   repositoryEntity,
   superuser,
+  fields,
+  oneVersionPerFile = false,
   mayChunk,
   waitForTask,
   signal,
   onProgress,
   onSettled,
 }: UploadFilesParams): Promise<UploadFilesResult> {
-  if (superuser && !repositoryEntity.modify) {
+  // Whether the files are made first and added together afterwards.
+  const oneVersion = superuser && !oneVersionPerFile;
+  if (oneVersion && !repositoryEntity.modify) {
     throw new Error('This kind of repository has no modify request.');
   }
   let sessionEnded = false;
@@ -146,13 +161,16 @@ export async function uploadFiles({
     const task = await uploadFile({
       file,
       contentEntity,
-      fields: contentEntity.fieldsOf(file.name, relativePath),
-      ...(superuser ? {} : { repository }),
+      fields: {
+        ...contentEntity.fieldsOf(file.name, relativePath),
+        ...fields,
+      } satisfies ContentFields,
+      ...(oneVersion ? {} : { repository }),
       mayChunk,
       signal,
       onProgress: (progress) => onProgress?.(index, progress),
     });
-    if (!superuser) {
+    if (!oneVersion) {
       return { kind: 'started', task };
     }
 
@@ -205,7 +223,7 @@ export async function uploadFiles({
     },
   );
 
-  if (!superuser) {
+  if (!oneVersion) {
     return { results };
   }
 

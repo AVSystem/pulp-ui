@@ -673,9 +673,7 @@ describe(
         expect(distribution(dialog)).toHaveValue('stable');
         expect(component(dialog)).toHaveValue('main');
         expect(within(dialog).queryByText('Relative path')).toBeNull();
-        expect(
-          within(dialog).getByText(/also called suite/),
-        ).toBeVisible();
+        expect(within(dialog).getByText(/also called suite/)).toBeVisible();
       });
 
       it('shows the fields before a file is chosen', async () => {
@@ -695,7 +693,7 @@ describe(
         expect(within(dialog).getByText(NOTE)).toBeVisible();
         expect(
           within(dialog).getByText(
-            /records the distribution and component only when a package is added to the repository as it is created/,
+            /records Distribution and Component only when a file is added to the repository as it is created/,
           ),
         ).toBeVisible();
         expect(

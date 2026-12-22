@@ -219,6 +219,10 @@ msgstr "{label} 失败。"
 msgid "{label} finished."
 msgstr "{label} 已完成。"
 
+#: src/framework/content/upload-dialog.tsx
+msgid "{label} is required."
+msgstr ""
+
 #: src/framework/watched-tasks.tsx
 msgid "{label} was canceled."
 msgstr "{label} 已取消。"
@@ -1986,6 +1990,10 @@ msgstr "完成"
 msgid "Completed {when}"
 msgstr "已完成：{when}"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "Component"
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
@@ -2924,9 +2932,9 @@ msgstr "详情"
 msgid "Disabled"
 msgstr "禁用"
 
-#: src/containers/ansible-repository/tab-details.tsx
-#~ msgid "Distribution"
-#~ msgstr "分发"
+#: src/descriptors/deb/descriptor.tsx
+msgid "Distribution"
+msgstr "分发"
 
 #: src/framework/distributions/distribution-edit.tsx
 msgid "Distribution \"{distributionName}\" could not be updated"
@@ -3182,6 +3190,10 @@ msgstr "下拉菜单"
 #: src/framework/content/upload-dialog.tsx
 msgid "Each file creates its own repository version"
 msgstr "每个文件都会创建各自的仓库版本"
+
+#: src/framework/content/upload-dialog.tsx
+msgid "Each file is added in a version of its own"
+msgstr ""
 
 #: src/framework/form/labels-field.tsx
 msgid "Each label key can be used once."
@@ -9417,6 +9429,10 @@ msgstr "发布已完成，但找不到新的发布。没有移动任何分发。
 msgid "The publish was accepted and is running. The distributions you chose are moved to the new publication when it exists. If you close this window now, they stay where they are."
 msgstr "发布已被接受，正在运行。您选择的分发会在新的发布生成后移动到该发布。如果您现在关闭此窗口，它们将保持原位。"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The release, also called suite, the package is published in."
+msgstr ""
+
 #: src/actions/ansible-remote-delete.tsx
 msgid "The removal of remote {name} is still running."
 msgstr "删除远程 {name} 仍在运行。"
@@ -9534,6 +9550,10 @@ msgstr "仓库 \"{repositoryName}\" 的还原仍在运行。"
 msgid "The roles you hold on single objects could not be read."
 msgstr "无法读取您在单个对象上拥有的角色。"
 
+#: src/descriptors/deb/descriptor.tsx
+msgid "The section of the release the package belongs to."
+msgstr ""
+
 #: src/framework/bulk/remote-bulk.tsx
 msgid "The selected remotes are deleted. The repositories that use them are kept and are left without a remote."
 msgstr "所选远程将被删除。使用它们的仓库会保留，但将没有远程。"
@@ -9589,6 +9609,11 @@ msgstr "此分发的内容保护由服务器管理。它在创建分发时设置
 #: src/framework/form/create-flow.ts
 msgid "The server protected the distribution with {guard}."
 msgstr "服务器使用 {guard} 保护了该分发。"
+
+#. placeholder {0}: listOf(fieldDefs.map(({ label }) => i18n._(label)))
+#: src/framework/content/upload-dialog.tsx
+msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
+msgstr ""
 
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."

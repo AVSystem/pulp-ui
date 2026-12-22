@@ -1,7 +1,10 @@
+import { i18n } from '@lingui/core';
 import { plural, t } from '@lingui/core/macro';
 import {
   AlertActionLink,
   Button,
+  Form,
+  FormGroup,
   FormHelperText,
   HelperText,
   HelperTextItem,
@@ -36,7 +39,13 @@ import type { UploadableContent } from 'src/entities/plugin/content';
 import type { RepositoryBase } from 'src/entities/plugin/model';
 import { entityKeys } from 'src/entities/plugin/queries';
 import { getHumanSize } from 'src/utilities/get-human-size';
-import type { ContentTypeDef, UploadDef, repositoryOf } from '../descriptor';
+import type {
+  ContentTypeDef,
+  PluginDescriptor,
+  UploadDef,
+  repositoryOf,
+} from '../descriptor';
+import type { FrameworkPlugin } from '../manifest';
 import { type TaskEnd, readTaskToEnd } from '../task-end';
 import { useWatchTask } from '../watched-tasks';
 
@@ -47,6 +56,8 @@ const TASKS_AT_ONCE = 4;
 type Entity = ReturnType<typeof repositoryOf>['entity'];
 
 interface Props {
+  plugin: FrameworkPlugin;
+  descriptor: PluginDescriptor;
   // The repository the files go into.
   repository: RepositoryBase;
   // The plugin's repository entity: it adds the content of the files when an
@@ -103,6 +114,21 @@ function pathProblem(path: string): string | null {
     return t`The path must not start with a slash.`;
   }
   return null;
+}
+
+// Why an upload field's value cannot be sent, or null when it can. The server
+// would put a package with no value in its own default place, so an empty value
+// is refused here.
+function fieldProblem(label: string, value: string): string | null {
+  return value.trim() === '' ? t`${label} is required.` : null;
+}
+
+// The names joined the way the reader's language joins a list.
+function listOf(names: string[]): string {
+  return new Intl.ListFormat(i18n.locale, {
+    style: 'long',
+    type: 'conjunction',
+  }).format(names);
 }
 
 function notConfirmed(end: TaskEnd | undefined): Status {
@@ -214,11 +240,13 @@ const isUploadable = (
     .create === 'function';
 
 // The dialog that puts files into a repository. The user chooses files, gives
-// each its path where the plugin asks for one, is told how many repository
-// versions the upload will make, and then watches every file go: its progress
-// while it is sent and, when the server has finished with it, whether it was
-// added or why not. An administrator's files make one version together; for
-// everyone else each file makes a version of its own. Closing the dialog while
+// each its path where the plugin asks for one, fills in the values the plugin
+// asks for the whole upload, is told how many repository versions the upload
+// will make, and then watches every file go: its progress while it is sent and,
+// when the server has finished with it, whether it was added or why not. An
+// administrator's files make one version together, unless the plugin needs
+// each file created with its repository; for everyone else each file makes a
+// version of its own. Closing the dialog while
 // files are on their way asks whether to cancel, and canceling stops what is
 // being sent.
 export const UploadDialog = ({
@@ -259,6 +287,11 @@ export const UploadDialog = ({
   const superuser = isStaff;
   const mayChunk = hasPermission('core.add_upload');
   const retained = repository.retain_repo_versions;
+  // Every file makes a version of its own for everyone but an administrator,
+  // and for an administrator too when the plugin's fields are recorded only
+  // with the repository.
+  const oneVersionPerFile = upload.oneVersionPerFile === true;
+  const versionPerFile = !superuser || oneVersionPerFile;
   const chunkLimit = getHumanSize(UPLOAD_LIMITS.chunkAbove);
 
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -267,6 +300,10 @@ export const UploadDialog = ({
     () => new Map(),
   );
   const [adding, setAdding] = useState<Adding>({});
+  const fieldDefs = upload.fields ?? [];
+  const [values, setValues] = useState<Readonly<Record<string, string>>>(() =>
+    Object.fromEntries(fieldDefs.map(({ name, fallback }) => [name, fallback])),
+  );
   const [asking, setAsking] = useState(false);
 
   const choose = (files: File[]) =>
@@ -294,7 +331,15 @@ export const UploadDialog = ({
       }
     }
   }
-  const canStart = entries.length > 0 && problems.size === 0;
+  const fieldProblems = new Map<string, string>();
+  for (const { name, label } of fieldDefs) {
+    const problem = fieldProblem(i18n._(label), values[name] ?? '');
+    if (problem) {
+      fieldProblems.set(name, problem);
+    }
+  }
+  const canStart =
+    entries.length > 0 && problems.size === 0 && fieldProblems.size === 0;
 
   async function start() {
     if (started.current || !canStart) {
@@ -341,6 +386,10 @@ export const UploadDialog = ({
       repository: repository.pulp_href,
       repositoryEntity: entity,
       superuser,
+      fields: Object.fromEntries(
+        fieldDefs.map(({ name }) => [name, (values[name] ?? '').trim()]),
+      ),
+      oneVersionPerFile,
       mayChunk,
       waitForTask: readTaskToEnd,
       signal,
@@ -439,6 +488,42 @@ export const UploadDialog = ({
     >
       <ModalHeader labelId={labelId} title={t`Upload files`} />
       <ModalBody>
+        {phase === 'choose' && fieldDefs.length > 0 ? (
+          <Form onSubmit={(event) => event.preventDefault()}>
+            {fieldDefs.map(({ name, label, help }) => {
+              const id = `${labelId}-${name}`;
+              const problem = fieldProblems.get(name);
+
+              return (
+                <FormGroup
+                  key={name}
+                  label={i18n._(label)}
+                  isRequired
+                  fieldId={id}
+                >
+                  <TextInput
+                    id={id}
+                    value={values[name] ?? ''}
+                    isRequired
+                    validated={problem ? 'error' : 'default'}
+                    onChange={(_event, value) =>
+                      setValues((current) => ({ ...current, [name]: value }))
+                    }
+                  />
+                  {problem || help ? (
+                    <FormHelperText>
+                      <HelperText>
+                        <HelperTextItem variant={problem ? 'error' : 'default'}>
+                          {problem ?? (help ? i18n._(help) : '')}
+                        </HelperTextItem>
+                      </HelperText>
+                    </FormHelperText>
+                  ) : null}
+                </FormGroup>
+              );
+            })}
+          </Form>
+        ) : null}
         {phase === 'choose' ? (
           <MultipleFileUpload
             onFileDrop={(_event, files) => choose(files)}
@@ -556,7 +641,15 @@ export const UploadDialog = ({
         ) : null}
         {phase === 'choose' ? (
           <>
-            {superuser ? (
+            {oneVersionPerFile ? (
+              <Alert
+                isInline
+                variant='info'
+                title={t`Each file is added in a version of its own`}
+              >
+                {t`The server records ${listOf(fieldDefs.map(({ label }) => i18n._(label)))} only when a file is added to the repository as it is created, so every file is sent together with the repository.`}
+              </Alert>
+            ) : superuser ? (
               <Alert
                 isInline
                 variant='info'
@@ -581,7 +674,7 @@ export const UploadDialog = ({
                 {t`Your account may not create uploads, so a file above ${chunkLimit} is not split into parts. A very large file may take longer than the server waits.`}
               </Alert>
             ) : null}
-            {!superuser && typeof retained === 'number' && retained >= 1 ? (
+            {versionPerFile && typeof retained === 'number' && retained >= 1 ? (
               <Alert
                 isInline
                 variant='warning'
