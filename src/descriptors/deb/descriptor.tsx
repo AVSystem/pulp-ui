@@ -1,5 +1,6 @@
 import { msg, t } from '@lingui/core/macro';
 import { PulpCodeBlock } from 'src/components';
+import { copyDebPackages } from 'src/entities/deb/copy';
 import { debDistribution } from 'src/entities/deb/distribution';
 import type {
   DebPackage,
@@ -257,6 +258,26 @@ const descriptor: PluginDescriptor<DebRepository> = {
       publicationsTab<DebRepository>(),
       distributionsTab<DebRepository>(),
     ],
+    // Packages come from another repository of the plugin. The note says what
+    // the copy leaves out: the server does not solve dependencies.
+    copy: {
+      actionLabel: msg`Add packages from another repository`,
+      note: msg`Dependencies are not copied: select the packages they need yourself.`,
+      taskLabel: (name) => msg`Copy of packages to ${name}`,
+      copy: ({ content, ...rest }) =>
+        copyDebPackages({
+          ...rest,
+          packages: content.map(({ href, row }) => ({
+            href,
+            architecture:
+              typeof row.architecture === 'string' ? row.architecture : null,
+          })),
+          modify: (href, body, options) =>
+            debRepository.modify
+              ? debRepository.modify(href, body, options)
+              : Promise.reject(new Error('The repository cannot be changed')),
+        }),
+    },
     sync: {
       taskName: 'pulp_deb.app.tasks.synchronizing.synchronize',
       options: [

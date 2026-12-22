@@ -860,6 +860,7 @@ export const ContentTab = ({
   const config = tabConfig(type);
   const canRemove = mayModify && entity.modify !== undefined;
   const upload = descriptor.repository?.upload;
+  const copy = descriptor.repository?.copy;
   const canUpload = canRemove && upload !== undefined;
 
   return (
@@ -875,7 +876,7 @@ export const ContentTab = ({
             {canRemove ? (
               <ToolbarItem align={{ default: 'alignEnd' }}>
                 <Button variant='primary' onClick={() => setAdding(true)}>
-                  {t`Add content`}
+                  {copy ? i18n._(copy.actionLabel) : t`Add content`}
                 </Button>
               </ToolbarItem>
             ) : null}
@@ -927,6 +928,7 @@ export const ContentTab = ({
             repository={repository}
             entity={entity}
             types={types}
+            copy={copy}
             addAlert={addAlert}
             onClose={() => setAdding(false)}
           />

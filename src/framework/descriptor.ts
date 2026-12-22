@@ -443,6 +443,44 @@ export interface UploadFieldDef {
   fallback: string;
 }
 
+// One unit of content picked to be copied, with the row the list showed for it.
+export interface CopyUnit {
+  href: string;
+  row: Record<string, unknown>;
+}
+
+// What a copy into a repository takes.
+export interface CopyParams {
+  // The repository version the content is taken from.
+  sourceVersion: string;
+  // The repository that gets the content.
+  repository: string;
+  content: readonly CopyUnit[];
+  // True when the user may ask the server to do the copy itself; the plugin
+  // falls back to changing the repository's content when the server refuses.
+  serverCopy: boolean;
+  signal?: AbortSignal;
+}
+
+// How a copy was started: the task, the way it went and whether the server
+// refused the copy it was first asked for.
+export interface CopyStarted {
+  task: string;
+  path: 'copy' | 'modify';
+  refused: boolean;
+}
+
+// A plugin's way to copy content into one of its repositories from another.
+export interface CopyDef {
+  copy: (params: CopyParams) => Promise<CopyStarted>;
+  // The name of the action, on the Content tab's button and the dialog.
+  actionLabel: MessageDescriptor;
+  // A sentence shown before the copy is started.
+  note: MessageDescriptor;
+  // What the task is called while it is followed, by the repository's name.
+  taskLabel: (repositoryName: string) => MessageDescriptor;
+}
+
 export interface RepositoryKind<Row> {
   entity: AnyRepositoryEntity<Row>;
   // The rows of the Details tab, in order.
@@ -457,6 +495,9 @@ export interface RepositoryKind<Row> {
   tabs?: TabDef<Row>[];
   sync?: SyncDef<Row>;
   upload?: UploadDef;
+  // Set when content is added to a repository by copying it from another one
+  // instead of by changing its content directly.
+  copy?: CopyDef;
 }
 
 export interface RemoteKind<Row> {
