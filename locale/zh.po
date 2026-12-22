@@ -93,7 +93,7 @@ msgstr "{0}（受内容保护）"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "{absent, plural, one {# name is not in this version.} other {# names are not in this version.}}"
-msgstr ""
+msgstr "{absent, plural, one {# 个名称不在此版本中。} other {# 个名称不在此版本中。}}"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{added} of {total} files added"
@@ -133,7 +133,7 @@ msgstr "{count, plural, one {# 个正在运行的任务} other {# 个正在运�
 
 #: src/framework/content/copy-dialog.tsx
 msgid "{count, plural, one {Copy # selected item from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.} other {Copy # selected items from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.}}"
-msgstr ""
+msgstr "{count, plural, one {将从“{sourceName}”选中的 # 个项目复制到另一个仓库。目标会得到一个新的最新版本，其中包含它现有的内容和您复制的内容。} other {将从“{sourceName}”选中的 # 个项目复制到另一个仓库。目标会得到一个新的最新版本，其中包含它现有的内容和您复制的内容。}}"
 
 #: src/components/numeric-label.tsx
 #~ msgid "{count, plural, one {Dependency} other {Dependencies}}"
@@ -229,7 +229,7 @@ msgstr "{label} 已完成。"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{label} is required."
-msgstr ""
+msgstr "{label}为必填项。"
 
 #: src/framework/watched-tasks.tsx
 msgid "{label} was canceled."
@@ -309,7 +309,7 @@ msgstr "{retained, plural, one {此仓库只保留其最新版本，因此每上
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "{skipped, plural, one {# name was not checked: the hint looks for at most {MAX_NAMES} names.} other {# names were not checked: the hint looks for at most {MAX_NAMES} names.}}"
-msgstr ""
+msgstr "{skipped, plural, one {# 个名称未检查：提示最多查找 {MAX_NAMES} 个名称。} other {# 个名称未检查：提示最多查找 {MAX_NAMES} 个名称。}}"
 
 #: src/components/role-header.tsx
 #~ msgid "{subTitle}"
@@ -335,7 +335,7 @@ msgstr "{total, plural, one {已添加 # 个文件} other {已添加 # 个文件
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "{total, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{total, plural, one {添加 # 个项目} other {添加 # 个项目}}"
 
 #: src/framework/detail/version-content.tsx
 msgid "{type} added"
@@ -538,7 +538,7 @@ msgstr "标签值不能包含括号。"
 
 #: src/framework/detail/content-tab.test.tsx
 msgid "A note."
-msgstr ""
+msgstr "一条备注。"
 
 #: src/framework/form/remote-fields.ts
 msgid "A PEM encoded CA certificate used to check the certificate of the server."
@@ -578,7 +578,7 @@ msgstr "您无权查看的仓库"
 #: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "A structured publication does not publish this package."
-msgstr ""
+msgstr "结构化发布不会发布此软件包。"
 
 #: src/framework/bulk/sync-bulk-dialog.tsx
 msgid "A sync is started for every selected repository that has a remote, with the options below. Each sync runs as a task of its own."
@@ -612,7 +612,7 @@ msgstr "值不能包含括号。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
-msgstr ""
+msgstr "逐字发布会按仓库同步后保存的原样重新发布上游 Release 文件。此处不会进行任何签名，也不适用任何发布模式。"
 
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
@@ -782,7 +782,7 @@ msgstr "添加或删除内容"
 #: src/framework/content/copy-dialog.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 msgid "Add packages from another repository"
-msgstr ""
+msgstr "从另一个仓库添加软件包"
 
 #: src/actions/ansible-remote-create.tsx
 #: src/framework/list/remote-list.tsx
@@ -969,7 +969,7 @@ msgstr "已经是当前版本"
 #. placeholder {0}: Array.from(added.values()).join(', ')
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Also copied: {0}"
-msgstr ""
+msgstr "同时复制了：{0}"
 
 #: src/components/render-plugin-doc.tsx
 #~ msgid "Alternative:"
@@ -1147,7 +1147,7 @@ msgstr "APT 凭据"
 
 #: src/descriptors/deb/snippets.ts
 msgid "APT source line"
-msgstr ""
+msgstr "APT 源行"
 
 #: src/descriptors/deb/snippets.ts
 msgid "APT sources"
@@ -1392,15 +1392,15 @@ msgstr "批量操作"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By digest"
-msgstr ""
+msgstr "按摘要"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By name"
-msgstr ""
+msgstr "按名称"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By name and by digest"
-msgstr ""
+msgstr "按名称和摘要"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -2041,7 +2041,7 @@ msgstr "已完成：{when}"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Component"
-msgstr ""
+msgstr "组件"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
@@ -2262,26 +2262,26 @@ msgstr "复制 CLI 配置"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copy it too"
-msgstr ""
+msgstr "同时复制"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copy it too: {label}"
-msgstr ""
+msgstr "同时复制：{label}"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
 #: src/framework/content/copy-dialog.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 msgid "Copy of packages to {name}"
-msgstr ""
+msgstr "将软件包复制到 {name}"
 
 #: src/descriptors/deb/sha256-cell.tsx
 msgid "Copy the SHA256 checksum"
-msgstr ""
+msgstr "复制 SHA256 校验和"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "Copy to another repository"
-msgstr ""
+msgstr "复制到另一个仓库"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-copy-button.tsx
@@ -2290,7 +2290,7 @@ msgstr "复制到剪贴板"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Copy to..."
-msgstr ""
+msgstr "复制到..."
 
 #: src/components/collection-dropdown.tsx
 #~ msgid "Copy version {version} to repositories"
@@ -2303,7 +2303,7 @@ msgstr "可复制输入"
 #. placeholder {0}: requestErrorText(failure.error)
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copying does not depend on it. Select the packages the copy needs yourself. {0}"
-msgstr ""
+msgstr "复制不依赖于它。请自行选择复制所需的软件包。{0}"
 
 #: src/components/import-console.tsx
 #~ msgid "could not be determined yet"
@@ -2909,7 +2909,7 @@ msgstr "已开始删除仓库 \"{repositoryName}\" 的版本 {number}。"
 #: src/framework/content/add-content-dialog.test.tsx
 #: src/framework/content/copy-dialog.test.tsx
 msgid "Dependencies are not copied: select the packages they need yourself."
-msgstr ""
+msgstr "依赖项不会被复制：请自行选择它们所需的软件包。"
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
@@ -2917,7 +2917,7 @@ msgstr ""
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Dependencies of the selected packages (advice only)"
-msgstr ""
+msgstr "所选软件包的依赖项（仅供参考）"
 
 #: src/components/collection-header.tsx
 #~ msgid "Dependent collections"
@@ -3283,7 +3283,7 @@ msgstr "每个文件都会创建各自的仓库版本"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Each file is added in a version of its own"
-msgstr ""
+msgstr "每个文件都会添加到各自的版本中"
 
 #: src/framework/form/labels-field.tsx
 msgid "Each label key can be used once."
@@ -3724,7 +3724,7 @@ msgstr "展开侧边栏"
 
 #: src/framework/detail/content-tab.test.tsx
 msgid "Extra"
-msgstr ""
+msgstr "额外"
 
 #: src/components/repository-form.tsx
 #: src/descriptors/python/descriptor.tsx
@@ -3781,11 +3781,11 @@ msgstr "向仓库 \"{repositoryName}\" 添加内容失败"
 #. placeholder {0}: target.name
 #: src/framework/content/copy-dialog.tsx
 msgid "Failed to copy to repository \"{0}\""
-msgstr ""
+msgstr "复制到仓库“{0}”失败"
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Failed to copy to repository \"{repositoryName}\""
-msgstr ""
+msgstr "复制到仓库“{repositoryName}”失败"
 
 #: src/components/role-import-form.tsx
 #: src/components/role-namespace-modal.tsx
@@ -4070,7 +4070,7 @@ msgstr "文件内容同步"
 
 #: src/framework/detail/content-tab.tsx
 msgid "File list"
-msgstr ""
+msgstr "文件列表"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "File upload"
@@ -4090,7 +4090,7 @@ msgstr "无法显示文件。"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Files of {name}"
-msgstr ""
+msgstr "{name} 的文件"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Files that have not been sent will not be uploaded. Files that were already added stay in the repository."
@@ -4394,7 +4394,7 @@ msgstr "组名称"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Grouped"
-msgstr ""
+msgstr "已分组"
 
 #: src/components/access-tab.tsx
 #: src/components/user-form.tsx
@@ -4976,7 +4976,7 @@ msgstr "每个软件包保留的最新版本数"
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/detail/content-tab.tsx
 msgid "Layout"
-msgstr ""
+msgstr "布局"
 
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
@@ -5017,7 +5017,7 @@ msgstr "留空则使用默认的 10 个连接。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Legacy release files"
-msgstr ""
+msgstr "旧版 Release 文件"
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -5107,11 +5107,11 @@ msgstr "正在加载分发"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Loading files"
-msgstr ""
+msgstr "正在加载文件"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Loading package"
-msgstr ""
+msgstr "正在加载软件包"
 
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
@@ -5123,7 +5123,7 @@ msgstr "正在加载仓库"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Loading signing services..."
-msgstr ""
+msgstr "正在加载签名服务..."
 
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Loading..."
@@ -5164,7 +5164,7 @@ msgstr "退出"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Looking for dependencies of the selected packages."
-msgstr ""
+msgstr "正在查找所选软件包的依赖项。"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Looking for distributions that serve an older publication."
@@ -5484,11 +5484,11 @@ msgstr "从未同步"
 
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Newest"
-msgstr ""
+msgstr "最新"
 
 #: src/descriptors/deb/package-groups.ts
 msgid "Newest version"
-msgstr ""
+msgstr "最新版本"
 
 #: src/components/wizard-modal.tsx
 msgid "Next"
@@ -5570,7 +5570,7 @@ msgstr "没有可显示的内容"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "No default service"
-msgstr ""
+msgstr "无默认服务"
 
 #: src/components/collection-dependencies-list.tsx
 #: src/containers/collection-detail/collection-dependencies.tsx
@@ -5601,7 +5601,7 @@ msgstr "还没有发布"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "No download path can be worked out for this package"
-msgstr ""
+msgstr "无法确定此软件包的下载路径"
 
 #: src/framework/detail/version-content.tsx
 msgid "No earlier version"
@@ -5816,7 +5816,7 @@ msgstr "还没有任务"
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
-msgstr ""
+msgstr "无"
 
 #: src/components/list-page.test.tsx
 msgid "No things yet"
@@ -5939,7 +5939,7 @@ msgstr "未加载"
 #: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Not loaded: more than {bound} release components in this version"
-msgstr ""
+msgstr "未加载：此版本中的发行版组件超过 {bound} 个"
 
 #: src/framework/bulk/bulk-dialog.tsx
 msgid "Not permitted"
@@ -5947,7 +5947,7 @@ msgstr "不允许"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Not recorded"
-msgstr ""
+msgstr "未记录"
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -5998,7 +5998,7 @@ msgstr "未使用"
 
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Note"
-msgstr ""
+msgstr "备注"
 
 #: src/containers/token/token-insights.tsx
 #~ msgid "Note: this URL contains all collections in Hub. To connect to your"
@@ -6042,7 +6042,7 @@ msgstr "没有与 \"{text}\" 匹配的内容。请检查拼写，或尝试输入
 
 #: src/framework/content/copy-result.tsx
 msgid "Nothing new was added: the target already holds these packages."
-msgstr ""
+msgstr "没有添加任何新内容：目标已包含这些软件包。"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Nothing was added to the repository"
@@ -6063,7 +6063,7 @@ msgstr "没有移除任何内容。"
 
 #: src/framework/content/copy-result.tsx
 msgid "Nothing was replaced."
-msgstr ""
+msgstr "没有替换任何内容。"
 
 #: src/shell/notifications.tsx
 msgid "Notifications"
@@ -6159,7 +6159,7 @@ msgstr "仅在远程服务器报告有更改时才执行同步。要强制执行
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Only the first {offered} signing services are offered."
-msgstr ""
+msgstr "仅提供前 {offered} 个签名服务。"
 
 #. placeholder {0}: rows.length
 #: src/framework/distributions/serves-field.tsx
@@ -6176,7 +6176,7 @@ msgstr "打开导航"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Open the package from a repository to get a download link"
-msgstr ""
+msgstr "请从仓库中打开该软件包以获取下载链接"
 
 #: src/menu.tsx
 msgid "Operations"
@@ -6555,7 +6555,7 @@ msgstr "已存在"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Press Publish now to try again, or skip and publish from the repository."
-msgstr ""
+msgstr "按“立即发布”重试，或跳过并从仓库发布。"
 
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
@@ -6697,7 +6697,7 @@ msgstr "版本 {version} 的发布"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publication type"
-msgstr ""
+msgstr "发布类型"
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"
@@ -6737,7 +6737,7 @@ msgstr "发布扁平布局，所有软件包都位于同一个发行组件中。
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish a Release file for each component and architecture"
-msgstr ""
+msgstr "为每个组件和架构发布一个 Release 文件"
 
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
@@ -6768,7 +6768,7 @@ msgstr "自动发布新版本"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Publish now"
-msgstr ""
+msgstr "立即发布"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
@@ -6792,7 +6792,7 @@ msgstr "发布正在运行"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
-msgstr ""
+msgstr "发布旧版 apt 客户端读取的按组件和按架构划分的 Release 文件。当前的客户端不需要它们。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -6832,7 +6832,7 @@ msgstr "使用 npm 发布"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Published path"
-msgstr ""
+msgstr "已发布路径"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "Publishing is not available."
@@ -7264,7 +7264,7 @@ msgstr "{name} 的相对路径"
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-panel.tsx
 msgid "Release / component"
-msgstr ""
+msgstr "发行版 / 组件"
 
 #: src/components/headers/collection-header.tsx
 #~ msgid "released {0}"
@@ -7551,7 +7551,7 @@ msgstr "请将 <user> 和 <token> 替换为可以读取此分发的账户。"
 
 #: src/framework/content/copy-result.tsx
 msgid "Replaced"
-msgstr ""
+msgstr "已替换"
 
 #: src/components/collection-header.tsx
 #~ msgid "Repo"
@@ -7674,7 +7674,7 @@ msgstr "仓库无法被显示。"
 
 #: src/framework/sync/sync-dialog.tsx
 msgid "Repository default (name not readable)"
-msgstr ""
+msgstr "仓库默认值（名称不可读）"
 
 #: src/descriptors/rpm/snippets.ts
 msgid "Repository file"
@@ -7701,7 +7701,7 @@ msgstr "仓库名称"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "Repository to copy to"
-msgstr ""
+msgstr "要复制到的仓库"
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Repository to take content from"
@@ -8419,7 +8419,7 @@ msgstr "提供版本 {served}，最新版本为 {latest}"
 #: src/framework/form/signing-service-field.tsx
 #: src/framework/signing/signing-service-name.tsx
 msgid "Set (name not readable)"
-msgstr ""
+msgstr "已设置（名称不可读）"
 
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
@@ -8449,7 +8449,7 @@ msgstr "sha256"
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-panel.tsx
 msgid "SHA256"
-msgstr ""
+msgstr "SHA256"
 
 #: src/descriptors/file/descriptor.tsx
 msgid "SHA256SUMS files"
@@ -8507,7 +8507,7 @@ msgstr "显示内容"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Show files"
-msgstr ""
+msgstr "显示文件"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-code-block.tsx
@@ -8556,7 +8556,7 @@ msgstr "显示密码"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Showing the first {shown} of {total} files. Filter the list or use the file list to see the others."
-msgstr ""
+msgstr "显示 {total} 个文件中的前 {shown} 个。请筛选列表或使用文件列表查看其余文件。"
 
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
@@ -8564,11 +8564,11 @@ msgstr ""
 
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Shown for the content a version holds"
-msgstr ""
+msgstr "显示版本所包含的内容"
 
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Shown in a repository's Content tab"
-msgstr ""
+msgstr "显示在仓库的“内容”选项卡中"
 
 #: src/components/sign-single-certificate-modal.tsx
 #: src/containers/execution-environment-detail/base.tsx
@@ -8689,7 +8689,7 @@ msgstr "签名密钥"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Signing service"
-msgstr ""
+msgstr "签名服务"
 
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
@@ -8698,7 +8698,7 @@ msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Signing service per release"
-msgstr ""
+msgstr "每个发行版的签名服务"
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Signing service selector:"
@@ -8710,11 +8710,11 @@ msgstr "签名服务"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Signing services cannot be listed with this account"
-msgstr ""
+msgstr "此账户无法列出签名服务"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Signing services could not be loaded: {reason}"
-msgstr ""
+msgstr "无法加载签名服务：{reason}"
 
 #. placeholder {0}: namespace.name
 #: src/containers/namespace-detail/namespace-detail.tsx
@@ -8765,7 +8765,7 @@ msgstr "大小"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Skip"
-msgstr ""
+msgstr "跳过"
 
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
@@ -9445,15 +9445,15 @@ msgstr "配置无法复制到剪贴板。"
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy failed"
-msgstr ""
+msgstr "复制失败"
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy may still be running or may have finished. Its task is listed under Tasks."
-msgstr ""
+msgstr "复制可能仍在运行，也可能已经完成。其任务列在“任务”下。"
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy went through the repository's own change."
-msgstr ""
+msgstr "复制是通过仓库自身的变更完成的。"
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-repository-dialog.tsx
@@ -9470,7 +9470,7 @@ msgstr "删除因意外错误而停止。该远程可能已被删除：重试前
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "The dependency hint is not available"
-msgstr ""
+msgstr "依赖项提示不可用"
 
 #: src/framework/distributions/distribution-form.tsx
 msgid "The distribution \"{trimmedName}\" is still being created and is not served yet."
@@ -9482,23 +9482,23 @@ msgstr "分发 {name} 通过其发布提供此仓库，因此在创建发布之�
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution publishes this package in no release component"
-msgstr ""
+msgstr "分发未在任何发行版组件中发布此软件包"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves a verbatim publication"
-msgstr ""
+msgstr "分发提供的是逐字发布"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves a version without this package"
-msgstr ""
+msgstr "分发提供的版本不包含此软件包"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves by timestamp, which has no download link here"
-msgstr ""
+msgstr "分发按时间戳提供，此处没有下载链接"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves no publication"
-msgstr ""
+msgstr "分发未提供任何发布"
 
 #: src/framework/distributions/protection-choice.tsx
 msgid "The distribution will have no content guard: anyone who can reach this server can download its content without signing in."
@@ -9536,7 +9536,7 @@ msgstr "无法读取此仓库的分发，因此无法在此处移动任何分发
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distributions of this repository could not be read."
-msgstr ""
+msgstr "无法读取此仓库的分发。"
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -9607,7 +9607,7 @@ msgstr "无法读取上次同步。"
 
 #: src/framework/content/copy-result.tsx
 msgid "The list could not be read."
-msgstr ""
+msgstr "无法读取该列表。"
 
 #: src/components/external-sign-in-incomplete.tsx
 msgid "The login page returned without a signed-in session."
@@ -9619,7 +9619,7 @@ msgstr "列出每个已发布文件及其校验和与大小的文件的名称。
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "The names in Depends and Pre-Depends of the selected packages. Dependencies are not selected for you: tick the ones to copy too."
-msgstr ""
+msgstr "所选软件包的 Depends 和 Pre-Depends 中的名称。依赖项不会替您选中：请勾选也要复制的项目。"
 
 #: src/framework/content/delete-version-dialog.tsx
 msgid "The only version of the repository."
@@ -9652,7 +9652,7 @@ msgstr "由于无法读取任务状态，还原仓库 \"{repositoryName}\" 的�
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The package could not be displayed."
-msgstr ""
+msgstr "无法显示该软件包。"
 
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
@@ -9703,11 +9703,11 @@ msgstr "发布已被接受，正在运行。您选择的分发会在新的发布
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The release components of this version could not be read."
-msgstr ""
+msgstr "无法读取此版本的发行版组件。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The release, also called suite, the package is published in."
-msgstr ""
+msgstr "软件包所发布到的发行版，也称为套件。"
 
 #: src/actions/ansible-remote-delete.tsx
 msgid "The removal of remote {name} is still running."
@@ -9740,7 +9740,7 @@ msgstr "无法读取仓库内容"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "The repository could not be read"
-msgstr ""
+msgstr "无法读取该仓库"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "The repository could not be read, so it cannot be published from here."
@@ -9832,7 +9832,7 @@ msgstr "无法读取您在单个对象上拥有的角色。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The section of the release the package belongs to."
-msgstr ""
+msgstr "软件包所属发行版的分区。"
 
 #: src/framework/bulk/remote-bulk.tsx
 msgid "The selected remotes are deleted. The repositories that use them are kept and are left without a remote."
@@ -9893,11 +9893,11 @@ msgstr "服务器使用 {guard} 保护了该分发。"
 #. placeholder {0}: listOf(fieldDefs.map(({ label }) => i18n._(label)))
 #: src/framework/content/upload-dialog.tsx
 msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
-msgstr ""
+msgstr "仅当文件在创建仓库时添加到仓库中，服务器才会记录 {0}，因此每个文件都会随仓库一起发送。"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The server reports no address to download from for this distribution"
-msgstr ""
+msgstr "服务器未报告此分发的下载地址"
 
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."
@@ -9909,11 +9909,11 @@ msgstr "等待结束时，服务器仍在处理此文件。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
-msgstr ""
+msgstr "为发布的 Release 文件签名的服务，除非发布对话框选择了其他服务。仅接受为 apt Release 文件注册的服务。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The service that signs the Release files of this publication."
-msgstr ""
+msgstr "为此发布的 Release 文件签名的服务。"
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"
@@ -9952,23 +9952,23 @@ msgstr "会话在发送此项的过程中已结束。"
 
 #: src/framework/publish/publish-now.tsx
 msgid "The settings of the last publication could not be read"
-msgstr ""
+msgstr "无法读取上一次发布的设置"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
-msgstr ""
+msgstr "除非您选择其他服务，否则由仓库的签名服务为此发布签名。"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing services of individual releases sign this publication unless you pick another service."
-msgstr ""
+msgstr "除非您选择其他服务，否则由各个发行版的签名服务为此发布签名。"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The size could not be read."
-msgstr ""
+msgstr "无法读取大小。"
 
 #: src/framework/content/copy-result.tsx
 msgid "The state of the copy is not known"
-msgstr ""
+msgstr "复制状态未知"
 
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
@@ -10032,7 +10032,7 @@ msgstr "无法读取该版本：{0}"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The version the distribution serves has more release components than are read"
-msgstr ""
+msgstr "分发所提供的版本的发行版组件数量超过已读取的数量"
 
 #: src/shell/theme-menu.tsx
 msgid "Theme"
@@ -10091,7 +10091,7 @@ msgstr "没有与此仓库关联的远程。"
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
-msgstr ""
+msgstr "没有。"
 
 #: src/components/import-list.tsx
 #~ msgid "There have not been any imports on this namespace."
@@ -10177,7 +10177,7 @@ msgstr "无法显示条目。"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "This account may not add content outside a repository, so each file was added in a version of its own."
-msgstr ""
+msgstr "此账户不能在仓库之外添加内容，因此每个文件都添加到了各自的版本中。"
 
 #: src/components/signing/sign-all-certificates-modal.tsx
 #~ msgid "This action will affect <0>{numberOfAffected}</0> version(s)."
@@ -10249,7 +10249,7 @@ msgstr "这是最新发布的版本，由绑定到该仓库的分发提供：{na
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "This package no longer exists"
-msgstr ""
+msgstr "此软件包已不存在"
 
 #: src/app-routes.tsx
 #~ msgid "This page is under construction and some features may be broken. You can contribute at"
@@ -10265,15 +10265,15 @@ msgstr "本项目尝试对 Ansible Galaxy UI 代码库进行升级再造。第�
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
-msgstr ""
+msgstr "此发布将不会签名。除非客户端将该源标记为受信任，否则 apt 会拒绝未签名的仓库，而标记为受信任会关闭对软件包来自此仓库的检查。"
 
 #: src/framework/publish/publish-now.tsx
 msgid "This repository has a new version that no distribution serves until it is published."
-msgstr ""
+msgstr "此仓库有一个新版本，在发布之前没有任何分发提供它。"
 
 #: src/framework/publish/publish-now.tsx
 msgid "This repository has no earlier publication, so the default settings are offered."
-msgstr ""
+msgstr "此仓库没有更早的发布，因此提供默认设置。"
 
 #: src/framework/distributions/serves-field.tsx
 msgid "This repository has no publication"
@@ -10380,7 +10380,7 @@ msgstr "用于向服务器 URL 进行身份验证的令牌。"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Too many packages to group here ({listed}); filter the list or use the file list"
-msgstr ""
+msgstr "软件包太多，无法在此分组（{listed}）；请筛选列表或使用文件列表"
 
 #: src/framework/serving/served-label.tsx
 msgid "Too many publications to check here."
@@ -10648,11 +10648,11 @@ msgstr "正在上传"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Upstream path"
-msgstr ""
+msgstr "上游路径"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Upstream release fields"
-msgstr ""
+msgstr "上游 Release 字段"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
@@ -10966,7 +10966,7 @@ msgstr "用户创建后将会出现"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Uses the settings of the last publication"
-msgstr ""
+msgstr "使用上一次发布的设置"
 
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
@@ -11172,7 +11172,7 @@ msgstr "正在等待 worker 接手任务。"
 
 #: src/framework/content/copy-result.tsx
 msgid "Waiting for the copy to finish."
-msgstr ""
+msgstr "正在等待复制完成。"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Waiting for the other files"
@@ -11216,11 +11216,11 @@ msgstr "它所提供的内容会保留。客户端将失去用于访问它的地
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "What the distribution serves cannot be checked with your permissions"
-msgstr ""
+msgstr "使用您的权限无法检查分发所提供的内容"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "What this distribution serves could not be read."
-msgstr ""
+msgstr "无法读取此分发所提供的内容。"
 
 #: src/session/reauth-dialog.tsx
 msgid "What you have entered on this page is kept."
@@ -11237,7 +11237,7 @@ msgstr "软件包被拒绝时"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
-msgstr ""
+msgstr "软件包文件在 pool/ 下的存放位置：以软件包名命名的目录、以其校验和开头部分命名的目录，或两者都有。"
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."

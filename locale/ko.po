@@ -93,7 +93,7 @@ msgstr "{0} (콘텐츠 가드로 보호됨)"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "{absent, plural, one {# name is not in this version.} other {# names are not in this version.}}"
-msgstr ""
+msgstr "{absent, plural, one {이름 #개가 이 버전에 없습니다.} other {이름 #개가 이 버전에 없습니다.}}"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{added} of {total} files added"
@@ -133,7 +133,7 @@ msgstr "{count, plural, one {실행 중인 작업 #개} other {실행 중인 작
 
 #: src/framework/content/copy-dialog.tsx
 msgid "{count, plural, one {Copy # selected item from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.} other {Copy # selected items from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.}}"
-msgstr ""
+msgstr "{count, plural, one {\"{sourceName}\"에서 선택한 항목 #개를 다른 리포지토리로 복사합니다. 대상에는 현재 가진 콘텐츠와 복사하는 콘텐츠를 담은 새로운 최신 버전이 만들어집니다.} other {\"{sourceName}\"에서 선택한 항목 #개를 다른 리포지토리로 복사합니다. 대상에는 현재 가진 콘텐츠와 복사하는 콘텐츠를 담은 새로운 최신 버전이 만들어집니다.}}"
 
 #: src/components/numeric-label.tsx
 #~ msgid "{count, plural, one {Dependency} other {Dependencies}}"
@@ -229,7 +229,7 @@ msgstr "{label}: 완료되었습니다."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{label} is required."
-msgstr ""
+msgstr "{label}은(는) 필수입니다."
 
 #: src/framework/watched-tasks.tsx
 msgid "{label} was canceled."
@@ -309,7 +309,7 @@ msgstr "{retained, plural, one {이 리포지토리는 최신 버전만 유지�
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "{skipped, plural, one {# name was not checked: the hint looks for at most {MAX_NAMES} names.} other {# names were not checked: the hint looks for at most {MAX_NAMES} names.}}"
-msgstr ""
+msgstr "{skipped, plural, one {이름 #개는 확인되지 않았습니다. 힌트는 최대 {MAX_NAMES}개의 이름을 찾습니다.} other {이름 #개는 확인되지 않았습니다. 힌트는 최대 {MAX_NAMES}개의 이름을 찾습니다.}}"
 
 #: src/components/role-header.tsx
 #~ msgid "{subTitle}"
@@ -335,7 +335,7 @@ msgstr "{total, plural, one {파일 #개 추가됨} other {파일 #개 추가됨
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "{total, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{total, plural, one {항목 #개 추가} other {항목 #개 추가}}"
 
 #: src/framework/detail/version-content.tsx
 msgid "{type} added"
@@ -538,7 +538,7 @@ msgstr "레이블 값에는 괄호를 사용할 수 없습니다."
 
 #: src/framework/detail/content-tab.test.tsx
 msgid "A note."
-msgstr ""
+msgstr "메모입니다."
 
 #: src/framework/form/remote-fields.ts
 msgid "A PEM encoded CA certificate used to check the certificate of the server."
@@ -578,7 +578,7 @@ msgstr "볼 수 없는 리포지토리"
 #: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "A structured publication does not publish this package."
-msgstr ""
+msgstr "구조화된 퍼블리케이션은 이 패키지를 게시하지 않습니다."
 
 #: src/framework/bulk/sync-bulk-dialog.tsx
 msgid "A sync is started for every selected repository that has a remote, with the options below. Each sync runs as a task of its own."
@@ -612,7 +612,7 @@ msgstr "값에는 괄호를 사용할 수 없습니다."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "A verbatim publication republishes the upstream release files exactly as the repository holds them from a sync. Nothing is signed here and no publishing mode applies."
-msgstr ""
+msgstr "원문 퍼블리케이션은 리포지토리가 동기화로 보유한 업스트림 Release 파일을 그대로 다시 게시합니다. 여기서는 아무것도 서명되지 않으며 게시 모드도 적용되지 않습니다."
 
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
@@ -782,7 +782,7 @@ msgstr "콘텐츠 추가 또는 제거"
 #: src/framework/content/copy-dialog.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 msgid "Add packages from another repository"
-msgstr ""
+msgstr "다른 리포지토리에서 패키지 추가"
 
 #: src/actions/ansible-remote-create.tsx
 #: src/framework/list/remote-list.tsx
@@ -969,7 +969,7 @@ msgstr "이미 현재 버전"
 #. placeholder {0}: Array.from(added.values()).join(', ')
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Also copied: {0}"
-msgstr ""
+msgstr "함께 복사됨: {0}"
 
 #: src/components/render-plugin-doc.tsx
 #~ msgid "Alternative:"
@@ -1147,7 +1147,7 @@ msgstr "APT 자격 증명"
 
 #: src/descriptors/deb/snippets.ts
 msgid "APT source line"
-msgstr ""
+msgstr "APT 소스 줄"
 
 #: src/descriptors/deb/snippets.ts
 msgid "APT sources"
@@ -1392,15 +1392,15 @@ msgstr "일괄 작업"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By digest"
-msgstr ""
+msgstr "다이제스트로"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By name"
-msgstr ""
+msgstr "이름으로"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "By name and by digest"
-msgstr ""
+msgstr "이름과 다이제스트로"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/tab-details.tsx
@@ -2041,7 +2041,7 @@ msgstr "완료됨: {when}"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Component"
-msgstr ""
+msgstr "구성 요소"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Components"
@@ -2262,26 +2262,26 @@ msgstr "CLI 구성 복사"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copy it too"
-msgstr ""
+msgstr "함께 복사"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copy it too: {label}"
-msgstr ""
+msgstr "함께 복사: {label}"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
 #: src/framework/content/copy-dialog.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 msgid "Copy of packages to {name}"
-msgstr ""
+msgstr "{name}(으)로 패키지 복사"
 
 #: src/descriptors/deb/sha256-cell.tsx
 msgid "Copy the SHA256 checksum"
-msgstr ""
+msgstr "SHA256 체크섬 복사"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "Copy to another repository"
-msgstr ""
+msgstr "다른 리포지토리로 복사"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-copy-button.tsx
@@ -2290,7 +2290,7 @@ msgstr "클립보드에 복사"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Copy to..."
-msgstr ""
+msgstr "복사 대상..."
 
 #: src/components/collection-dropdown.tsx
 #~ msgid "Copy version {version} to repositories"
@@ -2303,7 +2303,7 @@ msgstr "복사 가능한 입력"
 #. placeholder {0}: requestErrorText(failure.error)
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Copying does not depend on it. Select the packages the copy needs yourself. {0}"
-msgstr ""
+msgstr "복사는 이에 의존하지 않습니다. 복사에 필요한 패키지는 직접 선택하세요. {0}"
 
 #: src/components/import-console.tsx
 #~ msgid "could not be determined yet"
@@ -2909,7 +2909,7 @@ msgstr "리포지토리 \"{repositoryName}\"의 버전 {number} 삭제를 시작
 #: src/framework/content/add-content-dialog.test.tsx
 #: src/framework/content/copy-dialog.test.tsx
 msgid "Dependencies are not copied: select the packages they need yourself."
-msgstr ""
+msgstr "종속성은 복사되지 않습니다. 필요한 패키지는 직접 선택하세요."
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
@@ -2917,7 +2917,7 @@ msgstr ""
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Dependencies of the selected packages (advice only)"
-msgstr ""
+msgstr "선택한 패키지의 종속성 (참고용)"
 
 #: src/components/collection-header.tsx
 #~ msgid "Dependent collections"
@@ -3283,7 +3283,7 @@ msgstr "각 파일은 자체 리포지토리 버전을 만듭니다"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Each file is added in a version of its own"
-msgstr ""
+msgstr "각 파일은 별도의 버전으로 추가됩니다"
 
 #: src/framework/form/labels-field.tsx
 msgid "Each label key can be used once."
@@ -3724,7 +3724,7 @@ msgstr "사이드바 펼치기"
 
 #: src/framework/detail/content-tab.test.tsx
 msgid "Extra"
-msgstr ""
+msgstr "추가"
 
 #: src/components/repository-form.tsx
 #: src/descriptors/python/descriptor.tsx
@@ -3781,11 +3781,11 @@ msgstr "리포지토리 \"{repositoryName}\"에 콘텐츠를 추가하지 못했
 #. placeholder {0}: target.name
 #: src/framework/content/copy-dialog.tsx
 msgid "Failed to copy to repository \"{0}\""
-msgstr ""
+msgstr "리포지토리 \"{0}\"(으)로 복사하지 못했습니다"
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Failed to copy to repository \"{repositoryName}\""
-msgstr ""
+msgstr "리포지토리 \"{repositoryName}\"(으)로 복사하지 못했습니다"
 
 #: src/components/role-import-form.tsx
 #: src/components/role-namespace-modal.tsx
@@ -4070,7 +4070,7 @@ msgstr "파일 콘텐츠 동기화"
 
 #: src/framework/detail/content-tab.tsx
 msgid "File list"
-msgstr ""
+msgstr "파일 목록"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "File upload"
@@ -4090,7 +4090,7 @@ msgstr "파일을 표시할 수 없습니다."
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Files of {name}"
-msgstr ""
+msgstr "{name}의 파일"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Files that have not been sent will not be uploaded. Files that were already added stay in the repository."
@@ -4394,7 +4394,7 @@ msgstr "그룹 이름"
 
 #: src/framework/detail/content-tab.tsx
 msgid "Grouped"
-msgstr ""
+msgstr "그룹화"
 
 #: src/components/access-tab.tsx
 #: src/components/user-form.tsx
@@ -4976,7 +4976,7 @@ msgstr "패키지당 유지할 최신 버전 수"
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/detail/content-tab.tsx
 msgid "Layout"
-msgstr ""
+msgstr "레이아웃"
 
 #: src/components/publish-to-controller-modal.tsx
 #~ msgid "Learn more"
@@ -5017,7 +5017,7 @@ msgstr "비워 두면 기본값인 연결 10개를 사용합니다."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Legacy release files"
-msgstr ""
+msgstr "이전 방식의 Release 파일"
 
 #: src/containers/not-found/dispatch.tsx
 #~ msgid "Legacy roles"
@@ -5107,11 +5107,11 @@ msgstr "배포를 불러오는 중"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Loading files"
-msgstr ""
+msgstr "파일 로드 중"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Loading package"
-msgstr ""
+msgstr "패키지 로드 중"
 
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
@@ -5123,7 +5123,7 @@ msgstr "리포지토리를 불러오는 중"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Loading signing services..."
-msgstr ""
+msgstr "서명 서비스 로드 중..."
 
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Loading..."
@@ -5164,7 +5164,7 @@ msgstr "로그 아웃"
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "Looking for dependencies of the selected packages."
-msgstr ""
+msgstr "선택한 패키지의 종속성을 찾는 중입니다."
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Looking for distributions that serve an older publication."
@@ -5484,11 +5484,11 @@ msgstr "동기화된 적 없음"
 
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Newest"
-msgstr ""
+msgstr "최신"
 
 #: src/descriptors/deb/package-groups.ts
 msgid "Newest version"
-msgstr ""
+msgstr "최신 버전"
 
 #: src/components/wizard-modal.tsx
 msgid "Next"
@@ -5570,7 +5570,7 @@ msgstr "표시할 콘텐츠가 없습니다"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "No default service"
-msgstr ""
+msgstr "기본 서비스 없음"
 
 #: src/components/collection-dependencies-list.tsx
 #: src/containers/collection-detail/collection-dependencies.tsx
@@ -5601,7 +5601,7 @@ msgstr "아직 배포되지 않음"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "No download path can be worked out for this package"
-msgstr ""
+msgstr "이 패키지의 다운로드 경로를 알 수 없습니다"
 
 #: src/framework/detail/version-content.tsx
 msgid "No earlier version"
@@ -5816,7 +5816,7 @@ msgstr "아직 작업이 없습니다"
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
-msgstr ""
+msgstr "없음"
 
 #: src/components/list-page.test.tsx
 msgid "No things yet"
@@ -5939,7 +5939,7 @@ msgstr "불러오지 않음"
 #: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Not loaded: more than {bound} release components in this version"
-msgstr ""
+msgstr "로드되지 않음: 이 버전에 릴리스 구성 요소가 {bound}개를 넘습니다"
 
 #: src/framework/bulk/bulk-dialog.tsx
 msgid "Not permitted"
@@ -5947,7 +5947,7 @@ msgstr "허용되지 않음"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Not recorded"
-msgstr ""
+msgstr "기록되지 않음"
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -5998,7 +5998,7 @@ msgstr "사용되지 않음"
 
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Note"
-msgstr ""
+msgstr "메모"
 
 #: src/containers/token/token-insights.tsx
 #~ msgid "Note: this URL contains all collections in Hub. To connect to your"
@@ -6042,7 +6042,7 @@ msgstr "\"{text}\"와 일치하는 항목이 없습니다. 철자를 확인하�
 
 #: src/framework/content/copy-result.tsx
 msgid "Nothing new was added: the target already holds these packages."
-msgstr ""
+msgstr "새로 추가된 항목이 없습니다. 대상에 이미 이 패키지들이 있습니다."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Nothing was added to the repository"
@@ -6063,7 +6063,7 @@ msgstr "제거된 내용이 없습니다."
 
 #: src/framework/content/copy-result.tsx
 msgid "Nothing was replaced."
-msgstr ""
+msgstr "교체된 항목이 없습니다."
 
 #: src/shell/notifications.tsx
 msgid "Notifications"
@@ -6159,7 +6159,7 @@ msgstr "원격 서버에서 변경 사항이 보고된 경우에만 동기화를
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Only the first {offered} signing services are offered."
-msgstr ""
+msgstr "처음 {offered}개의 서명 서비스만 표시됩니다."
 
 #. placeholder {0}: rows.length
 #: src/framework/distributions/serves-field.tsx
@@ -6176,7 +6176,7 @@ msgstr "탐색 열기"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Open the package from a repository to get a download link"
-msgstr ""
+msgstr "다운로드 링크를 얻으려면 리포지토리에서 패키지를 여세요"
 
 #: src/menu.tsx
 msgid "Operations"
@@ -6555,7 +6555,7 @@ msgstr "있음"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Press Publish now to try again, or skip and publish from the repository."
-msgstr ""
+msgstr "다시 시도하려면 지금 게시를 누르고, 건너뛰려면 리포지토리에서 게시하세요."
 
 #: src/components/access-tab.tsx
 #: src/containers/group-management/group-detail-role-management/group-detail-role-management.tsx
@@ -6697,7 +6697,7 @@ msgstr "버전 {version}의 퍼블리케이션"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publication type"
-msgstr ""
+msgstr "퍼블리케이션 유형"
 
 #: src/framework/detail/publications-tab.tsx
 msgid "Publications"
@@ -6737,7 +6737,7 @@ msgstr "모든 패키지가 하나의 릴리스 구성 요소에 있는 평면 �
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish a Release file for each component and architecture"
-msgstr ""
+msgstr "구성 요소와 아키텍처마다 Release 파일 게시"
 
 #: src/framework/sync/progress-panel.tsx
 msgid "Publish canceled"
@@ -6768,7 +6768,7 @@ msgstr "새 버전 자동 게시"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Publish now"
-msgstr ""
+msgstr "지금 게시"
 
 #: src/framework/publish/publish-dialog.tsx
 msgid "Publish of {name}"
@@ -6792,7 +6792,7 @@ msgstr "게시 실행 중"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the per-component and per-architecture Release files that old apt clients read. Current clients do not need them."
-msgstr ""
+msgstr "오래된 apt 클라이언트가 읽는 구성 요소별, 아키텍처별 Release 파일을 게시합니다. 최신 클라이언트에는 필요하지 않습니다."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Publish the release components and architectures of the repository"
@@ -6832,7 +6832,7 @@ msgstr "npm으로 게시"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Published path"
-msgstr ""
+msgstr "게시된 경로"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "Publishing is not available."
@@ -7264,7 +7264,7 @@ msgstr "{name}의 상대 경로"
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-panel.tsx
 msgid "Release / component"
-msgstr ""
+msgstr "릴리스 / 구성 요소"
 
 #: src/components/headers/collection-header.tsx
 #~ msgid "released {0}"
@@ -7551,7 +7551,7 @@ msgstr "<user>와 <token>을 이 배포를 읽을 수 있는 계정으로 바꾸
 
 #: src/framework/content/copy-result.tsx
 msgid "Replaced"
-msgstr ""
+msgstr "교체됨"
 
 #: src/components/collection-header.tsx
 #~ msgid "Repo"
@@ -7674,7 +7674,7 @@ msgstr "리포지토리를 표시할 수 없습니다."
 
 #: src/framework/sync/sync-dialog.tsx
 msgid "Repository default (name not readable)"
-msgstr ""
+msgstr "리포지토리 기본값 (이름을 읽을 수 없음)"
 
 #: src/descriptors/rpm/snippets.ts
 msgid "Repository file"
@@ -7701,7 +7701,7 @@ msgstr "리포지터리 이름"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "Repository to copy to"
-msgstr ""
+msgstr "복사할 대상 리포지토리"
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Repository to take content from"
@@ -8419,7 +8419,7 @@ msgstr "버전 {served}을(를) 제공 중, 최신은 {latest}"
 #: src/framework/form/signing-service-field.tsx
 #: src/framework/signing/signing-service-name.tsx
 msgid "Set (name not readable)"
-msgstr ""
+msgstr "설정됨 (이름을 읽을 수 없음)"
 
 #: src/components/repository-form.tsx
 #: src/framework/form/repository-fields.ts
@@ -8449,7 +8449,7 @@ msgstr "sha256"
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-panel.tsx
 msgid "SHA256"
-msgstr ""
+msgstr "SHA256"
 
 #: src/descriptors/file/descriptor.tsx
 msgid "SHA256SUMS files"
@@ -8507,7 +8507,7 @@ msgstr "콘텐츠 표시"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Show files"
-msgstr ""
+msgstr "파일 표시"
 
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-code-block.tsx
@@ -8556,7 +8556,7 @@ msgstr "비밀번호 표시"
 
 #: src/framework/detail/grouped-content.tsx
 msgid "Showing the first {shown} of {total} files. Filter the list or use the file list to see the others."
-msgstr ""
+msgstr "전체 {total}개 중 처음 {shown}개의 파일을 표시합니다. 나머지를 보려면 목록을 필터링하거나 파일 목록을 사용하세요."
 
 #: src/components/collection-content-list.tsx
 #~ msgid "Showing:"
@@ -8564,11 +8564,11 @@ msgstr ""
 
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Shown for the content a version holds"
-msgstr ""
+msgstr "버전이 담고 있는 콘텐츠에 표시됩니다"
 
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Shown in a repository's Content tab"
-msgstr ""
+msgstr "리포지토리의 콘텐츠 탭에 표시됩니다"
 
 #: src/components/sign-single-certificate-modal.tsx
 #: src/containers/execution-environment-detail/base.tsx
@@ -8689,7 +8689,7 @@ msgstr "서명 키"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Signing service"
-msgstr ""
+msgstr "서명 서비스"
 
 #: src/components/approve-modal.tsx
 #: src/components/copy-collection-to-repository-modal.tsx
@@ -8698,7 +8698,7 @@ msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Signing service per release"
-msgstr ""
+msgstr "릴리스별 서명 서비스"
 
 #: src/components/sign-all-certificates-modal.tsx
 #~ msgid "Signing service selector:"
@@ -8710,11 +8710,11 @@ msgstr "서명 서비스"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Signing services cannot be listed with this account"
-msgstr ""
+msgstr "이 계정으로는 서명 서비스를 나열할 수 없습니다"
 
 #: src/framework/form/signing-service-field.tsx
 msgid "Signing services could not be loaded: {reason}"
-msgstr ""
+msgstr "서명 서비스를 로드하지 못했습니다: {reason}"
 
 #. placeholder {0}: namespace.name
 #: src/containers/namespace-detail/namespace-detail.tsx
@@ -8765,7 +8765,7 @@ msgstr "크기"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Skip"
-msgstr ""
+msgstr "건너뛰기"
 
 #: src/descriptors/python/descriptor.tsx
 msgid "Skip them"
@@ -9445,15 +9445,15 @@ msgstr "구성을 클립보드에 복사할 수 없습니다."
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy failed"
-msgstr ""
+msgstr "복사하지 못했습니다"
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy may still be running or may have finished. Its task is listed under Tasks."
-msgstr ""
+msgstr "복사가 아직 실행 중이거나 이미 끝났을 수 있습니다. 해당 작업은 작업 목록에서 확인할 수 있습니다."
 
 #: src/framework/content/copy-result.tsx
 msgid "The copy went through the repository's own change."
-msgstr ""
+msgstr "복사는 리포지토리 자체의 변경을 통해 이루어졌습니다."
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-repository-dialog.tsx
@@ -9470,7 +9470,7 @@ msgstr "삭제가 예기치 않은 오류로 중단되었습니다. 원격이 �
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "The dependency hint is not available"
-msgstr ""
+msgstr "종속성 힌트를 사용할 수 없습니다"
 
 #: src/framework/distributions/distribution-form.tsx
 msgid "The distribution \"{trimmedName}\" is still being created and is not served yet."
@@ -9482,23 +9482,23 @@ msgstr "배포 {name}은(는) 퍼블리케이션을 통해 이 리포지토리�
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution publishes this package in no release component"
-msgstr ""
+msgstr "배포가 이 패키지를 어떤 릴리스 구성 요소에도 게시하지 않습니다"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves a verbatim publication"
-msgstr ""
+msgstr "배포가 원문 퍼블리케이션을 제공합니다"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves a version without this package"
-msgstr ""
+msgstr "배포가 이 패키지가 없는 버전을 제공합니다"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves by timestamp, which has no download link here"
-msgstr ""
+msgstr "배포가 타임스탬프로 제공하므로 여기에는 다운로드 링크가 없습니다"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distribution serves no publication"
-msgstr ""
+msgstr "배포가 제공하는 퍼블리케이션이 없습니다"
 
 #: src/framework/distributions/protection-choice.tsx
 msgid "The distribution will have no content guard: anyone who can reach this server can download its content without signing in."
@@ -9536,7 +9536,7 @@ msgstr "이 리포지토리의 배포를 읽을 수 없었으므로 여기서는
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The distributions of this repository could not be read."
-msgstr ""
+msgstr "이 리포지토리의 배포를 읽을 수 없습니다."
 
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-outcome.tsx
@@ -9607,7 +9607,7 @@ msgstr "마지막 동기화를 읽을 수 없습니다."
 
 #: src/framework/content/copy-result.tsx
 msgid "The list could not be read."
-msgstr ""
+msgstr "목록을 읽을 수 없습니다."
 
 #: src/components/external-sign-in-incomplete.tsx
 msgid "The login page returned without a signed-in session."
@@ -9619,7 +9619,7 @@ msgstr "게시된 모든 파일을 체크섬과 크기와 함께 나열하는 �
 
 #: src/descriptors/deb/dependency-hint.tsx
 msgid "The names in Depends and Pre-Depends of the selected packages. Dependencies are not selected for you: tick the ones to copy too."
-msgstr ""
+msgstr "선택한 패키지의 Depends 및 Pre-Depends에 있는 이름입니다. 종속성은 자동으로 선택되지 않으니, 함께 복사할 항목을 체크하세요."
 
 #: src/framework/content/delete-version-dialog.tsx
 msgid "The only version of the repository."
@@ -9652,7 +9652,7 @@ msgstr "작업 상태를 읽을 수 없어 리포지토리 \"{repositoryName}\"�
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The package could not be displayed."
-msgstr ""
+msgstr "패키지를 표시할 수 없습니다."
 
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
@@ -9703,11 +9703,11 @@ msgstr "게시가 접수되어 실행 중입니다. 선택한 배포는 새 퍼�
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The release components of this version could not be read."
-msgstr ""
+msgstr "이 버전의 릴리스 구성 요소를 읽을 수 없습니다."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The release, also called suite, the package is published in."
-msgstr ""
+msgstr "패키지가 게시되는 릴리스(스위트라고도 함)입니다."
 
 #: src/actions/ansible-remote-delete.tsx
 msgid "The removal of remote {name} is still running."
@@ -9740,7 +9740,7 @@ msgstr "리포지토리 콘텐츠를 읽을 수 없습니다"
 
 #: src/framework/content/copy-dialog.tsx
 msgid "The repository could not be read"
-msgstr ""
+msgstr "리포지토리를 읽을 수 없습니다"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "The repository could not be read, so it cannot be published from here."
@@ -9832,7 +9832,7 @@ msgstr "개별 객체에 대해 보유한 역할을 읽을 수 없습니다."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The section of the release the package belongs to."
-msgstr ""
+msgstr "패키지가 속한 릴리스의 섹션입니다."
 
 #: src/framework/bulk/remote-bulk.tsx
 msgid "The selected remotes are deleted. The repositories that use them are kept and are left without a remote."
@@ -9893,11 +9893,11 @@ msgstr "서버가 배포를 {guard}(으)로 보호했습니다."
 #. placeholder {0}: listOf(fieldDefs.map(({ label }) => i18n._(label)))
 #: src/framework/content/upload-dialog.tsx
 msgid "The server records {0} only when a file is added to the repository as it is created, so every file is sent together with the repository."
-msgstr ""
+msgstr "서버는 리포지토리를 만들 때 파일이 추가된 경우에만 {0}을(를) 기록하므로, 모든 파일이 리포지토리와 함께 전송됩니다."
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The server reports no address to download from for this distribution"
-msgstr ""
+msgstr "서버가 이 배포의 다운로드 주소를 알려 주지 않습니다"
 
 #: src/framework/snippets/distribution-snippets.tsx
 msgid "The server reports no client URL for this distribution, so there is no client configuration to show."
@@ -9909,11 +9909,11 @@ msgstr "대기가 끝났을 때 서버가 아직 이 파일을 처리하는 중�
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The service that signs the Release files of a publication unless the publish dialog picks another. Only a service registered for apt Release files is accepted."
-msgstr ""
+msgstr "게시 대화 상자에서 다른 서비스를 선택하지 않는 한 퍼블리케이션의 Release 파일에 서명하는 서비스입니다. apt Release 파일용으로 등록된 서비스만 허용됩니다."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The service that signs the Release files of this publication."
-msgstr ""
+msgstr "이 퍼블리케이션의 Release 파일에 서명하는 서비스입니다."
 
 #: src/app-routes.tsx
 msgid "The session could not be checked"
@@ -9952,23 +9952,23 @@ msgstr "이 항목을 전송하는 중에 세션이 종료되었습니다."
 
 #: src/framework/publish/publish-now.tsx
 msgid "The settings of the last publication could not be read"
-msgstr ""
+msgstr "마지막 퍼블리케이션의 설정을 읽을 수 없습니다"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing service of the repository signs this publication unless you pick another."
-msgstr ""
+msgstr "다른 서비스를 선택하지 않는 한 리포지토리의 서명 서비스가 이 퍼블리케이션에 서명합니다."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The signing services of individual releases sign this publication unless you pick another service."
-msgstr ""
+msgstr "다른 서비스를 선택하지 않는 한 개별 릴리스의 서명 서비스가 이 퍼블리케이션에 서명합니다."
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The size could not be read."
-msgstr ""
+msgstr "크기를 읽을 수 없습니다."
 
 #: src/framework/content/copy-result.tsx
 msgid "The state of the copy is not known"
-msgstr ""
+msgstr "복사 상태를 알 수 없습니다"
 
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
@@ -10032,7 +10032,7 @@ msgstr "버전을 읽을 수 없었습니다: {0}"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "The version the distribution serves has more release components than are read"
-msgstr ""
+msgstr "배포가 제공하는 버전에 읽은 것보다 많은 릴리스 구성 요소가 있습니다"
 
 #: src/shell/theme-menu.tsx
 msgid "Theme"
@@ -10091,7 +10091,7 @@ msgstr "이 리포지토리와 연결된 원격은 없습니다."
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
-msgstr ""
+msgstr "없습니다."
 
 #: src/components/import-list.tsx
 #~ msgid "There have not been any imports on this namespace."
@@ -10177,7 +10177,7 @@ msgstr "항목을 표시할 수 없습니다."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "This account may not add content outside a repository, so each file was added in a version of its own."
-msgstr ""
+msgstr "이 계정은 리포지토리 밖에 콘텐츠를 추가할 수 없으므로 각 파일이 별도의 버전으로 추가되었습니다."
 
 #: src/components/signing/sign-all-certificates-modal.tsx
 #~ msgid "This action will affect <0>{numberOfAffected}</0> version(s)."
@@ -10249,7 +10249,7 @@ msgstr "이것은 리포지토리에 바인딩된 배포가 제공하는 가장 
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "This package no longer exists"
-msgstr ""
+msgstr "이 패키지는 더 이상 존재하지 않습니다"
 
 #: src/app-routes.tsx
 #~ msgid "This page is under construction and some features may be broken. You can contribute at"
@@ -10265,15 +10265,15 @@ msgstr "이 프로젝트는 Ansible Galaxy UI 코드베이스를 업사이클하
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository."
-msgstr ""
+msgstr "이 퍼블리케이션은 서명되지 않습니다. 클라이언트가 소스를 신뢰하는 것으로 표시하지 않는 한 apt는 서명되지 않은 리포지토리를 거부하며, 신뢰 표시를 하면 패키지가 이 리포지토리에서 온 것인지 확인하는 검사가 꺼집니다."
 
 #: src/framework/publish/publish-now.tsx
 msgid "This repository has a new version that no distribution serves until it is published."
-msgstr ""
+msgstr "이 리포지토리에는 게시되기 전까지 어떤 배포도 제공하지 않는 새 버전이 있습니다."
 
 #: src/framework/publish/publish-now.tsx
 msgid "This repository has no earlier publication, so the default settings are offered."
-msgstr ""
+msgstr "이 리포지토리에는 이전 퍼블리케이션이 없으므로 기본 설정이 제공됩니다."
 
 #: src/framework/distributions/serves-field.tsx
 msgid "This repository has no publication"
@@ -10380,7 +10380,7 @@ msgstr "서버 URL을 인증하는 데 사용되는 토큰입니다."
 
 #: src/framework/detail/content-tab.tsx
 msgid "Too many packages to group here ({listed}); filter the list or use the file list"
-msgstr ""
+msgstr "여기서 그룹화하기에는 패키지가 너무 많습니다({listed}). 목록을 필터링하거나 파일 목록을 사용하세요"
 
 #: src/framework/serving/served-label.tsx
 msgid "Too many publications to check here."
@@ -10648,11 +10648,11 @@ msgstr "업로드 중"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "Upstream path"
-msgstr ""
+msgstr "업스트림 경로"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Upstream release fields"
-msgstr ""
+msgstr "업스트림 Release 필드"
 
 #: src/components/remote-form.tsx
 #: src/containers/ansible-remote/list.tsx
@@ -10966,7 +10966,7 @@ msgstr "사용자가 생성되면 나타납니다"
 
 #: src/framework/publish/publish-now.tsx
 msgid "Uses the settings of the last publication"
-msgstr ""
+msgstr "마지막 퍼블리케이션의 설정을 사용합니다"
 
 #: src/framework/form/remote-fields.ts
 msgid "Validate the TLS certificate of the server"
@@ -11172,7 +11172,7 @@ msgstr "워커가 작업을 가져가기를 기다리는 중입니다."
 
 #: src/framework/content/copy-result.tsx
 msgid "Waiting for the copy to finish."
-msgstr ""
+msgstr "복사가 끝나기를 기다리는 중입니다."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Waiting for the other files"
@@ -11216,11 +11216,11 @@ msgstr "제공하는 내용은 유지됩니다. 클라이언트는 접속하던 
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "What the distribution serves cannot be checked with your permissions"
-msgstr ""
+msgstr "배포가 제공하는 내용은 현재 권한으로 확인할 수 없습니다"
 
 #: src/descriptors/deb/package-panel.tsx
 msgid "What this distribution serves could not be read."
-msgstr ""
+msgstr "이 배포가 제공하는 내용을 읽을 수 없습니다."
 
 #: src/session/reauth-dialog.tsx
 msgid "What you have entered on this page is kept."
@@ -11237,7 +11237,7 @@ msgstr "패키지가 거부될 때"
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "Where the package files go under pool/: in a directory named after the package, in one named after the start of their checksum, or in both."
-msgstr ""
+msgstr "패키지 파일이 pool/ 아래 어디에 놓이는지: 패키지 이름의 디렉터리, 체크섬 앞부분 이름의 디렉터리, 또는 둘 다."
 
 #: src/descriptors/file/descriptor.tsx
 msgid "Whether the publications of this repository include SHA256SUMS files, which list the checksum of every published file so clients can verify a download."
