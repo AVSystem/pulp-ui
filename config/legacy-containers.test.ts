@@ -105,6 +105,17 @@ describe(
       },
     );
 
+    // Deb is served by src/entities/deb only. A request module for it in the
+    // legacy request layer would be a second implementation that can drift from
+    // the entity, and the legacy helpers must not be able to reach it.
+    it('leaves no deb module in the legacy request layer', () => {
+      expect(
+        names('api')
+          .filter((name) => name.startsWith('deb-'))
+          .map((name) => `src/api/${name}`),
+      ).toEqual([]);
+    });
+
     // A plugin that has only distributions on the framework keeps its own
     // repository and remote screens, so the guard does not apply to them.
     it.each(

@@ -59,22 +59,6 @@
   "content-guard.ts": {
     "ContentGuardAPI": ["list"]
   },
-  "deb-distribution.ts": {
-    "DebDistributionAPI": ["create", "delete", "list"]
-  },
-  "deb-publication.ts": {
-    "DebPublicationAPI": ["list"],
-    "DebPublicationType": [],
-    "DebVerbatimPublicationAPI": ["list"]
-  },
-  "deb-remote.ts": {
-    "DebRemoteAPI": ["list"],
-    "DebRemoteType": []
-  },
-  "deb-repository.ts": {
-    "DebRepositoryAPI": ["create", "delete", "list"],
-    "DebRepositoryType": []
-  },
   "file-distribution.ts": {
     "FileDistributionAPI": ["create", "delete", "list"],
     "FileDistributionType": []

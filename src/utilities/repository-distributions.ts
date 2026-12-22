@@ -1,7 +1,3 @@
-import {
-  DebPublicationAPI,
-  DebVerbatimPublicationAPI,
-} from '../api/deb-publication';
 import { FilePublicationAPI } from '../api/file-publication';
 import { PythonPublicationAPI } from '../api/python-publication';
 import { RPMPublicationAPI } from '../api/rpm-publication';
@@ -19,7 +15,7 @@ import { plugin2api } from './plugin-repository-base-path';
 // reports for it and whether the content app answers with content.
 
 export type RepositoryDistributionPlugin =
-  'ansible' | 'deb' | 'file' | 'python' | 'rpm';
+  'ansible' | 'file' | 'python' | 'rpm';
 
 export interface RepositoryDistribution {
   pulp_href: string;
@@ -53,8 +49,7 @@ interface PublicationRecord {
   repository_version?: string | null;
 }
 
-// Publication endpoints per plugin. A deb distribution may serve either kind
-// of publication. Ansible serves the repository directly and has no
+// Publication endpoints per plugin. Ansible serves the repository directly and has no
 // publication endpoint. A Python distribution still carries a deprecated
 // publication binding, so its publications are read only by a complete scan.
 const PUBLICATION_APIS: Record<
@@ -66,7 +61,6 @@ const PUBLICATION_APIS: Record<
   }[]
 > = {
   ansible: [],
-  deb: [DebPublicationAPI, DebVerbatimPublicationAPI],
   file: [FilePublicationAPI],
   python: [PythonPublicationAPI],
   rpm: [RPMPublicationAPI],

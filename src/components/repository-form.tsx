@@ -41,7 +41,7 @@ interface IProps {
   onSave: (options: {
     distribution: { basePath: string } | null;
   }) => void | Promise<void>;
-  plugin: 'ansible' | 'deb' | 'file' | 'python' | 'rpm';
+  plugin: 'ansible' | 'file' | 'python' | 'rpm';
   repository: AnsibleRepositoryType;
   updateRepository: (r) => void;
 }
@@ -253,7 +253,7 @@ export const RepositoryForm = ({
         </>
       )}
 
-      {['file', 'deb', 'rpm'].includes(plugin) && (
+      {['file', 'rpm'].includes(plugin) && (
         <>
           {formGroup(
             'autopublish',
@@ -489,7 +489,7 @@ export const RepositoryForm = ({
 };
 
 // The URL every distribution of the plugin is served under, up to where the
-// base path starts, or null when it cannot be derived. File, deb and rpm
+// base path starts, or null when it cannot be derived. File and rpm
 // distributions are served from the content app's origin and path prefix; an
 // ansible distribution reports its own client URL, so the prefix is that URL
 // without the distribution's base path.
