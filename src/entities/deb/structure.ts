@@ -286,7 +286,9 @@ export async function structureUnitsOf(
   ]);
 }
 
-const unique = <T>(values: readonly T[]): T[] => Array.from(new Set(values));
+function unique<T>(values: readonly T[]): T[] {
+  return Array.from(new Set(values));
+}
 
 // The release components with these addresses in a version. The addresses
 // travel in the request address, so they are split into reads that each stay
