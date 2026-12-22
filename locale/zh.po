@@ -555,6 +555,7 @@ msgstr "无法开启此选项的仓库将按允许的值进行同步。"
 msgid "A repository you may not see"
 msgstr "您无权查看的仓库"
 
+#: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "A structured publication does not publish this package."
 msgstr ""
@@ -1706,6 +1707,7 @@ msgstr "关闭"
 
 #: src/components/sync-modal.tsx
 #: src/components/wizard-modal.tsx
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/bulk/bulk-dialog.tsx
 #: src/framework/publish/publish-dialog.tsx
 #: src/framework/publish/serving-fix.tsx
@@ -2915,6 +2917,7 @@ msgstr "描述"
 #: src/containers/ansible-remote/detail.tsx
 #: src/containers/ansible-repository/detail.tsx
 #: src/framework/bulk/bulk-dialog.tsx
+#: src/framework/detail/content-detail-drawer.tsx
 #: src/framework/detail/remote-detail.tsx
 #: src/framework/detail/repository-detail.tsx
 msgid "Details"
@@ -3988,6 +3991,7 @@ msgstr "文件上传"
 
 #: src/descriptors/deb/package-groups.ts
 #: src/descriptors/file/descriptor.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Files"
 msgstr "文件"
@@ -4785,6 +4789,7 @@ msgstr "标签值"
 #: src/components/repository-form.tsx
 #: src/containers/ansible-repository/list.tsx
 #: src/containers/ansible-repository/tab-details.tsx
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/detail/content-tab.tsx
 #: src/framework/detail/details-tab.tsx
 #: src/framework/detail/remote-detail.tsx
@@ -5020,6 +5025,10 @@ msgstr "正在加载分发"
 msgid "Loading files"
 msgstr ""
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "Loading package"
+msgstr ""
+
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
 msgstr "正在加载发布"
@@ -5237,6 +5246,7 @@ msgstr "我的配置集"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/bulk/bulk-dialog.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/distributions-tab.tsx
 #: src/framework/detail/grouped-content.test.tsx
@@ -5709,6 +5719,7 @@ msgstr "没有任务组"
 msgid "No tasks yet"
 msgstr "还没有任务"
 
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
@@ -5745,6 +5756,7 @@ msgstr "还没有用户"
 #: src/containers/ansible-repository/tab-repository-versions.tsx
 #: src/containers/pulp-status.tsx
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 #: src/descriptors/deb/sha256-cell.tsx
 #: src/descriptors/file/descriptor.tsx
@@ -5831,6 +5843,7 @@ msgstr "未找到"
 msgid "Not loaded"
 msgstr "未加载"
 
+#: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Not loaded: more than {bound} release components in this version"
 msgstr ""
@@ -6159,6 +6172,7 @@ msgstr "结果未知，请检查任务"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-groups.ts
+#: src/descriptors/deb/package-panel.tsx
 msgid "Package"
 msgstr "软件包"
 
@@ -7138,6 +7152,7 @@ msgid "Relative path of {name}"
 msgstr "{name} 的相对路径"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-panel.tsx
 msgid "Release / component"
 msgstr ""
 
@@ -7688,6 +7703,7 @@ msgstr "重试次数"
 
 #: src/actions/ansible-repository-collection-version-add.tsx
 #: src/components/list-error-state.tsx
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/bulk/repository-bulk.tsx
 #: src/framework/content/add-content-dialog.tsx
 #: src/framework/delete/delete-remote-dialog.tsx
@@ -8312,6 +8328,7 @@ msgid "sha256"
 msgstr "sha256"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-panel.tsx
 msgid "SHA256"
 msgstr ""
 
@@ -9467,6 +9484,10 @@ msgstr "由于无法读取任务状态，还原仓库 \"{repositoryName}\" 的�
 #~ msgid "The outcome of the update of distribution {name} is unknown, because the task status could not be read. Check the task."
 #~ msgstr "由于无法读取任务状态，更新分发 {name} 的结果未知。请检查该任务。"
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "The package could not be displayed."
+msgstr ""
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "The password to be used for authentication when syncing."
@@ -9513,6 +9534,10 @@ msgstr "发布已完成，但找不到新的发布。没有移动任何分发。
 #: src/framework/publish/publish-dialog.tsx
 msgid "The publish was accepted and is running. The distributions you chose are moved to the new publication when it exists. If you close this window now, they stay where they are."
 msgstr "发布已被接受，正在运行。您选择的分发会在新的发布生成后移动到该发布。如果您现在关闭此窗口，它们将保持原位。"
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The release components of this version could not be read."
+msgstr ""
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The release, also called suite, the package is published in."
@@ -9876,6 +9901,7 @@ msgstr "没有与此仓库关联的远程。"
 #~ msgid "There are no repos associated with this remote."
 #~ msgstr "There are no repos associated with this remote."
 
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
@@ -9942,6 +9968,7 @@ msgid "Thing could not be displayed."
 msgstr "无法显示条目。"
 
 #: src/components/list-page.test.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Things"
@@ -9952,6 +9979,7 @@ msgid "Things appear once they are created."
 msgstr "条目创建后将显示。"
 
 #: src/components/list-page.test.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Things could not be displayed."
@@ -10032,6 +10060,10 @@ msgstr "这是最新发布的版本，由绑定到该仓库的分发提供：{na
 #: src/components/ratings.tsx
 #~ msgid "This is the rating from old-galaxy.ansible.com. We are working on redoing the rating for the new version of galaxy."
 #~ msgstr ""
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "This package no longer exists"
+msgstr ""
 
 #: src/app-routes.tsx
 #~ msgid "This page is under construction and some features may be broken. You can contribute at"
@@ -10783,6 +10815,7 @@ msgstr "验证校验和"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 #: src/framework/detail/publications-tab.tsx
 msgid "Version"

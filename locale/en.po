@@ -556,6 +556,7 @@ msgstr "A repository for which this cannot be turned on is synced with the value
 msgid "A repository you may not see"
 msgstr "A repository you may not see"
 
+#: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "A structured publication does not publish this package."
 msgstr "A structured publication does not publish this package."
@@ -1707,6 +1708,7 @@ msgstr "close"
 
 #: src/components/sync-modal.tsx
 #: src/components/wizard-modal.tsx
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/bulk/bulk-dialog.tsx
 #: src/framework/publish/publish-dialog.tsx
 #: src/framework/publish/serving-fix.tsx
@@ -2916,6 +2918,7 @@ msgstr "Description"
 #: src/containers/ansible-remote/detail.tsx
 #: src/containers/ansible-repository/detail.tsx
 #: src/framework/bulk/bulk-dialog.tsx
+#: src/framework/detail/content-detail-drawer.tsx
 #: src/framework/detail/remote-detail.tsx
 #: src/framework/detail/repository-detail.tsx
 msgid "Details"
@@ -3989,6 +3992,7 @@ msgstr "File upload"
 
 #: src/descriptors/deb/package-groups.ts
 #: src/descriptors/file/descriptor.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Files"
 msgstr "Files"
@@ -4786,6 +4790,7 @@ msgstr "Label value"
 #: src/components/repository-form.tsx
 #: src/containers/ansible-repository/list.tsx
 #: src/containers/ansible-repository/tab-details.tsx
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/detail/content-tab.tsx
 #: src/framework/detail/details-tab.tsx
 #: src/framework/detail/remote-detail.tsx
@@ -5021,6 +5026,10 @@ msgstr "Loading distributions"
 msgid "Loading files"
 msgstr "Loading files"
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "Loading package"
+msgstr "Loading package"
+
 #: src/framework/distributions/serves-field.tsx
 msgid "Loading publications"
 msgstr "Loading publications"
@@ -5238,6 +5247,7 @@ msgstr "My profile"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/bulk/bulk-dialog.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/distributions-tab.tsx
 #: src/framework/detail/grouped-content.test.tsx
@@ -5710,6 +5720,7 @@ msgstr "No task group"
 msgid "No tasks yet"
 msgstr "No tasks yet"
 
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "No things"
@@ -5746,6 +5757,7 @@ msgstr "No users yet"
 #: src/containers/ansible-repository/tab-repository-versions.tsx
 #: src/containers/pulp-status.tsx
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 #: src/descriptors/deb/sha256-cell.tsx
 #: src/descriptors/file/descriptor.tsx
@@ -5832,6 +5844,7 @@ msgstr "Not found"
 msgid "Not loaded"
 msgstr "Not loaded"
 
+#: src/descriptors/deb/package-panel.tsx
 #: src/descriptors/deb/release-component-column.tsx
 msgid "Not loaded: more than {bound} release components in this version"
 msgstr "Not loaded: more than {bound} release components in this version"
@@ -6160,6 +6173,7 @@ msgstr "Outcome unknown, check the task"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/descriptors/deb/package-groups.ts
+#: src/descriptors/deb/package-panel.tsx
 msgid "Package"
 msgstr "Package"
 
@@ -7139,6 +7153,7 @@ msgid "Relative path of {name}"
 msgstr "Relative path of {name}"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-panel.tsx
 msgid "Release / component"
 msgstr "Release / component"
 
@@ -7689,6 +7704,7 @@ msgstr "Retries"
 
 #: src/actions/ansible-repository-collection-version-add.tsx
 #: src/components/list-error-state.tsx
+#: src/descriptors/deb/package-panel.tsx
 #: src/framework/bulk/repository-bulk.tsx
 #: src/framework/content/add-content-dialog.tsx
 #: src/framework/delete/delete-remote-dialog.tsx
@@ -8313,6 +8329,7 @@ msgid "sha256"
 msgstr "sha256"
 
 #: src/descriptors/deb/descriptor.tsx
+#: src/descriptors/deb/package-panel.tsx
 msgid "SHA256"
 msgstr "SHA256"
 
@@ -9468,6 +9485,10 @@ msgstr "The outcome of the revert of repository \"{repositoryName}\" is unknown,
 #~ msgid "The outcome of the update of distribution {name} is unknown, because the task status could not be read. Check the task."
 #~ msgstr "The outcome of the update of distribution {name} is unknown, because the task status could not be read. Check the task."
 
+#: src/descriptors/deb/package-panel.tsx
+msgid "The package could not be displayed."
+msgstr "The package could not be displayed."
+
 #: src/components/remote-form.tsx
 #: src/framework/form/remote-fields.ts
 msgid "The password to be used for authentication when syncing."
@@ -9514,6 +9535,10 @@ msgstr "The publish finished, but the new publication could not be found. No dis
 #: src/framework/publish/publish-dialog.tsx
 msgid "The publish was accepted and is running. The distributions you chose are moved to the new publication when it exists. If you close this window now, they stay where they are."
 msgstr "The publish was accepted and is running. The distributions you chose are moved to the new publication when it exists. If you close this window now, they stay where they are."
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "The release components of this version could not be read."
+msgstr "The release components of this version could not be read."
 
 #: src/descriptors/deb/descriptor.tsx
 msgid "The release, also called suite, the package is published in."
@@ -9877,6 +9902,7 @@ msgstr "There are no remotes associated with this repository."
 #~ msgid "There are no repos associated with this remote."
 #~ msgstr "There are no repos associated with this remote."
 
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "There are none."
@@ -9943,6 +9969,7 @@ msgid "Thing could not be displayed."
 msgstr "Thing could not be displayed."
 
 #: src/components/list-page.test.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Things"
@@ -9953,6 +9980,7 @@ msgid "Things appear once they are created."
 msgstr "Things appear once they are created."
 
 #: src/components/list-page.test.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/content-tab.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 msgid "Things could not be displayed."
@@ -10033,6 +10061,10 @@ msgstr "This is the newest published version, which a distribution bound to the 
 #: src/components/ratings.tsx
 #~ msgid "This is the rating from old-galaxy.ansible.com. We are working on redoing the rating for the new version of galaxy."
 #~ msgstr "This is the rating from old-galaxy.ansible.com. We are working on redoing the rating for the new version of galaxy."
+
+#: src/descriptors/deb/package-panel.tsx
+msgid "This package no longer exists"
+msgstr "This package no longer exists"
 
 #: src/app-routes.tsx
 #~ msgid "This page is under construction and some features may be broken. You can contribute at"
@@ -10784,6 +10816,7 @@ msgstr "Verify checksums"
 #: src/descriptors/python/descriptor.tsx
 #: src/descriptors/rpm/descriptor.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/detail/content-detail-drawer.test.tsx
 #: src/framework/detail/grouped-content.test.tsx
 #: src/framework/detail/publications-tab.tsx
 msgid "Version"
