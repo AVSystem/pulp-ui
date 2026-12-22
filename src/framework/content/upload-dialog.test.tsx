@@ -25,6 +25,7 @@ import {
 import { createTestQueryClient } from 'src/test-utils/query';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
+import type * as UiConfig from 'src/ui-config';
 import type { PluginDescriptor } from '../descriptor';
 import { WatchedTasksProvider } from '../watched-tasks';
 import { UploadDialog } from './upload-dialog';
@@ -34,7 +35,7 @@ import { UploadDialog } from './upload-dialog';
 const holder = vi.hoisted(() => ({ config: {} as Record<string, unknown> }));
 
 vi.mock('src/ui-config', async (importOriginal) => {
-  const original = await importOriginal<typeof import('src/ui-config')>();
+  const original = await importOriginal<typeof UiConfig>();
 
   return {
     ...original,
