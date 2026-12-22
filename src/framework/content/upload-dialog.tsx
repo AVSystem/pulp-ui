@@ -48,6 +48,7 @@ import type {
 import type { FrameworkPlugin } from '../manifest';
 import { type TaskEnd, readTaskToEnd } from '../task-end';
 import { useWatchTask } from '../watched-tasks';
+import { uploadDefaults } from './upload-defaults';
 
 // How many tasks the dialog reads at once while it waits for the server to
 // finish the files it has been sent.
@@ -250,6 +251,7 @@ const isUploadable = (
 // files are on their way asks whether to cancel, and canceling stops what is
 // being sent.
 export const UploadDialog = ({
+  plugin,
   repository,
   entity,
   types,
@@ -301,9 +303,15 @@ export const UploadDialog = ({
   );
   const [adding, setAdding] = useState<Adding>({});
   const fieldDefs = upload.fields ?? [];
-  const [values, setValues] = useState<Readonly<Record<string, string>>>(() =>
-    Object.fromEntries(fieldDefs.map(({ name, fallback }) => [name, fallback])),
-  );
+  // Each field starts at the deployment's value for the plugin, else at its own
+  // fallback. Names the plugin does not declare are never read.
+  const [values, setValues] = useState<Readonly<Record<string, string>>>(() => {
+    const named = uploadDefaults(plugin);
+
+    return Object.fromEntries(
+      fieldDefs.map(({ name, fallback }) => [name, named[name] ?? fallback]),
+    );
+  });
   const [asking, setAsking] = useState(false);
 
   const choose = (files: File[]) =>
