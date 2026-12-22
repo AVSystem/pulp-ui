@@ -57,8 +57,8 @@ msgstr "{0, plural, =0 {No results} one {# result} other {# results}}"
 
 #. placeholder {0}: picked.length
 #: src/framework/content/add-content-dialog.tsx
-msgid "{0, plural, one {Add # item} other {Add # items}}"
-msgstr "{0, plural, one {Add # item} other {Add # items}}"
+#~ msgid "{0, plural, one {Add # item} other {Add # items}}"
+#~ msgstr "{0, plural, one {Add # item} other {Add # items}}"
 
 #. placeholder {0}: collections.length
 #: src/actions/ansible-repository-collection-version-add.tsx
@@ -91,6 +91,10 @@ msgstr "{0} (protected by a content guard)"
 #: src/containers/execution-environment/registry-list.tsx
 #~ msgid "{0} will be deleted."
 #~ msgstr "{0} will be deleted."
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "{absent, plural, one {# name is not in this version.} other {# names are not in this version.}}"
+msgstr "{absent, plural, one {# name is not in this version.} other {# names are not in this version.}}"
 
 #: src/framework/content/upload-dialog.tsx
 msgid "{added} of {total} files added"
@@ -127,6 +131,10 @@ msgstr "{count, plural, one {# row selected} other {# rows selected}}"
 #: src/shell/task-counts.tsx
 msgid "{count, plural, one {# running task} other {# running tasks}}"
 msgstr "{count, plural, one {# running task} other {# running tasks}}"
+
+#: src/framework/content/copy-dialog.tsx
+msgid "{count, plural, one {Copy # selected item from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.} other {Copy # selected items from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.}}"
+msgstr "{count, plural, one {Copy # selected item from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.} other {Copy # selected items from \"{sourceName}\" to another repository. The target gets a new latest version that holds the content it has now and the content you copy.}}"
 
 #: src/components/numeric-label.tsx
 #~ msgid "{count, plural, one {Dependency} other {Dependencies}}"
@@ -300,6 +308,10 @@ msgstr "{namespace}.{name} v{version}, already in the repository"
 msgid "{retained, plural, one {This repository keeps only its latest version, so every uploaded file pushes the version before it out.} other {This repository keeps only its latest # versions, so every uploaded file pushes the oldest version out.}}"
 msgstr "{retained, plural, one {This repository keeps only its latest version, so every uploaded file pushes the version before it out.} other {This repository keeps only its latest # versions, so every uploaded file pushes the oldest version out.}}"
 
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "{skipped, plural, one {# name was not checked: the hint looks for at most {MAX_NAMES} names.} other {# names were not checked: the hint looks for at most {MAX_NAMES} names.}}"
+msgstr "{skipped, plural, one {# name was not checked: the hint looks for at most {MAX_NAMES} names.} other {# names were not checked: the hint looks for at most {MAX_NAMES} names.}}"
+
 #: src/components/role-header.tsx
 #~ msgid "{subTitle}"
 #~ msgstr "{subTitle}"
@@ -321,6 +333,10 @@ msgstr "{title} steps"
 #: src/framework/content/upload-dialog.tsx
 msgid "{total, plural, one {# file added} other {# files added}}"
 msgstr "{total, plural, one {# file added} other {# files added}}"
+
+#: src/framework/content/add-content-dialog.tsx
+msgid "{total, plural, one {Add # item} other {Add # items}}"
+msgstr "{total, plural, one {Add # item} other {Add # items}}"
 
 #: src/framework/detail/version-content.tsx
 msgid "{type} added"
@@ -520,6 +536,10 @@ msgstr "A label key can contain only letters, digits, underscores, spaces, dots 
 #: src/framework/form/labels-field.tsx
 msgid "A label value cannot contain parentheses."
 msgstr "A label value cannot contain parentheses."
+
+#: src/framework/detail/content-tab.test.tsx
+msgid "A note."
+msgstr "A note."
 
 #: src/framework/form/remote-fields.ts
 msgid "A PEM encoded CA certificate used to check the certificate of the server."
@@ -760,6 +780,8 @@ msgstr "Add or remove content"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
+#: src/framework/content/copy-dialog.test.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Add packages from another repository"
 msgstr "Add packages from another repository"
 
@@ -812,6 +834,7 @@ msgstr "Add thing"
 #~ msgid "add-user-modal"
 #~ msgstr "add-user-modal"
 
+#: src/framework/content/copy-result.tsx
 #: src/framework/content/upload-dialog.tsx
 #: src/framework/detail/version-content.tsx
 msgid "Added"
@@ -848,8 +871,8 @@ msgid "Addition of uploaded files to {repositoryName}"
 msgstr "Addition of uploaded files to {repositoryName}"
 
 #: src/framework/content/add-content-dialog.tsx
-msgid "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
-msgstr "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
+#~ msgid "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
+#~ msgstr "Addition started for repository \"{repositoryName}\" through the repository's own change, because the server refused to copy."
 
 #: src/framework/content/add-content-dialog.tsx
 msgid "Addition started for repository \"{repositoryName}\"."
@@ -943,6 +966,11 @@ msgstr "Allowed"
 #: src/framework/detail/versions-tab.tsx
 msgid "Already the current version"
 msgstr "Already the current version"
+
+#. placeholder {0}: Array.from(added.values()).join(', ')
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Also copied: {0}"
+msgstr "Also copied: {0}"
 
 #: src/components/render-plugin-doc.tsx
 #~ msgid "Alternative:"
@@ -1400,6 +1428,7 @@ msgstr "CA certificate"
 #: src/containers/group-management/group-detail.tsx
 #: src/framework/bulk/bulk-dialog.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/copy-dialog.tsx
 #: src/framework/content/remove-content-dialog.tsx
 #: src/framework/content/upload-dialog.tsx
 #: src/framework/detail/revert-version.tsx
@@ -1719,6 +1748,8 @@ msgstr "close"
 #: src/components/wizard-modal.tsx
 #: src/descriptors/deb/package-panel.tsx
 #: src/framework/bulk/bulk-dialog.tsx
+#: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/copy-dialog.tsx
 #: src/framework/publish/publish-dialog.tsx
 #: src/framework/publish/serving-fix.tsx
 #: src/framework/sync/sync-dialog.tsx
@@ -2213,9 +2244,9 @@ msgstr "Content type"
 #~ msgid "Copied"
 #~ msgstr "Copied"
 
-#: src/components/patternfly-wrappers/copy-url.tsx
-#~ msgid "Copy"
-#~ msgstr "Copy"
+#: src/framework/content/copy-dialog.tsx
+msgid "Copy"
+msgstr "Copy"
 
 #: src/actions/ansible-repository-copy.tsx
 msgid "Copy CLI configuration"
@@ -2229,8 +2260,18 @@ msgstr "Copy CLI configuration"
 #~ msgid "Copy content"
 #~ msgstr "Copy content"
 
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Copy it too"
+msgstr "Copy it too"
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Copy it too: {label}"
+msgstr "Copy it too: {label}"
+
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
+#: src/framework/content/copy-dialog.test.tsx
+#: src/framework/detail/content-tab.test.tsx
 msgid "Copy of packages to {name}"
 msgstr "Copy of packages to {name}"
 
@@ -2238,10 +2279,18 @@ msgstr "Copy of packages to {name}"
 msgid "Copy the SHA256 checksum"
 msgstr "Copy the SHA256 checksum"
 
+#: src/framework/content/copy-dialog.tsx
+msgid "Copy to another repository"
+msgstr "Copy to another repository"
+
 #: src/components/patternfly-wrappers/l10n.tsx
 #: src/components/pulp-copy-button.tsx
 msgid "Copy to clipboard"
 msgstr "Copy to clipboard"
+
+#: src/framework/detail/content-tab.tsx
+msgid "Copy to..."
+msgstr "Copy to..."
 
 #: src/components/collection-dropdown.tsx
 #~ msgid "Copy version {version} to repositories"
@@ -2250,6 +2299,11 @@ msgstr "Copy to clipboard"
 #: src/components/patternfly-wrappers/l10n.tsx
 msgid "Copyable input"
 msgstr "Copyable input"
+
+#. placeholder {0}: requestErrorText(failure.error)
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Copying does not depend on it. Select the packages the copy needs yourself. {0}"
+msgstr "Copying does not depend on it. Select the packages the copy needs yourself. {0}"
 
 #: src/components/import-console.tsx
 #~ msgid "could not be determined yet"
@@ -2853,12 +2907,17 @@ msgstr "Deletion started for version {number} of repository \"{repositoryName}\"
 
 #: src/descriptors/deb/descriptor.tsx
 #: src/framework/content/add-content-dialog.test.tsx
+#: src/framework/content/copy-dialog.test.tsx
 msgid "Dependencies are not copied: select the packages they need yourself."
 msgstr "Dependencies are not copied: select the packages they need yourself."
 
 #: src/utilities/delete-collection.ts
 #~ msgid "Dependencies for collection \"{name}\" could not be displayed."
 #~ msgstr "Dependencies for collection \"{name}\" could not be displayed."
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Dependencies of the selected packages (advice only)"
+msgstr "Dependencies of the selected packages (advice only)"
 
 #: src/components/collection-header.tsx
 #~ msgid "Dependent collections"
@@ -3720,6 +3779,11 @@ msgstr "Failed to add content to repository \"{repositoryName}\""
 #~ msgid "Failed to copy collection version."
 #~ msgstr "Failed to copy collection version."
 
+#. placeholder {0}: target.name
+#: src/framework/content/copy-dialog.tsx
+msgid "Failed to copy to repository \"{0}\""
+msgstr "Failed to copy to repository \"{0}\""
+
 #: src/framework/content/add-content-dialog.tsx
 msgid "Failed to copy to repository \"{repositoryName}\""
 msgstr "Failed to copy to repository \"{repositoryName}\""
@@ -3815,7 +3879,7 @@ msgid "Failed to load remotes: {remotesError}"
 msgstr "Failed to load remotes: {remotesError}"
 
 #. placeholder {0}: requestErrorText(found.error)
-#: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/repository-picker.tsx
 #: src/framework/distributions/serves-field.tsx
 msgid "Failed to load repositories: {0}"
 msgstr "Failed to load repositories: {0}"
@@ -5102,6 +5166,10 @@ msgstr "Login"
 msgid "Logout"
 msgstr "Logout"
 
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "Looking for dependencies of the selected packages."
+msgstr "Looking for dependencies of the selected packages."
+
 #: src/framework/publish/publish-dialog.tsx
 msgid "Looking for distributions that serve an older publication."
 msgstr "Looking for distributions that serve an older publication."
@@ -5976,10 +6044,15 @@ msgstr "Nothing changed in repository {repositoryName}."
 msgid "Nothing matches \"{text}\". Check the spelling or try part of a repository name."
 msgstr "Nothing matches \"{text}\". Check the spelling or try part of a repository name."
 
+#: src/framework/content/copy-result.tsx
+msgid "Nothing new was added: the target already holds these packages."
+msgstr "Nothing new was added: the target already holds these packages."
+
 #: src/framework/content/upload-dialog.tsx
 msgid "Nothing was added to the repository"
 msgstr "Nothing was added to the repository"
 
+#: src/framework/content/copy-result.tsx
 #: src/framework/detail/version-content.tsx
 msgid "Nothing was added."
 msgstr "Nothing was added."
@@ -5991,6 +6064,10 @@ msgstr "Nothing was moved"
 #: src/framework/detail/version-content.tsx
 msgid "Nothing was removed."
 msgstr "Nothing was removed."
+
+#: src/framework/content/copy-result.tsx
+msgid "Nothing was replaced."
+msgstr "Nothing was replaced."
 
 #: src/shell/notifications.tsx
 msgid "Notifications"
@@ -7476,6 +7553,10 @@ msgstr "Repair task"
 msgid "Replace <user> and <token> with an account that may read this distribution."
 msgstr "Replace <user> and <token> with an account that may read this distribution."
 
+#: src/framework/content/copy-result.tsx
+msgid "Replaced"
+msgstr "Replaced"
+
 #: src/components/collection-header.tsx
 #~ msgid "Repo"
 #~ msgstr "Repo"
@@ -7622,6 +7703,10 @@ msgstr "Repository name"
 #~ msgid "Repository name {originRepoName} not found."
 #~ msgstr "Repository name {originRepoName} not found."
 
+#: src/framework/content/copy-dialog.tsx
+msgid "Repository to copy to"
+msgstr "Repository to copy to"
+
 #: src/framework/content/add-content-dialog.tsx
 msgid "Repository to take content from"
 msgstr "Repository to take content from"
@@ -7743,6 +7828,7 @@ msgstr "Retries"
 #: src/descriptors/deb/package-panel.tsx
 #: src/framework/bulk/repository-bulk.tsx
 #: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/repository-picker.tsx
 #: src/framework/delete/delete-remote-dialog.tsx
 #: src/framework/delete/delete-repository-dialog.tsx
 #: src/framework/detail/details-tab.tsx
@@ -8160,7 +8246,7 @@ msgstr "Select a group"
 msgid "Select a remote"
 msgstr "Select a remote"
 
-#: src/framework/content/add-content-dialog.tsx
+#: src/framework/content/repository-picker.tsx
 #: src/framework/distributions/serves-field.tsx
 msgid "Select a repository"
 msgstr "Select a repository"
@@ -9363,6 +9449,18 @@ msgstr "The client URL is shown on the repository page once the distribution exi
 msgid "The configuration could not be copied to the clipboard."
 msgstr "The configuration could not be copied to the clipboard."
 
+#: src/framework/content/copy-result.tsx
+msgid "The copy failed"
+msgstr "The copy failed"
+
+#: src/framework/content/copy-result.tsx
+msgid "The copy may still be running or may have finished. Its task is listed under Tasks."
+msgstr "The copy may still be running or may have finished. Its task is listed under Tasks."
+
+#: src/framework/content/copy-result.tsx
+msgid "The copy went through the repository's own change."
+msgstr "The copy went through the repository's own change."
+
 #: src/components/delete-repository-modal.tsx
 #: src/framework/delete/delete-repository-dialog.tsx
 msgid "The delete stopped with an unexpected error. Some distributions or the repository may already have been removed: check the lists before trying again."
@@ -9375,6 +9473,10 @@ msgstr "The delete stopped with an unexpected error. The distribution may alread
 #: src/framework/delete/delete-remote-dialog.tsx
 msgid "The delete stopped with an unexpected error. The remote may already have been removed: check the list before trying again."
 msgstr "The delete stopped with an unexpected error. The remote may already have been removed: check the list before trying again."
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "The dependency hint is not available"
+msgstr "The dependency hint is not available"
 
 #: src/framework/distributions/distribution-form.tsx
 msgid "The distribution \"{trimmedName}\" is still being created and is not served yet."
@@ -9509,6 +9611,10 @@ msgstr "The last action was not completed. Repeat it after you log in."
 msgid "The last sync could not be read."
 msgstr "The last sync could not be read."
 
+#: src/framework/content/copy-result.tsx
+msgid "The list could not be read."
+msgstr "The list could not be read."
+
 #: src/components/external-sign-in-incomplete.tsx
 msgid "The login page returned without a signed-in session."
 msgstr "The login page returned without a signed-in session."
@@ -9516,6 +9622,10 @@ msgstr "The login page returned without a signed-in session."
 #: src/descriptors/file/descriptor.tsx
 msgid "The name of the file that lists every published file with its checksum and size."
 msgstr "The name of the file that lists every published file with its checksum and size."
+
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "The names in Depends and Pre-Depends of the selected packages. Dependencies are not selected for you: tick the ones to copy too."
+msgstr "The names in Depends and Pre-Depends of the selected packages. Dependencies are not selected for you: tick the ones to copy too."
 
 #: src/framework/content/delete-version-dialog.tsx
 msgid "The only version of the repository."
@@ -9633,6 +9743,10 @@ msgstr "The repository (serves its newest publication)"
 #: src/actions/ansible-repository-collection-version-add.tsx
 msgid "The repository content could not be read"
 msgstr "The repository content could not be read"
+
+#: src/framework/content/copy-dialog.tsx
+msgid "The repository could not be read"
+msgstr "The repository could not be read"
 
 #: src/framework/publish/serving-fix.tsx
 msgid "The repository could not be read, so it cannot be published from here."
@@ -9857,6 +9971,10 @@ msgstr "The signing services of individual releases sign this publication unless
 #: src/descriptors/deb/package-panel.tsx
 msgid "The size could not be read."
 msgstr "The size could not be read."
+
+#: src/framework/content/copy-result.tsx
+msgid "The state of the copy is not known"
+msgstr "The state of the copy is not known"
 
 #: src/utilities/plugin-version.ts
 msgid "The status answer lists no plugins."
@@ -11057,6 +11175,10 @@ msgstr "Waiting for a worker to take the task."
 #: src/components/import-console.tsx
 #~ msgid "waiting for import to finish"
 #~ msgstr "waiting for import to finish"
+
+#: src/framework/content/copy-result.tsx
+msgid "Waiting for the copy to finish."
+msgstr "Waiting for the copy to finish."
 
 #: src/framework/content/upload-dialog.tsx
 msgid "Waiting for the other files"
