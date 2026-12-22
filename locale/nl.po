@@ -9867,6 +9867,10 @@ msgstr "Items kunnen niet worden weergegeven."
 #~ msgid "This account is not set up to manage any namespaces"
 #~ msgstr "Deze account is niet ingesteld om namespaces te beheren"
 
+#: src/framework/content/upload-dialog.tsx
+msgid "This account may not add content outside a repository, so each file was added in a version of its own."
+msgstr ""
+
 #: src/components/signing/sign-all-certificates-modal.tsx
 #~ msgid "This action will affect <0>{numberOfAffected}</0> version(s)."
 #~ msgstr "This action will affect <0>{numberOfAffected}</0> version(s)."
