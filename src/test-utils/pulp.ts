@@ -570,7 +570,28 @@ export function publicationListHandler<T extends { pulp_href: string }>(
   rows: T[],
   { pageSize = 1000 }: { pageSize?: number } = {},
 ) {
-  const path = `/pulp/api/v3/publications/${PLUGINS[plugin].publication}/`;
+  return publicationListAt(
+    `/pulp/api/v3/publications/${PLUGINS[plugin].publication}/`,
+    rows,
+    { pageSize },
+  );
+}
+
+// The verbatim publications of deb, listed as the apt ones are.
+export function verbatimPublicationListHandler<T extends { pulp_href: string }>(
+  rows: T[],
+  { pageSize = 1000 }: { pageSize?: number } = {},
+) {
+  return publicationListAt('/pulp/api/v3/publications/deb/verbatim/', rows, {
+    pageSize,
+  });
+}
+
+function publicationListAt<T extends { pulp_href: string }>(
+  path: string,
+  rows: T[],
+  { pageSize }: { pageSize: number },
+) {
   const list = listOf(path, rows, {
     pageSize,
     matching: (row, query) => {
