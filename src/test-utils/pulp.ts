@@ -655,7 +655,9 @@ function repositoryPulpType(row: { pulp_href: string }): string {
 function publicationPulpType(row: { pulp_href: string }): string {
   const kind = /\/publications\/([^/]+)\/([^/]+)\//.exec(row.pulp_href);
 
-  return kind?.[1] === 'deb' ? `deb.${kind[2]}-publication` : `${kind?.[1]}.${kind?.[2]}`;
+  return kind?.[1] === 'deb'
+    ? `deb.${kind[2]}-publication`
+    : `${kind?.[1]}.${kind?.[2]}`;
 }
 
 // The publications of every plugin through the one list that holds them all:

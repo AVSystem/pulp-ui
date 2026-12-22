@@ -147,6 +147,60 @@ describe('Unit: deb client snippets', { tags: ['unit'] }, () => {
     );
   });
 
+  describe('from the facts of the served publication', () => {
+    const facts = (over: Record<string, unknown> = {}) => ({
+      suites: [{ name: 'stable', components: ['main', 'contrib'] }],
+      signed: null,
+      keyText: null,
+      dropped: 0,
+      ...over,
+    });
+
+    it('names the suites and components the publication publishes, before the entry point', () => {
+      const input = deb({
+        entry: entry({ suite: 'other', components: ['x'] }),
+        facts: facts(),
+      });
+
+      expect(find(debSnippets, 'sources').build(input)).toBe(
+        [
+          '# /etc/apt/sources.list.d/cust-1.sources',
+          'Types: deb',
+          'URIs: https://packages.example.org/content/deb/cust-1/',
+          'Suites: stable',
+          'Components: main contrib',
+        ].join('\n'),
+      );
+    });
+
+    it('takes the components of a verbatim suite from the entry point, else the placeholder', () => {
+      const verbatim = facts({
+        suites: [{ name: 'stable', components: null }],
+      });
+
+      expect(
+        find(debSnippets, 'sources').build(deb({ facts: verbatim })),
+      ).toContain('Components: <component>');
+      expect(
+        find(debSnippets, 'sources').build(
+          deb({
+            facts: verbatim,
+            entry: entry({ components: ['main'] }),
+          }),
+        ),
+      ).toContain('Components: main');
+    });
+
+    it('uses the entry point and the placeholders, with a note, when the facts could not be read', () => {
+      const text = find(debSnippets, 'sources').build(
+        deb({ facts: undefined, factsFailed: true }),
+      );
+
+      expect(text).toContain('Suites: <suite>');
+      expect(text).toMatch(/^# .*could not be read/m);
+    });
+  });
+
   describe('with hostile values', () => {
     it('refuses a name or address with a line break, which would add a field to the file', () => {
       expect(() =>
