@@ -12,6 +12,8 @@ import {
   pluginPublication,
   pluginRepository,
   publicationListHandler,
+  signingService,
+  signingServiceListHandler,
 } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
@@ -294,9 +296,10 @@ describe(
     beforeEach(() => {
       serveServing('deb', [], []);
       serveServing('rpm', [], []);
+      server.use(signingServiceListHandler([]).handler);
     });
 
-    it('starts the deb options at what the server uses and sends the repository alone', async () => {
+    it('starts the deb options at what the server uses and sends the repository with the signing service stated', async () => {
       const lab = servePublishLab({
         repository: aptRepository(),
         segment: 'deb/apt',
@@ -310,6 +313,7 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toEqual({
         repository: lab.repository.pulp_href,
+        signing_service: null,
       });
     });
 
@@ -342,6 +346,7 @@ describe(
         repository: lab.repository.pulp_href,
         simple: true,
         structured: false,
+        signing_service: null,
       });
     });
 
@@ -391,6 +396,62 @@ describe(
       await waitFor(() => expect(lab.publishes).toHaveLength(1));
       expect(lab.publishes[0]).toEqual({
         repository: lab.repository.pulp_href,
+      });
+    });
+  },
+);
+
+describe(
+  'Integration: the signing service of a deb publication',
+  { tags: ['integration'] },
+  () => {
+    const release = signingService({ name: 'zz-synth-release' });
+    const other = signingService({ name: 'zz-synth-other' });
+    const signingSelect = () => screen.getByLabelText('Signing service');
+
+    beforeEach(() => {
+      serveServing('deb', [], []);
+      server.use(signingServiceListHandler([release, other]).handler);
+    });
+
+    const aptLab = (overrides = {}) =>
+      servePublishLab({
+        repository: pluginRepository('deb', {
+          name: 'apt-tools',
+          signing_service: release.pulp_href,
+          ...overrides,
+        }),
+        segment: 'deb/apt',
+      });
+
+    it("opens with the repository's signing service chosen and sends it although it was not changed", async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await waitFor(() =>
+        expect(signingSelect()).toHaveValue(release.pulp_href),
+      );
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: release.pulp_href,
+      });
+    });
+
+    it('sends the service that was picked for this publication', async () => {
+      const lab = aptLab();
+      const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+      await screen.findByRole('option', { name: /zz-synth-other/ });
+      await user.selectOptions(signingSelect(), other.pulp_href);
+      await user.click(publishButton());
+
+      await waitFor(() => expect(lab.publishes).toHaveLength(1));
+      expect(lab.publishes[0]).toStrictEqual({
+        repository: lab.repository.pulp_href,
+        signing_service: other.pulp_href,
       });
     });
   },
