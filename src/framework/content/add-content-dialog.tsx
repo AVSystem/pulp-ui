@@ -34,11 +34,19 @@ import {
 import { handleDialogWriteError } from 'src/utilities/fail-alerts';
 import { isSessionEnd, requestErrorText } from 'src/utilities/request-error';
 import { taskAlert } from 'src/utilities/task-alert';
-import type { ContentTypeDef, CopyDef, repositoryOf } from '../descriptor';
+import type {
+  ContentTypeDef,
+  CopyDef,
+  CopyStarted,
+  PluginDescriptor,
+  repositoryOf,
+} from '../descriptor';
 import { ContentList, tabConfig } from '../detail/content-tab';
+import type { FrameworkPlugin } from '../manifest';
 import { useSettled } from '../use-settled';
 import { useWatchTask } from '../watched-tasks';
-import { useCopyContent } from './use-copy-content';
+import { CopyResult } from './copy-result';
+import { useStartCopy } from './use-start-copy';
 
 // How many repositories the field offers at a time; the text typed narrows them
 // on the server.
@@ -60,6 +68,8 @@ interface Source {
 }
 
 interface Props {
+  plugin: FrameworkPlugin;
+  descriptor: PluginDescriptor;
   // The repository that gets the content.
   repository: RepositoryBase;
   // The plugin's repository entity: it lists the repositories to choose from
@@ -79,6 +89,8 @@ interface Props {
 // through the plugin's own repository list; no other repository and no other
 // plugin can be reached from here.
 export const AddContentDialog = ({
+  plugin,
+  descriptor,
   repository,
   entity,
   types,
@@ -87,7 +99,8 @@ export const AddContentDialog = ({
   onClose,
 }: Props) => {
   const modify = useModifyRepository<ModifyBody>(entity);
-  const copier = useCopyContent(copy);
+  const copier = useStartCopy(copy, entity);
+  const [started, setStarted] = useState<CopyStarted | null>(null);
   // A request still on its way is dropped when the dialog goes away.
   const abort = useRef(new AbortController());
   useEffect(() => {
@@ -139,30 +152,31 @@ export const AddContentDialog = ({
     }
     sending.current = true;
     try {
-      const started = copy
-        ? await copier.mutateAsync({
+      if (copy) {
+        // The dialog stays and shows what the copy made of the repository.
+        setStarted(
+          await copier.start({
             sourceVersion,
-            repository: repository.pulp_href,
+            target: repository,
             content: rows.map((row) => ({
               href: row.pulp_href,
               row: row as Record<string, unknown>,
             })),
             signal: abort.current.signal,
-          })
-        : null;
-      const task =
-        started?.task ??
-        (await modify.mutateAsync({
-          href: repository.pulp_href,
-          body: addContentBody(rows.map((row) => row.pulp_href)),
-        }));
+          }),
+        );
+        clear();
+        return;
+      }
+      const task = await modify.mutateAsync({
+        href: repository.pulp_href,
+        body: addContentBody(rows.map((row) => row.pulp_href)),
+      });
       // The root follows the task to its end wherever the user is by then; the
       // repository and its content are read again then.
       watch({
         href: task,
-        label: copy
-          ? i18n._(copy.taskLabel(repositoryName))
-          : t`Addition of content to ${repositoryName}`,
+        label: t`Addition of content to ${repositoryName}`,
         resource: {
           app: entity.app,
           object: entity.object,
@@ -172,9 +186,7 @@ export const AddContentDialog = ({
       addAlert(
         taskAlert(
           task,
-          started?.refused
-            ? t`Addition started for repository "${repositoryName}" through the repository's own change, because the server refused to copy.`
-            : t`Addition started for repository "${repositoryName}".`,
+          t`Addition started for repository "${repositoryName}".`,
         ),
       );
       clear();
@@ -202,99 +214,116 @@ export const AddContentDialog = ({
         title={copy ? i18n._(copy.actionLabel) : t`Add content`}
       />
       <ModalBody>
-        <Content component='p'>
-          {t`Choose a repository and a version of it, then tick the content to copy into "${repositoryName}". The repository gets a new latest version that holds the content it has now and the content you add.`}
-        </Content>
-        {copy ? (
-          <Content component='p' data-cy='copy-note'>
-            {i18n._(copy.note)}
-          </Content>
-        ) : null}
-        <FormGroup label={t`Repository to take content from`} fieldId='source'>
-          <div data-cy='source'>
-            <Typeahead
-              loadResults={setTyped}
-              onClear={() => choose(null)}
-              onSelect={(_event, selected) => {
-                const match = choices.find(({ name }) => name === selected);
-                if (match) {
-                  choose(match);
-                }
-              }}
-              placeholderText={t`Select a repository`}
-              results={choices.map(({ name, pulp_href }) => ({
-                name,
-                id: pulp_href,
-              }))}
-              selections={
-                source ? [{ name: source.name, id: source.pulp_href }] : []
-              }
-            />
-            {found.isPending ? <Spinner size='sm' /> : null}
-            {failed ? (
-              <span>
-                {t`Failed to load repositories: ${requestErrorText(found.error)}`}{' '}
-                <Button
-                  variant='link'
-                  isInline
-                  onClick={() => void found.refetch()}
-                >
-                  {t`Retry`}
-                </Button>
-              </span>
-            ) : null}
-          </div>
-        </FormGroup>
-        {source && latest === null ? (
-          <Content component='p'>{t`This repository has no version.`}</Content>
-        ) : null}
-        {source && latest !== null ? (
+        {started ? (
+          <CopyResult
+            plugin={plugin}
+            descriptor={descriptor}
+            repository={repository}
+            type={type}
+            task={started.task}
+            refused={started.refused}
+            onDone={onClose}
+          />
+        ) : (
           <>
-            <FormGroup label={t`Version`} fieldId='source-version'>
-              <TextInput
-                id='source-version'
-                type='number'
-                min={0}
-                aria-label={t`Version`}
-                value={number}
-                onChange={(_event, value) => setNumber(value)}
-                style={{ maxWidth: '10rem' }}
-              />
-            </FormGroup>
-            {types.length > 1 ? (
-              <ToggleGroup aria-label={t`Content type`}>
-                {types.map(({ id, label }) => (
-                  <ToggleGroupItem
-                    key={id}
-                    text={i18n._(label)}
-                    buttonId={`add-content-type-${id}`}
-                    isSelected={id === type.id}
-                    onChange={() => setTypeId(id)}
-                  />
-                ))}
-              </ToggleGroup>
-            ) : null}
-            {wanted === null ? (
-              <Content component='p'>
-                {t`Enter the number of a version of "${source.name}".`}
+            <Content component='p'>
+              {t`Choose a repository and a version of it, then tick the content to copy into "${repositoryName}". The repository gets a new latest version that holds the content it has now and the content you add.`}
+            </Content>
+            {copy ? (
+              <Content component='p' data-cy='copy-note'>
+                {i18n._(copy.note)}
               </Content>
-            ) : (
-              <Browser
-                key={`${source.pulp_href}|${wanted}|${type.id}`}
-                entity={entity}
-                source={source}
-                number={wanted}
-                type={type}
-                isAdding={modify.isPending || copier.isPending}
-                onAdd={add}
-              />
-            )}
+            ) : null}
+            <FormGroup
+              label={t`Repository to take content from`}
+              fieldId='source'
+            >
+              <div data-cy='source'>
+                <Typeahead
+                  loadResults={setTyped}
+                  onClear={() => choose(null)}
+                  onSelect={(_event, selected) => {
+                    const match = choices.find(({ name }) => name === selected);
+                    if (match) {
+                      choose(match);
+                    }
+                  }}
+                  placeholderText={t`Select a repository`}
+                  results={choices.map(({ name, pulp_href }) => ({
+                    name,
+                    id: pulp_href,
+                  }))}
+                  selections={
+                    source ? [{ name: source.name, id: source.pulp_href }] : []
+                  }
+                />
+                {found.isPending ? <Spinner size='sm' /> : null}
+                {failed ? (
+                  <span>
+                    {t`Failed to load repositories: ${requestErrorText(found.error)}`}{' '}
+                    <Button
+                      variant='link'
+                      isInline
+                      onClick={() => void found.refetch()}
+                    >
+                      {t`Retry`}
+                    </Button>
+                  </span>
+                ) : null}
+              </div>
+            </FormGroup>
+            {source && latest === null ? (
+              <Content component='p'>{t`This repository has no version.`}</Content>
+            ) : null}
+            {source && latest !== null ? (
+              <>
+                <FormGroup label={t`Version`} fieldId='source-version'>
+                  <TextInput
+                    id='source-version'
+                    type='number'
+                    min={0}
+                    aria-label={t`Version`}
+                    value={number}
+                    onChange={(_event, value) => setNumber(value)}
+                    style={{ maxWidth: '10rem' }}
+                  />
+                </FormGroup>
+                {types.length > 1 ? (
+                  <ToggleGroup aria-label={t`Content type`}>
+                    {types.map(({ id, label }) => (
+                      <ToggleGroupItem
+                        key={id}
+                        text={i18n._(label)}
+                        buttonId={`add-content-type-${id}`}
+                        isSelected={id === type.id}
+                        onChange={() => setTypeId(id)}
+                      />
+                    ))}
+                  </ToggleGroup>
+                ) : null}
+                {wanted === null ? (
+                  <Content component='p'>
+                    {t`Enter the number of a version of "${source.name}".`}
+                  </Content>
+                ) : (
+                  <Browser
+                    key={`${source.pulp_href}|${wanted}|${type.id}`}
+                    entity={entity}
+                    source={source}
+                    number={wanted}
+                    type={type}
+                    isAdding={modify.isPending || copier.isPending}
+                    onAdd={add}
+                  />
+                )}
+              </>
+            ) : null}
           </>
-        ) : null}
+        )}
       </ModalBody>
       <ModalFooter>
         <Button key='close' variant='link' onClick={onClose}>
-          {t`Cancel`}
+          {started ? t`Close` : t`Cancel`}
         </Button>
       </ModalFooter>
     </Modal>

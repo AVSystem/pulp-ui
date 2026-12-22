@@ -925,6 +925,8 @@ export const ContentTab = ({
       {adding ? (
         <Suspense fallback={null}>
           <AddContentDialog
+            plugin={plugin}
+            descriptor={descriptor}
             repository={repository}
             entity={entity}
             types={types}

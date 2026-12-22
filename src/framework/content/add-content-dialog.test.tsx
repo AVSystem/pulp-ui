@@ -593,8 +593,8 @@ describe(
           await within(dialog).findByRole('button', { name: 'Publish now' }),
         ).toBeVisible();
         expect(
-          within(dialog).getByRole('button', { name: 'Close' }),
-        ).toBeVisible();
+          within(dialog).queryByRole('button', { name: 'Cancel' }),
+        ).toBeNull();
         expect(
           within(dialog).queryByText(
             "The copy went through the repository's own change.",
@@ -626,8 +626,8 @@ describe(
 
         expect(await within(dialog).findByText('No space left')).toBeVisible();
         expect(
-          within(dialog).getByRole('button', { name: 'Close' }),
-        ).toBeVisible();
+          within(dialog).queryByRole('button', { name: 'Cancel' }),
+        ).toBeNull();
         expect(
           within(dialog).queryByRole('button', { name: 'Publish now' }),
         ).toBeNull();
