@@ -17,6 +17,10 @@ import {
 } from '@patternfly/react-core';
 import { type ReactNode, useMemo } from 'react';
 import { ListErrorState, PulpCopyButton, Spinner } from 'src/components';
+import {
+  type ArtifactSize,
+  useArtifactSize,
+} from 'src/entities/core/artifact/queries';
 import type { DebPackageDetail } from 'src/entities/deb/model';
 import { isDebPackageHref, readPackage } from 'src/entities/deb/package';
 import { usePackageReleaseComponents } from 'src/entities/deb/queries';
@@ -28,6 +32,7 @@ import {
   USER_PLACEHOLDER,
 } from 'src/framework/snippets/urls';
 import { useSessionQuery } from 'src/query/use-session-query';
+import { getHumanSize } from 'src/utilities/get-human-size';
 import {
   isSessionEnd,
   requestErrorDescription,
@@ -53,6 +58,8 @@ interface PanelContext {
   href: string;
   version: string | null | undefined;
   section: ContentDetailProps['section'];
+  // The size of the file of the package, when the user may read the artifact.
+  size: ArtifactSize;
   // Where the distributions that serve the repository the panel was opened from
   // publish the package.
   serving: PackageServing;
@@ -282,6 +289,29 @@ const DownloadValue = ({ serving }: PanelContext) => {
   );
 };
 
+// The size of the file, in human units. The row is left out when the size is not
+// available to the user (reading artifacts is a permission of its own), which is not a
+// failure; any other failure shows in the row with a button that reads again.
+const sizeOf = ({ size }: PanelContext): ReactNode => {
+  switch (size.state) {
+    case 'ready':
+      return getHumanSize(size.size);
+    case 'loading':
+      return <Skeleton width='30%' />;
+    case 'error':
+      return (
+        <>
+          {t`The size could not be read.`}{' '}
+          <Button variant='link' isInline onClick={size.retry}>
+            {t`Retry`}
+          </Button>
+        </>
+      );
+    default:
+      return null;
+  }
+};
+
 const labelsOf = ({ pkg }: PanelContext) =>
   Object.keys(pkg.pulp_labels ?? {}).length > 0 ? (
     <LabelChips labels={pkg.pulp_labels} />
@@ -307,6 +337,7 @@ const PANEL_ROWS: readonly PanelRow[] = [
     label: msg`SHA256`,
     value: ({ pkg }) => textOf(pkg, 'sha256'),
   },
+  { id: 'size', label: msg`Size`, value: sizeOf },
   { id: 'labels', label: msg`Labels`, value: labelsOf },
   {
     // What a version removed is not in the version, and a list of every package
@@ -458,7 +489,8 @@ const LoadedPanel = ({
   close,
   serving,
 }: LoadedProps & { serving: PackageServing }) => {
-  const context: PanelContext = { pkg, href, version, section, serving };
+  const size = useArtifactSize(pkg.artifact);
+  const context: PanelContext = { pkg, href, version, section, size, serving };
 
   return (
     <>
