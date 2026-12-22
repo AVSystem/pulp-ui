@@ -454,6 +454,116 @@ describe(
         signing_service: other.pulp_href,
       });
     });
+
+    describe('unsigned', () => {
+      const UNSIGNED_NOTE =
+        'This publication will be unsigned. apt refuses an unsigned repository unless the client marks the source as trusted, which turns off the check that packages come from this repository.';
+
+      it('is offered and explained for a repository whose publications nothing signs, and sends null', async () => {
+        const lab = aptLab({ signing_service: null });
+        const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+        await screen.findByRole('option', { name: /zz-synth-release/ });
+        expect(
+          within(signingSelect()).getByRole('option', { name: 'Unsigned' }),
+        ).toBeVisible();
+        expect(signingSelect()).toHaveValue('');
+        expect(screen.getByText(UNSIGNED_NOTE)).toBeVisible();
+        await user.click(publishButton());
+
+        await waitFor(() => expect(lab.publishes).toHaveLength(1));
+        expect(lab.publishes[0]).toStrictEqual({
+          repository: lab.repository.pulp_href,
+          signing_service: null,
+        });
+      });
+
+      it('stops being claimed once a service is picked', async () => {
+        const lab = aptLab({ signing_service: null });
+        const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+        await screen.findByRole('option', { name: /zz-synth-other/ });
+        await user.selectOptions(signingSelect(), other.pulp_href);
+
+        expect(screen.queryByText(UNSIGNED_NOTE)).not.toBeInTheDocument();
+      });
+
+      it('is never offered or claimed for a repository that has a signing service', async () => {
+        renderDialog(aptLab(), { descriptor: debDescriptor });
+
+        await screen.findByRole('option', { name: /zz-synth-other/ });
+        expect(
+          screen.queryByRole('option', { name: 'Unsigned' }),
+        ).not.toBeInTheDocument();
+        expect(screen.queryByText(/will be unsigned/)).not.toBeInTheDocument();
+        expect(
+          screen.getByText(
+            'The signing service of the repository signs this publication unless you pick another.',
+          ),
+        ).toBeVisible();
+      });
+
+      it('is never offered or claimed for a repository that has a service for a release only', async () => {
+        const lab = aptLab({
+          signing_service: null,
+          signing_service_release_overrides: {
+            bookworm: other.pulp_href,
+          },
+        });
+        const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+        await screen.findByRole('option', { name: /zz-synth-other/ });
+        expect(
+          screen.queryByRole('option', { name: 'Unsigned' }),
+        ).not.toBeInTheDocument();
+        expect(screen.queryByText(/will be unsigned/)).not.toBeInTheDocument();
+        expect(
+          screen.getByText(
+            'The signing services of individual releases sign this publication unless you pick another service.',
+          ),
+        ).toBeVisible();
+        await user.click(publishButton());
+
+        await waitFor(() => expect(lab.publishes).toHaveLength(1));
+        expect(lab.publishes[0]).toStrictEqual({
+          repository: lab.repository.pulp_href,
+          signing_service: null,
+        });
+      });
+    });
+
+    describe('when the signing services cannot be listed', () => {
+      beforeEach(() => {
+        server.use(
+          http.get(`*${API}/signing-services/`, () =>
+            HttpResponse.json({ detail: 'no' }, { status: 403 }),
+          ),
+        );
+      });
+
+      it("holds the repository's service read-only and still sends it", async () => {
+        const lab = aptLab();
+        const { user } = renderDialog(lab, { descriptor: debDescriptor });
+
+        const select = await screen.findByLabelText('Signing service');
+        await waitFor(() =>
+          expect(
+            within(select).getByRole('option', {
+              name: 'Repository default (name not readable)',
+            }),
+          ).toBeVisible(),
+        );
+        expect(select).toBeDisabled();
+        expect(screen.queryByText(/will be unsigned/)).not.toBeInTheDocument();
+        await user.click(publishButton());
+
+        await waitFor(() => expect(lab.publishes).toHaveLength(1));
+        expect(lab.publishes[0]).toStrictEqual({
+          repository: lab.repository.pulp_href,
+          signing_service: release.pulp_href,
+        });
+      });
+    });
   },
 );
 

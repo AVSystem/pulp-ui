@@ -13,6 +13,8 @@ import {
   pluginPublication,
   pluginRepository,
   publicationListHandler,
+  signingService,
+  signingServiceListHandler,
 } from 'src/test-utils/pulp';
 import { renderWithProviders } from 'src/test-utils/render';
 import { server } from 'src/test-utils/server';
@@ -102,7 +104,103 @@ describe(
       expect(within(newest).getByText('No')).toBeVisible();
       const older = await rowOf(1);
       expect(within(older).getByText('Verbatim')).toBeVisible();
-      expect(within(older).getAllByText('Not applicable')).toHaveLength(2);
+      expect(within(older).getAllByText('Not applicable')).toHaveLength(3);
+    });
+
+    describe('the signing service column', () => {
+      const repository = pluginRepository('deb', { name: 'dists' });
+      const signer = signingService({
+        name: 'zz-synth-release',
+        pubkey_fingerprint: 'ABCD1234',
+      });
+      const aptAt = (version: number, overrides = {}) =>
+        pluginPublication('deb', {
+          repository: repository.pulp_href,
+          repository_version: `${repository.pulp_href}versions/${version}/`,
+          pulp_created: `2024-01-0${version}T00:00:00.000000Z`,
+          simple: false,
+          structured: true,
+          ...overrides,
+        });
+      const verbatim = {
+        pulp_href:
+          '/pulp/api/v3/publications/deb/verbatim/00000000-0000-4000-8000-0000000000c1/',
+        repository: repository.pulp_href,
+        repository_version: `${repository.pulp_href}versions/1/`,
+        pulp_created: '2024-01-01T00:00:00.000000Z',
+      };
+
+      function serve(
+        publications: Record<string, unknown>[],
+        apt: ReturnType<typeof aptAt>[],
+        signing: ReturnType<typeof signingServiceListHandler>,
+      ) {
+        server.use(
+          pluginListHandler('deb', 'repository', [repository]).handler,
+          corePublicationListHandler(publications as never).handler,
+          publicationListHandler('deb', apt).handler,
+          distributionListHandler('deb', []).handler,
+          listOf(`${API}/roles/`, [], { pageSize: 1000 }).handler,
+          signing.handler,
+        );
+      }
+
+      it('names the service and its fingerprint, and says when none is recorded or the row is verbatim', async () => {
+        const signed = aptAt(3, { signing_service: signer.pulp_href });
+        const unnamed = aptAt(2, { signing_service: null });
+        serve(
+          [signed, unnamed, verbatim],
+          [signed, unnamed],
+          signingServiceListHandler([signer]),
+        );
+
+        renderTab('deb', 'dists');
+
+        expect(
+          await screen.findByRole('columnheader', { name: 'Signing service' }),
+        ).toBeVisible();
+        const row3 = await rowOf(3);
+        expect(
+          await within(row3).findByText('zz-synth-release (ABCD1234)'),
+        ).toBeVisible();
+        expect(within(await rowOf(2)).getByText('Not recorded')).toBeVisible();
+        expect(
+          within(await rowOf(1)).getAllByText('Not applicable'),
+        ).toHaveLength(3);
+      });
+
+      it('reads the signing services once for a whole page, not once per row', async () => {
+        const rows = [3, 2, 1].map((version) =>
+          aptAt(version, { signing_service: signer.pulp_href }),
+        );
+        const signing = signingServiceListHandler([signer]);
+        serve(rows, rows, signing);
+
+        renderTab('deb', 'dists');
+
+        await waitFor(() =>
+          expect(
+            screen.getAllByText('zz-synth-release (ABCD1234)'),
+          ).toHaveLength(3),
+        );
+        expect(signing.queries).toHaveLength(1);
+      });
+
+      it('says a service is set when the services cannot be listed', async () => {
+        const signed = aptAt(1, { signing_service: signer.pulp_href });
+        serve([signed], [signed], signingServiceListHandler([signer]));
+        server.use(
+          http.get(`*${API}/signing-services/`, () =>
+            HttpResponse.json({ detail: 'no' }, { status: 403 }),
+          ),
+        );
+
+        renderTab('deb', 'dists');
+
+        expect(
+          await within(await rowOf(1)).findByText('Set (name not readable)'),
+        ).toBeVisible();
+      });
     });
 
     it('deletes a verbatim publication through its own collection', async () => {
