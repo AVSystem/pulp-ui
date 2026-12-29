@@ -45,9 +45,9 @@ const unit = (each: Row) => ({
 // The server: every package can be read by its address, and the packages of
 // the source version are listed by name. The names every list request carried
 // are recorded.
-function serveLab(all: Row[], inVersion: Row[]) {
+function serveLab(all: Row[], inVersion: Row[], pageSize = 1000) {
   const list = listOf(PACKAGES, inVersion, {
-    pageSize: 1000,
+    pageSize,
     matching: (each, query) => {
       const names = query.getAll('package__in').flatMap((v) => v.split(','));
       return (
@@ -146,6 +146,68 @@ describe(
       const checked = lab.asked().flat();
       expect(checked).toHaveLength(200);
       expect(new Set(checked).size).toBe(200);
+    });
+
+    it('reads every page of the names before it says what the version lacks', async () => {
+      const wanted = row(1, 'p1', { depends: 'zz-a, zz-b, zz-c' });
+      const inVersion = [
+        row(2, 'zz-a', { version: '1.0' }),
+        row(3, 'zz-a', { version: '2.0' }),
+        row(4, 'zz-a', { version: '3.0' }),
+        row(5, 'zz-b'),
+        row(6, 'zz-c'),
+      ];
+      const lab = serveLab([wanted, ...inVersion], inVersion, 2);
+      renderWithProviders(
+        <DependencyHint
+          sourceVersion={VERSION}
+          selected={[unit(wanted)]}
+          onAdd={vi.fn()}
+        />,
+        { signedIn: true },
+      );
+
+      expect(await screen.findByText('zz-c 1.0 (all)')).toBeVisible();
+      expect(screen.getByText('zz-b 1.0 (all)')).toBeVisible();
+      expect(screen.getByText('zz-a 3.0 (all)')).toBeVisible();
+      expect(screen.queryByText(/not in this version/)).toBeNull();
+      expect(screen.queryByText(/was incomplete/)).toBeNull();
+      // three pages of two rows made the answer
+      expect(lab.asked()).toHaveLength(3);
+    });
+
+    it('says the check was incomplete, and names nothing as absent, when the server holds more than it gave', async () => {
+      const wanted = row(1, 'p1', { depends: 'zz-a, zz-gone' });
+      server.use(
+        http.get(`*${PACKAGES}`, ({ request }) => {
+          const query = new URL(request.url).searchParams;
+          return HttpResponse.json(
+            query.has('package__in')
+              ? {
+                  count: 3000,
+                  next: null,
+                  previous: null,
+                  results: [{ ...row(2, 'zz-a') }],
+                }
+              : { count: 0, next: null, previous: null, results: [] },
+          );
+        }),
+        readOf(PACKAGES, [wanted]).handler,
+      );
+      renderWithProviders(
+        <DependencyHint
+          sourceVersion={VERSION}
+          selected={[unit(wanted)]}
+          onAdd={vi.fn()}
+        />,
+        { signedIn: true },
+      );
+
+      expect(
+        await screen.findByText(/The check of this version was incomplete/),
+      ).toBeVisible();
+      expect(screen.getByText('zz-a 1.0 (all)')).toBeVisible();
+      expect(screen.queryByText(/not in this version/)).toBeNull();
     });
 
     it('says the hint is not available when a read fails, and offers nothing to tick', async () => {

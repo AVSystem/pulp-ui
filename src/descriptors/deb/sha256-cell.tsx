@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { ClipboardCopy } from 'src/components';
+import { copyText } from 'src/utilities/clipboard';
 
 // How many characters of a checksum the list shows: enough to tell two files
 // apart at a glance. The copy button holds the whole value.
@@ -13,7 +14,7 @@ export const Sha256Cell = ({ value }: { value: string | null | undefined }) =>
       variant='inline-compact'
       isCode
       copyAriaLabel={t`Copy the SHA256 checksum`}
-      onCopy={() => navigator.clipboard.writeText(value)}
+      onCopy={() => void copyText(value)}
     >
       {value.slice(0, SHOWN)}
     </ClipboardCopy>

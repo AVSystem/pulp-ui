@@ -111,12 +111,21 @@ export const DependencyHint = ({
     );
   }
 
-  const rows = (found.data ?? []).filter(
-    ({ pulp_href: href }) => !hrefs.includes(href),
-  );
-  const holding = new Set((found.data ?? []).map(({ package: name }) => name));
-  const absent = checked.filter((name) => !holding.has(name)).length;
-  if (rows.length === 0 && absent === 0 && skipped === 0 && added.size === 0) {
+  const packages = found.data?.packages ?? [];
+  const incomplete = found.data !== undefined && !found.data.complete;
+  const rows = packages.filter(({ pulp_href: href }) => !hrefs.includes(href));
+  const holding = new Set(packages.map(({ package: name }) => name));
+  // A name is absent only when every package of the names was read.
+  const absent = incomplete
+    ? 0
+    : checked.filter((name) => !holding.has(name)).length;
+  if (
+    rows.length === 0 &&
+    absent === 0 &&
+    skipped === 0 &&
+    added.size === 0 &&
+    !incomplete
+  ) {
     return null;
   }
 
@@ -157,6 +166,11 @@ export const DependencyHint = ({
       {added.size > 0 ? (
         <Content component='p'>
           {t`Also copied: ${Array.from(added.values()).join(', ')}`}
+        </Content>
+      ) : null}
+      {incomplete ? (
+        <Content component='p'>
+          {t`The check of this version was incomplete: more packages carry these names than could be read. The list may miss some, and no name is reported as absent.`}
         </Content>
       ) : null}
       {absent > 0 ? (

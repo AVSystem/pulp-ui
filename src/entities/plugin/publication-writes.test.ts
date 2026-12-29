@@ -1,6 +1,10 @@
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { debPublication } from 'src/entities/deb/publication';
+import {
+  debPublication,
+  isAptPublicationHref,
+  isVerbatimPublicationHref,
+} from 'src/entities/deb/publication';
 import { filePublication } from 'src/entities/file/publication';
 import { rpmPublication } from 'src/entities/rpm/publication';
 import { server } from 'src/test-utils/server';
@@ -117,6 +121,41 @@ describe('Unit: deleting publications', { tags: ['unit'] }, () => {
     expect(deb).toEqual([at('deb/apt')]);
     expect(verbatim).toEqual([at('deb/verbatim')]);
     expect(rpm).toEqual([at('rpm/rpm')]);
+  });
+
+  it('tells the two kinds of deb publication by the whole address, never by a part of it', () => {
+    expect(isVerbatimPublicationHref(at('deb/verbatim'))).toBe(true);
+    expect(isVerbatimPublicationHref(at('deb/apt'))).toBe(false);
+    expect(isAptPublicationHref(at('deb/apt'))).toBe(true);
+    // the path of the other kind inside a query or after a traversal
+    expect(
+      isVerbatimPublicationHref(
+        `${at('deb/apt')}?x=/publications/deb/verbatim/`,
+      ),
+    ).toBe(false);
+    expect(
+      isVerbatimPublicationHref(`${API}/publications/deb/verbatim/../../x/`),
+    ).toBe(false);
+    expect(
+      isVerbatimPublicationHref('https://evil.example/pulp/api/v3/x/'),
+    ).toBe(false);
+  });
+
+  it('sends a deb address that is neither kind of publication to neither endpoint', async () => {
+    const apt = deletingAt('deb/apt');
+    const verbatim = deletingAt('deb/verbatim');
+
+    for (const href of [
+      `${at('deb/apt')}?x=/publications/deb/verbatim/`,
+      `${API}/publications/deb/verbatim/../../x/`,
+      `${API}/publications/deb/apt/../../x/`,
+      'https://evil.example/pulp/api/v3/x/',
+    ]) {
+      await expect(debPublication.remove?.(href)).rejects.toThrow();
+    }
+
+    expect(apt).toEqual([]);
+    expect(verbatim).toEqual([]);
   });
 
   it('refuses an address outside the plugin before sending anything', async () => {

@@ -150,6 +150,71 @@ describe(
       ).toBeInTheDocument();
     });
 
+    describe('when the server holds more services than the choice offers', () => {
+      const many = Array.from({ length: 1001 }, (_, index) =>
+        signingService({
+          name: `zz-service-${String(index).padStart(4, '0')}`,
+          pubkey_fingerprint: 'CCCC3333',
+        }),
+      );
+      // sorted by name, so the last one is cut from the first page
+      const beyond = many[1000];
+
+      it('names a service beyond the offered ones by reading it by its address, and keeps it selected', async () => {
+        server.use(
+          signingServiceListHandler(many).handler,
+          http.get(`*${beyond.pulp_href}`, () => HttpResponse.json(beyond)),
+        );
+
+        renderWithProviders(
+          <Harness reported={[]} initial={beyond.pulp_href} />,
+        );
+
+        expect(
+          await screen.findByRole('option', {
+            name: 'zz-service-1000 (CCCC3333)',
+          }),
+        ).toBeEnabled();
+        expect(screen.queryByText('Set (name not readable)')).toBeNull();
+        expect(await select()).toHaveValue(beyond.pulp_href);
+      });
+
+      it('still calls it unreadable when the account may not read that service', async () => {
+        server.use(
+          signingServiceListHandler(many).handler,
+          http.get(`*${beyond.pulp_href}`, () =>
+            HttpResponse.json({ detail: 'no' }, { status: 403 }),
+          ),
+        );
+
+        renderWithProviders(
+          <Harness reported={[]} initial={beyond.pulp_href} />,
+        );
+
+        expect(
+          await screen.findByRole('option', {
+            name: 'Set (name not readable)',
+          }),
+        ).toBeDisabled();
+      });
+    });
+
+    it('does not read a service by its address when the choice offers every service', async () => {
+      const reads: string[] = [];
+      server.use(
+        signingServiceListHandler([FIRST]).handler,
+        http.get(`*${SECOND.pulp_href}`, ({ request }) => {
+          reads.push(request.url);
+          return HttpResponse.json(SECOND);
+        }),
+      );
+
+      renderWithProviders(<Harness reported={[]} initial={SECOND.pulp_href} />);
+
+      await screen.findByRole('option', { name: 'Set (name not readable)' });
+      expect(reads).toStrictEqual([]);
+    });
+
     describe('when the list is refused', () => {
       const refuse = () =>
         server.use(

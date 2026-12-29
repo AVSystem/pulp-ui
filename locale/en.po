@@ -9392,6 +9392,10 @@ msgstr "The change to repository \"{repositoryName}\" is still running."
 msgid "The change was accepted and is still running."
 msgstr "The change was accepted and is still running."
 
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "The check of this version was incomplete: more packages carry these names than could be read. The list may miss some, and no name is reported as absent."
+msgstr "The check of this version was incomplete: more packages carry these names than could be read. The list may miss some, and no name is reported as absent."
+
 #: src/descriptors/rpm/descriptor.tsx
 msgid "The checksum type used in the metadata of this publication."
 msgstr "The checksum type used in the metadata of this publication."

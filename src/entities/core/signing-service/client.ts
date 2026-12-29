@@ -12,6 +12,7 @@ import {
   type SigningServiceChoice,
   type SigningServiceListParams,
   signingServiceChoicePageSchema,
+  signingServiceChoiceSchema,
   signingServicePageSchema,
 } from './model';
 
@@ -73,6 +74,20 @@ async function choices(
 const SIGNING_SERVICE_HREF =
   /^(?:\/[A-Za-z0-9_-]+)+\/api\/v3\/signing[_-]services\/[A-Za-z0-9-]+\/$/;
 
+function refuseOtherAddress(href: string): void {
+  if (!SIGNING_SERVICE_HREF.test(href)) {
+    throw new Error('The address is not the address of a signing service.');
+  }
+}
+
+// Whether a failed read of one service only says the account cannot have it: a
+// refusal, a service that is gone or a session that is not signed in.
+function isUnreadable(error: unknown): boolean {
+  const status = requestErrorStatus(error);
+
+  return status === 401 || status === 403 || status === 404;
+}
+
 const publicKeySchema = z.looseObject({ public_key: z.string().nullish() });
 
 // The public key of one signing service, armored, or null when the service has
@@ -83,9 +98,7 @@ async function publicKeyOf(
   href: string,
   options?: RequestInit,
 ): Promise<string | null> {
-  if (!SIGNING_SERVICE_HREF.test(href)) {
-    throw new Error('The address is not the address of a signing service.');
-  }
+  refuseOtherAddress(href);
   try {
     const row = parseResponse(
       publicKeySchema,
@@ -94,12 +107,38 @@ async function publicKeyOf(
 
     return row.public_key ?? null;
   } catch (error) {
-    const status = requestErrorStatus(error);
-    if (status === 401 || status === 403 || status === 404) {
+    if (isUnreadable(error)) {
       return null;
     }
     throw error;
   }
 }
 
-export const SigningServiceClient = { list, choices, publicKeyOf };
+// One signing service by its address, with what a choice shows of it, or null
+// when the account may not read it or it is gone. It names a service that the
+// first page of the choices does not hold. Any other failure is thrown. An
+// address that is not a signing service's is refused before any request.
+async function choiceOf(
+  href: string,
+  options?: RequestInit,
+): Promise<SigningServiceChoice | null> {
+  refuseOtherAddress(href);
+  try {
+    return parseResponse(
+      signingServiceChoiceSchema,
+      await signingServicesRead(href, { fields: CHOICE_FIELDS }, options),
+    );
+  } catch (error) {
+    if (isUnreadable(error)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export const SigningServiceClient = {
+  list,
+  choices,
+  publicKeyOf,
+  choiceOf,
+};

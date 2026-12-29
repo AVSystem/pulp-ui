@@ -49,3 +49,26 @@ export function useSigningServiceChoices() {
     staleTime: 30_000,
   });
 }
+
+// The service of an address that the first page of the choices does not hold,
+// read by its address. Nothing is read while the choices are loading, when they
+// hold the service, or when they hold every service there is (a service that is
+// not among them is then one the account cannot see). `service` is null when
+// the account may not read it and undefined until it was read or when no read
+// is made; `isLooking` is true while the read is on its way.
+export function useServiceBeyondChoices(href: string | null | undefined) {
+  const choices = useSigningServiceChoices();
+  const page = choices.data;
+  const cut = page !== undefined && page.count > page.results.length;
+  const listed = page?.results.some((service) => service.pulp_href === href);
+  const read = useSessionQuery({
+    queryKey: [...signingServiceKeys.all, 'one', href] as const,
+    queryFn: ({ signal }) =>
+      SigningServiceClient.choiceOf(href as string, { signal }),
+    enabled: Boolean(href) && cut && !listed,
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  return { service: read.data, isLooking: read.isFetching };
+}

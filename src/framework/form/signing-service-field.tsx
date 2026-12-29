@@ -3,7 +3,10 @@ import { t } from '@lingui/core/macro';
 import { Button, FormSelect, FormSelectOption } from '@patternfly/react-core';
 import { FormFieldHelper } from 'src/components';
 import type { SigningServiceChoice } from 'src/entities/core/signing-service/model';
-import { useSigningServiceChoices } from 'src/entities/core/signing-service/queries';
+import {
+  useServiceBeyondChoices,
+  useSigningServiceChoices,
+} from 'src/entities/core/signing-service/queries';
 import {
   isSessionEnd,
   requestErrorStatus,
@@ -61,6 +64,7 @@ export const SigningServiceField = ({
   emptyLabel,
 }: FieldProps) => {
   const choices = useSigningServiceChoices();
+  const beyond = useServiceBeyondChoices(value);
   const services = choices.data?.results;
   const none = noneLabel ?? t`None`;
   const unreadable = unreadableLabel ?? t`Set (name not readable)`;
@@ -131,7 +135,20 @@ export const SigningServiceField = ({
           />
         )}
         {value && services.every((service) => service.pulp_href !== value) ? (
-          <FormSelectOption value={value} label={unreadable} isDisabled />
+          beyond.service ? (
+            <FormSelectOption
+              value={value}
+              label={signingServiceLabel(beyond.service)}
+            />
+          ) : (
+            <FormSelectOption
+              value={value}
+              label={
+                beyond.isLooking ? t`Loading signing services...` : unreadable
+              }
+              isDisabled
+            />
+          )
         ) : null}
         {services.map((service) => (
           <FormSelectOption

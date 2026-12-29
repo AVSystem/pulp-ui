@@ -30,12 +30,12 @@ import { type AptPublicationFacts, aptPublicationFactsSchema } from './model';
 // The deb plugin's publications, as far as the screens read them: which
 // repository and version each one was made from. A deb repository has two kinds
 // of publication, apt and verbatim, and the address says which a delete goes to.
-const VERBATIM = /\/publications\/deb\/verbatim\//;
+// An address is of one kind only when the whole of it is: the segments are plain
+// names, so an address that reaches another object through `..`, a query or a
+// host matches neither kind.
 
 // The address of one apt publication: the apt publication path of the plugin
 // with whatever the server's root and a domain put before `api/v3`, and one id.
-// The segments are plain names, so an address that reaches another object
-// through `..`, a query or a host cannot match.
 const APT_PUBLICATION_HREF =
   /^(?:\/[A-Za-z0-9_-]+)+\/api\/v3\/publications\/deb\/apt\/[A-Za-z0-9-]+\/$/;
 
@@ -46,7 +46,7 @@ export const isAptPublicationHref = (href: string): boolean =>
   APT_PUBLICATION_HREF.test(href);
 
 export const isVerbatimPublicationHref = (href: string): boolean =>
-  VERBATIM.test(href);
+  VERBATIM_PUBLICATION_HREF.test(href);
 
 // The address given to a read of an apt publication is not that of one. No
 // request is sent for it.
@@ -54,6 +54,15 @@ export class NotAnAptPublicationError extends Error {
   constructor() {
     super('The address is not the address of an apt publication.');
     this.name = 'NotAnAptPublicationError';
+  }
+}
+
+// The address given to a delete is neither an apt nor a verbatim publication's.
+// No request is sent for it.
+export class NotADebPublicationError extends Error {
+  constructor() {
+    super('The address is not the address of a deb publication.');
+    this.name = 'NotADebPublicationError';
   }
 }
 
@@ -84,7 +93,7 @@ export async function readPublication(
   fields: readonly string[],
   options?: Options,
 ): Promise<AptPublicationFacts> {
-  if (VERBATIM_PUBLICATION_HREF.test(href)) {
+  if (isVerbatimPublicationHref(href)) {
     return parseResponse(
       aptPublicationFactsSchema,
       await publicationsDebVerbatimRead(href, { fields: [...fields] }, options),
@@ -116,10 +125,15 @@ export const debPublication = makePublicationEntity({
   schema: publicationSchema,
   api: {
     create: publicationsDebAptCreate,
-    remove: (href, options) =>
-      VERBATIM.test(href)
-        ? publicationsDebVerbatimDelete(href, options)
-        : publicationsDebAptDelete(href, options),
+    remove: (href, options) => {
+      if (isVerbatimPublicationHref(href)) {
+        return publicationsDebVerbatimDelete(href, options);
+      }
+      if (isAptPublicationHref(href)) {
+        return publicationsDebAptDelete(href, options);
+      }
+      return Promise.reject(new NotADebPublicationError());
+    },
     list: (params, options) => publicationsList(withDebTypes(params), options),
     listUrl: (params) => getPublicationsListUrl(withDebTypes(params)),
   },

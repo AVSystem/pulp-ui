@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
+import { StrictMode } from 'react';
 import { useLocation, useRoutes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppContextProvider } from 'src/app-context';
@@ -71,15 +72,18 @@ function Routed() {
   );
 }
 
-function render() {
-  return renderWithProviders(
+function render({ strict = false } = {}) {
+  const screenUnderTest = (
     <AppContextProvider>
       <PermissionsKnown>
         <WatchedTasksProvider>
           <Routed />
         </WatchedTasksProvider>
       </PermissionsKnown>
-    </AppContextProvider>,
+    </AppContextProvider>
+  );
+  return renderWithProviders(
+    strict ? <StrictMode>{screenUnderTest}</StrictMode> : screenUnderTest,
     { route: '/file/repositories/tools/content', signedIn: true },
   );
 }
@@ -535,6 +539,36 @@ describe(
         ]);
         expect(call[0].content[0]?.row.relative_path).toBe('docs/file-003.txt');
         expect(lab.modifies).toEqual([]);
+        await lab.finish();
+      });
+
+      it('sends the copy with a request that is still alive when the app runs under StrictMode', async () => {
+        const copy = declareCopy({ refused: false });
+        const lab = serveLab();
+        const { user } = render({ strict: true });
+        await user.click(
+          await screen.findByRole('button', {
+            name: 'Add packages from another repository',
+          }),
+        );
+        const dialog = await screen.findByRole('dialog');
+        await choose(user, dialog, 'mirror');
+        await within(dialog).findByText('docs/file-001.txt');
+        await user.click(
+          within(dialog).getByRole('checkbox', {
+            name: 'Select docs/file-003.txt',
+          }),
+        );
+        await user.click(
+          within(dialog).getByRole('button', { name: 'Add 1 item' }),
+        );
+
+        await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
+        const call = copy.mock.calls[0] as unknown as [
+          { signal?: AbortSignal },
+        ];
+        expect(call[0].signal).toBeDefined();
+        expect(call[0].signal?.aborted).toBe(false);
         await lab.finish();
       });
 

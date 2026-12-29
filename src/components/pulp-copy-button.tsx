@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { ClipboardCopyButton } from 'src/components';
+import { copyText } from 'src/utilities/clipboard';
 
 export const PulpCopyButton = ({
   text,
@@ -14,8 +15,7 @@ export const PulpCopyButton = ({
   return (
     <ClipboardCopyButton
       onClick={() => {
-        setCopied(true);
-        navigator.clipboard.writeText(text);
+        void copyText(text).then(setCopied);
       }}
       variant='plain'
       aria-label={t`Copy to clipboard`}
