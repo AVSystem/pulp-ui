@@ -249,3 +249,74 @@ describe(
     });
   },
 );
+
+describe(
+  'Integration: reading one signing service to name it',
+  { tags: ['integration'] },
+  () => {
+    it('reads the service by its address with the address, the name and the fingerprint and nothing else', async () => {
+      const service = signingService({
+        name: 'zz-far',
+        pubkey_fingerprint: 'FFFF',
+      });
+      const queries: URLSearchParams[] = [];
+      server.use(
+        http.get(`*${service.pulp_href}`, ({ request }) => {
+          queries.push(new URL(request.url).searchParams);
+          return HttpResponse.json(service);
+        }),
+      );
+
+      const choice = await SigningServiceClient.choiceOf(service.pulp_href);
+
+      expect(choice).toMatchObject({
+        pulp_href: service.pulp_href,
+        name: 'zz-far',
+        pubkey_fingerprint: 'FFFF',
+      });
+      const fields = queries[0]
+        .getAll('fields')
+        .flatMap((field) => field.split(','));
+      expect(fields.sort()).toStrictEqual([
+        'name',
+        'pubkey_fingerprint',
+        'pulp_href',
+      ]);
+    });
+
+    it.each([401, 403, 404])(
+      'answers null when the server answers %i',
+      async (status) => {
+        const href = '/pulp/api/v3/signing-services/0000-3/';
+        server.use(
+          http.get(`*${href}`, () =>
+            HttpResponse.json({ detail: 'no' }, { status }),
+          ),
+        );
+
+        await expect(SigningServiceClient.choiceOf(href)).resolves.toBeNull();
+      },
+    );
+
+    it('throws any other failure', async () => {
+      const href = '/pulp/api/v3/signing-services/0000-4/';
+      server.use(
+        http.get(`*${href}`, () =>
+          HttpResponse.json({ detail: 'boom' }, { status: 500 }),
+        ),
+      );
+
+      const failure = await SigningServiceClient.choiceOf(href).catch(
+        (error: unknown) => error,
+      );
+
+      expect(requestErrorStatus(failure)).toBe(500);
+    });
+
+    it('refuses an address that is not a signing service before any request', async () => {
+      await expect(
+        SigningServiceClient.choiceOf('/pulp/api/v3/users/1/'),
+      ).rejects.toThrow('not the address of a signing service');
+    });
+  },
+);
