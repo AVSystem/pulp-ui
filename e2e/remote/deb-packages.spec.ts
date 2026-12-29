@@ -21,14 +21,17 @@ import {
   SERVING_GUARD,
   findByName,
 } from '../support/distribution-screens';
+import { origin } from '../support/env';
 import { deb } from '../support/packages';
+import { NO_FINDINGS, watchPage } from '../support/page-hygiene';
 import { apiPost } from '../support/sdk-request';
 import { title } from '../support/sign-in';
 
 // The package browser of a deb repository against a real server: the grouped
 // layout with the newest version by Debian order, the file list, each filter
 // in both layouts, the side panel with its fields and download link, and what
-// the panel says when the version a distribution serves lacks the package. The
+// the panel says when the version a distribution serves lacks the package, and
+// the page hygiene of the file list and of the open panel. The
 // repository holds one package name at three versions and a second name built
 // for another architecture, is published structured and is served through a
 // distribution that needs credentials.
@@ -358,4 +361,35 @@ test('after a new version adds a package the panel says that the served version 
   await expect(
     page.locator('.pf-v6-c-drawer__panel [data-cy=DownloadLine] code'),
   ).toBeVisible();
+});
+
+// The two states the crawler never visits, because it opens each route once
+// without query parameters: the file list and the open side panel. Each loads
+// as a fresh page and is judged as the crawler judges a screen.
+test('the file list loads without an error, a failed or repeated request or an accessibility violation', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const watch = watchPage(page, origin());
+  await open(page, true);
+  await expect(rows(page).filter({ hasText: names.b })).toHaveCount(1);
+  expect(await watch.findings()).toEqual(NO_FINDINGS);
+});
+
+test('the open side panel loads without an error, a failed or repeated request or an accessibility violation', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const watch = watchPage(page, origin());
+  await open(
+    page,
+    true,
+    new URLSearchParams({ unit: units.b.pulp_href }).toString(),
+  );
+  const panel = page.locator('.pf-v6-c-drawer__panel');
+  await expect(
+    panel.getByRole('heading', { name: `${names.b} 1.0 (amd64)` }),
+  ).toBeVisible();
+  await expect(panel.locator('[data-cy=DownloadLine] code')).toBeVisible();
+  expect(await watch.findings()).toEqual(NO_FINDINGS);
 });
