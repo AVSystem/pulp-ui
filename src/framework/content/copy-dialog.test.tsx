@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
+import { StrictMode } from 'react';
 import { useRoutes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppContextProvider } from 'src/app-context';
@@ -61,15 +62,18 @@ function Routed() {
   return useRoutes(guardRoutes(frameworkRoutes([FILE])));
 }
 
-function render() {
-  return renderWithProviders(
+function render({ strict = false } = {}) {
+  const screenUnderTest = (
     <AppContextProvider>
       <PermissionsKnown>
         <WatchedTasksProvider>
           <Routed />
         </WatchedTasksProvider>
       </PermissionsKnown>
-    </AppContextProvider>,
+    </AppContextProvider>
+  );
+  return renderWithProviders(
+    strict ? <StrictMode>{screenUnderTest}</StrictMode> : screenUnderTest,
     { route: '/file/repositories/tools/content', signedIn: true },
   );
 }
@@ -214,6 +218,34 @@ describe(
           'Nothing new was added: the target already holds these packages.',
         ),
       ).toBeVisible();
+    });
+
+    it('sends the copy with a request that is still alive when the app runs under StrictMode', async () => {
+      const copy = declareCopy();
+      serveLab();
+      const { user } = render({ strict: true });
+
+      await user.click(
+        await screen.findByRole('checkbox', {
+          name: 'Select docs/file-001.txt',
+        }),
+      );
+      await user.click(
+        await screen.findByRole('button', { name: 'Copy to...' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await user.click(
+        await within(dialog).findByRole('combobox', {
+          name: 'Select a repository',
+        }),
+      );
+      await user.click(await screen.findByRole('option', { name: 'mirror' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Copy' }));
+
+      await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
+      const sent = copy.mock.calls[0] as unknown as [{ signal?: AbortSignal }];
+      expect(sent[0].signal).toBeDefined();
+      expect(sent[0].signal?.aborted).toBe(false);
     });
 
     it('shows the hint of the plugin above Copy and copies the units it adds with the ticked ones', async () => {

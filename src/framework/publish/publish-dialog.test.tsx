@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
+import { type ReactNode, StrictMode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import debDescriptor from 'src/descriptors/deb/descriptor';
 import fileDescriptor from 'src/descriptors/file/descriptor';
@@ -54,14 +55,38 @@ const tools = (overrides = {}) =>
 function renderDialog(
   lab: ReturnType<typeof servePublishLab>,
   props: Partial<Parameters<typeof PublishDialog>[0]> = {},
+  { strict = false } = {},
 ) {
-  return renderWithProviders(
+  const dialog = (
     <PublishDialog
       descriptor={fileDescriptor}
       repository={lab.repository}
       onClose={() => undefined}
       {...props}
-    />,
+    />
+  );
+  return renderWithProviders(
+    strict ? (
+      <StrictMode>
+        <OpenedLater>{dialog}</OpenedLater>
+      </StrictMode>
+    ) : (
+      dialog
+    ),
+  );
+}
+
+// The dialog is opened by the user, so it mounts after the page did, as in the
+// application.
+function OpenedLater({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return open ? (
+    children
+  ) : (
+    <button type='button' onClick={() => setOpen(true)}>
+      Open the dialog
+    </button>
   );
 }
 
@@ -989,6 +1014,27 @@ describe(
       // the dialog stays open to show the result
       expect(onClose).not.toHaveBeenCalled();
       expect(lab.publishes).toHaveLength(1);
+    });
+
+    it('still moves the ticked distribution when the app runs under StrictMode', async () => {
+      const good = bound('zz-pinned-good', oldOne.pulp_href);
+      serveBoth([good]);
+      const lab = servePublishLab({ repository: latest });
+      lab.publishAs('completed', [NEW]);
+      serveMoves(lab);
+      const { user } = renderDialog(lab, {}, { strict: true });
+      await user.click(screen.getByRole('button', { name: 'Open the dialog' }));
+
+      await user.click(
+        await screen.findByRole('checkbox', { name: /zz-pinned-good/ }),
+      );
+      await user.click(publishButton());
+
+      await waitFor(() => expect(moves).toHaveLength(1));
+      expect(moves[0].href).toBe(good.pulp_href);
+      expect(
+        await screen.findByRole('list', { name: 'Result of each move' }),
+      ).toBeVisible();
     });
 
     it('moves nothing and says so when the publish failed', async () => {
