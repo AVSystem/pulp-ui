@@ -112,40 +112,66 @@ export async function packageInVersion(
   );
 }
 
-// The most packages one name may match in a version, across its versions and
-// architectures.
-const NAMED_PACKAGES_LIMIT = 1000;
+// The rows one read of names asks for.
+const NAMED_PACKAGES_PAGE = 1000;
+
+// The most pages read for one group of names. A group with more rows than this
+// holds is reported as not completely read.
+const NAMED_PACKAGES_MAX_PAGES = 20;
 
 // How many reads of names are in flight at once.
 const NAME_READS_AT_ONCE = 4;
 
+// What was found for a list of names, and whether that is all of it.
+export interface NamedPackages {
+  packages: DebPackageRow[];
+  // False when some group of names holds more packages than were read, so the
+  // packages may be missing some and a name without a row is not known to be
+  // absent.
+  complete: boolean;
+}
+
 // The packages of a repository version that carry one of these names: their
 // address, name, version and architecture. The names travel in the request
 // address, so they are split into reads that each stay within the address
-// budget. A failed read is thrown.
+// budget, and each read goes through its pages until the server's count is
+// reached. A failed read is thrown.
 export async function packagesNamedInVersion(
   version: string,
   names: readonly string[],
   options?: Options,
-): Promise<DebPackageRow[]> {
-  const request = (group: readonly string[]) =>
+): Promise<NamedPackages> {
+  const request = (group: readonly string[], offset: number) =>
     asParams<Parameters<typeof contentDebPackagesList>[0]>({
       repository_version: version,
       package__in: [...group],
-      offset: 0,
-      limit: NAMED_PACKAGES_LIMIT,
+      offset,
+      limit: NAMED_PACKAGES_PAGE,
       fields: ['pulp_href', 'package', 'version', 'architecture'],
     });
   const groups = chunkByUrl(
-    (group) => getContentDebPackagesListUrl(request(group)),
+    (group) => getContentDebPackagesListUrl(request(group, 0)),
     names,
   );
-  const pages = await runBounded(groups, NAME_READS_AT_ONCE, async (group) =>
-    parseResponse(
-      debPackagePageSchema,
-      await contentDebPackagesList(request(group), options),
-    ),
-  );
+  const reads = await runBounded(groups, NAME_READS_AT_ONCE, async (group) => {
+    const rows: DebPackageRow[] = [];
+    let count = 0;
+    for (let page = 0; page < NAMED_PACKAGES_MAX_PAGES; page += 1) {
+      const read = parseResponse(
+        debPackagePageSchema,
+        await contentDebPackagesList(request(group, rows.length), options),
+      );
+      rows.push(...read.results);
+      count = read.count;
+      if (!read.next || read.results.length === 0 || rows.length >= count) {
+        break;
+      }
+    }
+    return { rows, complete: rows.length >= count };
+  });
 
-  return pages.flatMap((page) => page.results);
+  return {
+    packages: reads.flatMap((read) => read.rows),
+    complete: reads.every((read) => read.complete),
+  };
 }

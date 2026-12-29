@@ -9391,6 +9391,10 @@ msgstr "리포지토리 \"{repositoryName}\"의 변경 작업이 아직 실행 �
 msgid "The change was accepted and is still running."
 msgstr "변경 사항이 접수되었으며 아직 실행 중입니다."
 
+#: src/descriptors/deb/dependency-hint.tsx
+msgid "The check of this version was incomplete: more packages carry these names than could be read. The list may miss some, and no name is reported as absent."
+msgstr "이 버전의 확인이 불완전했습니다. 읽을 수 있었던 것보다 더 많은 패키지가 이 이름을 가지고 있습니다. 목록에 일부가 빠져 있을 수 있으며 어떤 이름도 없는 것으로 보고되지 않습니다."
+
 #: src/descriptors/rpm/descriptor.tsx
 msgid "The checksum type used in the metadata of this publication."
 msgstr "이 퍼블리케이션의 메타데이터에 사용되는 체크섬 유형입니다."
