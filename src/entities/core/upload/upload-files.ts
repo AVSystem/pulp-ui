@@ -110,6 +110,21 @@ export interface UploadFilesParams {
   onSettled?: (index: number, outcome: UploadOutcome) => void;
 }
 
+// What a server that refuses a create without a repository says. Pulp gives
+// this sentence, as a 400, to every account that is not a superuser; any other
+// 400 of the same create is about the file or its fields.
+const MISSING_REPOSITORY_REASON =
+  'Destination upload repository was not provided.';
+
+// True when the failure is the server's refusal of a create without a
+// repository.
+function refusesContentWithoutRepository(error: unknown): boolean {
+  return (
+    requestErrorStatus(error) === 400 &&
+    requestErrorReason(error)?.trim() === MISSING_REPOSITORY_REASON
+  );
+}
+
 // The reason to show for a request that failed: the server's own words for a
 // refused one, the status line for any other.
 function reasonOf(error: unknown): string {
@@ -139,14 +154,14 @@ function contentOf(created: readonly string[]): string[] {
 // it from the server. While the assumption is unproven the first file is sent
 // alone and the others wait for its outcome, so that a wrong assumption leaves
 // no content outside a repository. A server that refuses a create without a
-// repository answers it with status 400, whatever the wording of its text, so
-// the refusal is recognised by that status on the create. The same file is
-// then sent again with the repository (a chunked file sends its chunks again,
-// the upload of the refused create having been deleted), every other file is
-// created with the repository too, and the result says so in
-// `switchedToPerFile`. A file that is invalid for another reason fails its
-// retry with the server's own reason. Any other failure of the first file is
-// that file's failure and leaves the flow as it was.
+// repository answers it with status 400 and one sentence of its own, so the
+// refusal is recognised by both. The same file is then sent again with the
+// repository (a chunked file sends its chunks again, the upload of the refused
+// create having been deleted), every other file is created with the repository
+// too, and the result says so in `switchedToPerFile`. Any other 400, like any
+// other failure of the first file, is that file's failure with the server's
+// own reason and leaves the flow as it was: a file that is invalid does not
+// turn one version into one version per file.
 //
 // The function never rejects for the failure of a file or of the final
 // request; each is reported in the result. At most two files are on their way
@@ -174,8 +189,8 @@ export async function uploadFiles({
   let switchedToPerFile = false;
   let sessionEnded = false;
 
-  // The create without a repository that the server refused with a 400, if
-  // the last send of the first file met one.
+  // The create without a repository that the server refused for want of a
+  // repository, if the last send of the first file met one.
   let refusedWithoutRepository = false;
   const entity: UploadableContent<unknown> = {
     ...contentEntity,
@@ -183,7 +198,7 @@ export async function uploadFiles({
       try {
         return await contentEntity.create(body, options);
       } catch (error) {
-        if (!body.repository && requestErrorStatus(error) === 400) {
+        if (!body.repository && refusesContentWithoutRepository(error)) {
           refusedWithoutRepository = true;
         }
         throw error;
@@ -252,8 +267,8 @@ export async function uploadFiles({
   };
 
   // The first file while the one-version flow is unproven: when its create
-  // without a repository is refused with a 400, it is sent again as a file of
-  // the per-file flow, and so is every file after it.
+  // without a repository is refused for want of a repository, it is sent again
+  // as a file of the per-file flow, and so is every file after it.
   const settleFirst = async (
     item: UploadItem,
     index: number,
