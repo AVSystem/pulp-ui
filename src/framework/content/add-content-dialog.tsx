@@ -89,9 +89,13 @@ export const AddContentDialog = ({
   const copier = useStartCopy(copy, entity);
   const [started, setStarted] = useState<CopyStarted | null>(null);
   // A request still on its way is dropped when the dialog goes away.
-  const abort = useRef(new AbortController());
+  // The controller is made by the effect, not by the first render: under
+  // StrictMode the effect is cleaned up and run again with the same refs, and a
+  // controller made earlier would stay aborted.
+  const abort = useRef<AbortController | null>(null);
   useEffect(() => {
-    const controller = abort.current;
+    const controller = new AbortController();
+    abort.current = controller;
     return () => controller.abort();
   }, []);
   const { watch } = useWatchTask();
@@ -130,7 +134,7 @@ export const AddContentDialog = ({
               href: row.pulp_href,
               row: row as Record<string, unknown>,
             })),
-            signal: abort.current.signal,
+            signal: abort.current?.signal,
           }),
         );
         clear();

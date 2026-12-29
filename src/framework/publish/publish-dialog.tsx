@@ -260,10 +260,13 @@ const PublishDialogScreen = ({
   const [after, setAfter] = useState<After>({ step: 'form' });
 
   // A wait that outlives the dialog is stopped: nothing is moved for a dialog
-  // that is gone.
-  const waiting = useRef(new AbortController());
+  // that is gone. The controller is made by the effect, not by the first
+  // render: under StrictMode the effect is cleaned up and run again with the
+  // same refs, and a controller made earlier would stay aborted.
+  const waiting = useRef<AbortController | null>(null);
   useEffect(() => {
-    const controller = waiting.current;
+    const controller = new AbortController();
+    waiting.current = controller;
     return () => controller.abort();
   }, []);
 
@@ -285,10 +288,10 @@ const PublishDialogScreen = ({
   // Waits for the publish to end, then moves the chosen distributions to the
   // publication it made.
   const moveAfter = async (task: string, chosen: DistributionBase[]) => {
-    const { signal } = waiting.current;
+    const signal = waiting.current?.signal;
     setAfter({ step: 'waiting' });
     const end = await readTaskToEnd(task, { signal });
-    if (signal.aborted || end.state === 'pending') {
+    if (signal?.aborted || end.state === 'pending') {
       return;
     }
     if (end.state === 'failed') {
@@ -325,7 +328,7 @@ const PublishDialogScreen = ({
     void queryClient.invalidateQueries({
       queryKey: entityKeys({ app: 'core', object: 'distribution' }).all,
     });
-    if (!signal.aborted) {
+    if (!signal?.aborted) {
       setAfter({ step: 'moved', results });
     }
   };

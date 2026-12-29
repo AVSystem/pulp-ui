@@ -66,9 +66,13 @@ export const CopyToDialog = ({
   const copier = useStartCopy(copy, entity);
   const labelId = useId();
   const sending = useRef(false);
-  const abort = useRef(new AbortController());
+  // The controller is made by the effect, not by the first render: under
+  // StrictMode the effect is cleaned up and run again with the same refs, and a
+  // controller made earlier would stay aborted.
+  const abort = useRef<AbortController | null>(null);
   useEffect(() => {
-    const controller = abort.current;
+    const controller = new AbortController();
+    abort.current = controller;
     return () => controller.abort();
   }, []);
   const [target, setTarget] = useState<RepositoryChoice | null>(null);
@@ -93,7 +97,7 @@ export const CopyToDialog = ({
         sourceVersion,
         target,
         content: units,
-        signal: abort.current.signal,
+        signal: abort.current?.signal,
       });
       onStarted();
       setStarted({ ...result, target });
