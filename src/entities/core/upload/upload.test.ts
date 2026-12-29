@@ -805,9 +805,11 @@ describe(
         expect(lab.contentHrefs).toHaveLength(3);
       });
 
-      it('matches the refusal by its status, not by the text of the answer', async () => {
+      it("matches the refusal by the server's own sentence for the missing repository", async () => {
         const lab = uploadLab({
-          refuseWithoutRepository: { body: { detail: 'Anything at all.' } },
+          refuseWithoutRepository: {
+            body: { detail: 'Destination upload repository was not provided.' },
+          },
         });
         server.use(...lab.handlers);
 
@@ -816,6 +818,47 @@ describe(
         expect(switchedToPerFile).toBe(true);
         expect(kinds(results)).toStrictEqual(['started', 'started', 'started']);
         expect(lab.modifies).toHaveLength(0);
+      });
+
+      it('does not switch for another 400 on the first create: the file fails with the real error and the others stay one version', async () => {
+        const lab = uploadLab({
+          refuseWithoutRepository: { body: ['Anything at all.'] },
+        });
+        server.use(...lab.handlers);
+
+        const { switchedToPerFile, results, add } = await run();
+
+        expect(switchedToPerFile).toBe(false);
+        expect(results[0].outcome).toStrictEqual({
+          kind: 'failed',
+          reason: 'Anything at all.',
+        });
+        // every file is sent without a repository, none is retried with one
+        expect(lab.creates).toHaveLength(3);
+        expect(lab.creates.every((create) => !repositoryOf(create))).toBe(true);
+        expect(lab.modifies).toHaveLength(0);
+        expect(add).toBeUndefined();
+      });
+
+      it('keeps one version for the other files when the first one is refused for a reason of its own', async () => {
+        const lab = uploadLab({
+          refuseCreate: ({ fields }) =>
+            fields['relative_path'] === 'a.bin'
+              ? 'Metadata is malformed.'
+              : undefined,
+        });
+        server.use(...lab.handlers);
+
+        const { results, switchedToPerFile } = await run();
+
+        expect(switchedToPerFile).toBe(false);
+        expect(results[0].outcome).toStrictEqual({
+          kind: 'failed',
+          reason: 'Metadata is malformed.',
+        });
+        expect(kinds(results).slice(1)).toStrictEqual(['created', 'created']);
+        expect(lab.creates).toHaveLength(3);
+        expect(lab.creates.every((create) => !repositoryOf(create))).toBe(true);
       });
 
       it("gives the first file the server's own reason when its retry is refused too, and still sends the others per file", async () => {
